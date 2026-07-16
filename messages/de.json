@@ -64,5 +64,36 @@
     "clearSignature": "Unterschrift löschen",
     "saved": "Gast eingecheckt und ins Gästeverzeichnis eingetragen.",
     "save": "Check-in speichern"
+  },
+  "register": {
+    "title": "Gästeverzeichnis",
+    "search": "Suche",
+    "from": "Ankunft von",
+    "to": "Ankunft bis",
+    "filter": "Filtern",
+    "guest": "Gast",
+    "document": "Dokument",
+    "nationality": "Staatsangehörigkeit",
+    "stay": "Aufenthalt",
+    "status": "Status",
+    "actions": "Aktionen",
+    "empty": "Keine passenden Einträge.",
+    "checkout": "Auschecken",
+    "checkedOut": "Ausgecheckt",
+    "meldezettel": "Meldezettel erforderlich",
+    "badges": {
+      "at-register-entry": {
+        "ok": "Eintrag fristgerecht",
+        "due-soon": "Eintrag bald fällig",
+        "overdue": "24h-Frist überschritten",
+        "done": "Eingetragen"
+      },
+      "cz-police-report": {
+        "ok": "Meldung fristgerecht",
+        "due-soon": "Meldung fällig",
+        "overdue": "Meldung überfällig",
+        "done": "Gemeldet"
+      }
+    }
   }
 }

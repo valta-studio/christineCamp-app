@@ -64,5 +64,36 @@
     "clearSignature": "Clear signature",
     "saved": "Guest checked in and entered into the register.",
     "save": "Save check-in"
+  },
+  "register": {
+    "title": "Guest register",
+    "search": "Search",
+    "from": "Arrival from",
+    "to": "Arrival to",
+    "filter": "Filter",
+    "guest": "Guest",
+    "document": "Document",
+    "nationality": "Nationality",
+    "stay": "Stay",
+    "status": "Status",
+    "actions": "Actions",
+    "empty": "No register entries match.",
+    "checkout": "Check out",
+    "checkedOut": "Checked out",
+    "meldezettel": "Meldezettel required",
+    "badges": {
+      "at-register-entry": {
+        "ok": "Entry on time",
+        "due-soon": "Entry due soon",
+        "overdue": "24h entry overdue",
+        "done": "Registered"
+      },
+      "cz-police-report": {
+        "ok": "Report on time",
+        "due-soon": "Report due",
+        "overdue": "Report overdue",
+        "done": "Reported"
+      }
+    }
   }
 }

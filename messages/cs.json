@@ -64,5 +64,36 @@
     "clearSignature": "Smazat podpis",
     "saved": "Host je přihlášen a zapsán do domovní knihy.",
     "save": "Uložit check-in"
+  },
+  "register": {
+    "title": "Domovní kniha",
+    "search": "Hledat",
+    "from": "Příjezd od",
+    "to": "Příjezd do",
+    "filter": "Filtrovat",
+    "guest": "Host",
+    "document": "Doklad",
+    "nationality": "Občanství",
+    "stay": "Pobyt",
+    "status": "Stav",
+    "actions": "Akce",
+    "empty": "Žádné odpovídající záznamy.",
+    "checkout": "Odhlásit",
+    "checkedOut": "Odhlášen",
+    "meldezettel": "Vyžadován Meldezettel",
+    "badges": {
+      "at-register-entry": {
+        "ok": "Zápis včas",
+        "due-soon": "Zápis brzy vyprší",
+        "overdue": "Lhůta 24 h překročena",
+        "done": "Zapsáno"
+      },
+      "cz-police-report": {
+        "ok": "Hlášení včas",
+        "due-soon": "Hlášení k odeslání",
+        "overdue": "Hlášení po lhůtě",
+        "done": "Nahlášeno"
+      }
+    }
   }
 }
