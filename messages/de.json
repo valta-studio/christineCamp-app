@@ -7,5 +7,20 @@
     "cancel": "Abbrechen",
     "loading": "Wird geladen…",
     "error": "Etwas ist schiefgelaufen"
+  },
+  "auth": {
+    "title": "Bei CampReg anmelden",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "signIn": "Anmelden",
+    "signOut": "Abmelden",
+    "invalidCredentials": "Ungültige E-Mail oder Passwort",
+    "noMemberships": "Ihr Konto hat noch keine Campingplatz-Mitgliedschaften."
+  },
+  "nav": {
+    "register": "Gästeverzeichnis",
+    "checkin": "Check-in",
+    "export": "Export",
+    "settings": "Einstellungen"
   }
 }

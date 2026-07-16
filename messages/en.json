@@ -7,5 +7,20 @@
     "cancel": "Cancel",
     "loading": "Loading…",
     "error": "Something went wrong"
+  },
+  "auth": {
+    "title": "Sign in to CampReg",
+    "email": "Email",
+    "password": "Password",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "invalidCredentials": "Invalid email or password",
+    "noMemberships": "Your account has no campsite memberships yet."
+  },
+  "nav": {
+    "register": "Guest register",
+    "checkin": "Check-in",
+    "export": "Export",
+    "settings": "Settings"
   }
 }

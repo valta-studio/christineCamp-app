@@ -7,5 +7,20 @@
     "cancel": "Zrušit",
     "loading": "Načítání…",
     "error": "Něco se pokazilo"
+  },
+  "auth": {
+    "title": "Přihlášení do CampReg",
+    "email": "E-mail",
+    "password": "Heslo",
+    "signIn": "Přihlásit se",
+    "signOut": "Odhlásit se",
+    "invalidCredentials": "Neplatný e-mail nebo heslo",
+    "noMemberships": "Váš účet zatím nemá žádná členství v kempech."
+  },
+  "nav": {
+    "register": "Domovní kniha",
+    "checkin": "Check-in",
+    "export": "Export",
+    "settings": "Nastavení"
   }
 }
