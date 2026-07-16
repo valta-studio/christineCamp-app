@@ -1,0 +1,11 @@
+{
+  "home": {
+    "tagline": "Guest registration for campsites in Austria and the Czech Republic"
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "loading": "Loading…",
+    "error": "Something went wrong"
+  }
+}

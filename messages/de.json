@@ -1,0 +1,11 @@
+{
+  "home": {
+    "tagline": "Gästeregistrierung für Campingplätze in Österreich und Tschechien"
+  },
+  "common": {
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "loading": "Wird geladen…",
+    "error": "Etwas ist schiefgelaufen"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "home": {
+    "tagline": "Registrace hostů pro kempy v Rakousku a České republice"
+  },
+  "common": {
+    "save": "Uložit",
+    "cancel": "Zrušit",
+    "loading": "Načítání…",
+    "error": "Něco se pokazilo"
+  }
+}
