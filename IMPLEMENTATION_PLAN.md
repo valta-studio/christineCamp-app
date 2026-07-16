@@ -96,45 +96,45 @@ storage are part of the stack we run.
   3-working-day police clock using CZ holiday calendar, visa/purpose fields, 6y retention.
   AC: table-driven unit tests for deadline math incl. weekends/holidays/timezone edges.
 
-- [ ] **1.3 Bookings + guests schema**
+- [x] **1.3 Bookings + guests schema**  ✅ 2026-07-16 78589fa — 6 tables, per-table RLS policy + isolation spec, migrations via migrate container
   `bookings`, `guests`, `co_travelers`, `police_reports`, `tax_records`,
   `retention_jobs` tables; RLS policies + rls tests for each.
   AC: migrations apply cleanly via the migrate container; `pnpm test:rls` extended and green.
 
-- [ ] **1.4 Reception check-in screen** (`/(reception)/[tenant]/checkin`)
+- [x] **1.4 Reception check-in screen** (`/(reception)/[tenant]/checkin`)  ✅ 2026-07-16 388391e — MRZ autofocus/prefill, server re-validation, checksum confirm e2e, audited
   Keyboard-first: autofocused MRZ textarea (hardware swipe readers type here),
   Read → prefill → country-specific fields (from compliance engine) → save.
   Client-side + server-side MRZ re-validation; checksum-fail confirmation flow.
   AC: e2e: swipe-simulated TD3 input → guest saved in <5 interactions; failed
   checksum blocks save until explicit confirm; audit row written.
 
-- [ ] **1.5 Signature capture (AT)**
+- [x] **1.5 Signature capture (AT)**  ✅ 2026-07-16 7873355 — canvas pad → Server Action → MinIO, presign render route, AT validate() gate e2e
   Canvas pad component; PNG → MinIO/Object Storage (`signature_object_key`);
   required by AT validate(). Presigned URLs for render; bucket private.
   AC: e2e AT check-in fails without signature, succeeds with; object stored in
   minio in dev via the same S3 client used in prod.
 
-- [ ] **1.6 Guest register views**
+- [x] **1.6 Guest register views**  ✅ 2026-07-16 1086af9 — deadline badges over relative-date fixtures, checkout audited
   `/(dashboard)/[tenant]/register`: RSC table, search/filter, status badges from
   `deadlines()` (24h late / report-due / overdue / reported), checkout action
   (records actual departure).
   AC: e2e over seeded data shows correct badges for on-time, due, and overdue fixtures.
 
-- [ ] **1.7 Printable AT Gästeblatt + CZ sheet**
+- [x] **1.7 Printable AT Gästeblatt + CZ sheet**  ✅ 2026-07-16 — A4 print routes single+range, inlined signature, print-media e2e + pdf smoke
   Print-optimized route per guest + "print all in range"; includes signature image.
   AC: Playwright PDF snapshot test; all mandatory fields present.
 
-- [ ] **1.8 Exports v1**
+- [x] **1.8 Exports v1**  ✅ 2026-07-16 09c75c5 — CSV with golden-file tests + audit; UNL half deferred (blocked on 0.8 spec, never guessed)
   Register CSV (both countries); UNL export per pinned SPEC.md with golden-file tests.
   AC: golden files match byte-for-byte; export marks guests
   `police_reports(method='unl', status='exported')`.
 
-- [ ] **1.9 Tenant settings**
+- [x] **1.9 Tenant settings**  ✅ 2026-07-16 0e7c0d3 — AT/CZ identity forms, env-secret presence, UNL gating messages e2e
   Site identity forms: AT (Gemeinde/Meldebehörde), CZ (IDUB, zkratka, okres);
   credentials via env-backed secret abstraction.
   AC: settings gate exports (UNL disabled with helpful message until IDUB set).
 
-- [ ] **1.10 First production deploy**
+- [ ] **1.10 First production deploy**  ⏸ deferred by scope decision 2026-07-16 (needs Hetzner account)
   Provision Hetzner VM (CX32/CAX21 class), attach volume, run prod compose, point
   DNS, GitHub Actions deploy job (build → push ghcr → SSH pull & up). Smoke-test
   checklist in runbook.
