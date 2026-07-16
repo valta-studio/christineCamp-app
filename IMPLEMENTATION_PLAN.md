@@ -19,7 +19,7 @@ storage are part of the stack we run.
 
 ## Phase 0 — Foundations
 
-- [ ] **0.1 Scaffold repo + dev Docker stack**
+- [x] **0.1 Scaffold repo + dev Docker stack**  ✅ 2026-07-16 be67c83/f85b26d — stack verified: app :3000, mailpit, minio, worker heartbeat; CI workflow added
   Next.js 15 (App Router, TS strict), Tailwind, pnpm, ESLint/Prettier, Vitest,
   Playwright. `docker-compose.yml` with services: `app` (node:22-slim, bind-mounted
   src, named volume for node_modules, hot reload), `worker` (tsx watch), `postgres:16`
@@ -29,7 +29,7 @@ storage are part of the stack we run.
   mailpit :8025, minio console :9001; CI (GitHub Actions) runs lint+typecheck+unit
   in the same app image.
 
-- [ ] **0.2 Production image + deploy skeleton** (`/deploy`)
+- [ ] **0.2 Production image + deploy skeleton** (`/deploy`)  ⏸ deferred by scope decision 2026-07-16 (dev stack only)
   Multi-stage `Dockerfile` (deps → build → `output:'standalone'` runner, non-root
   user, ~150MB target); same image runs worker via alternate CMD.
   `docker-compose.prod.yml`: caddy (auto-TLS), app, worker, postgres, redis,
@@ -39,7 +39,7 @@ storage are part of the stack we run.
   AC: `docker compose -f deploy/docker-compose.prod.yml up` serves the app over
   HTTPS on a test VM; image builds in CI and pushes to ghcr.io.
 
-- [ ] **0.3 Drizzle + base schema + RLS harness**
+- [x] **0.3 Drizzle + base schema + RLS harness**  ✅ 2026-07-16 8dff353 — two-role model, withTenant set_config pattern, 11 RLS tests green
   Tables: `organizations`, `tenants`, `users`, `tenant_memberships`, `audit_log`.
   App DB role is non-superuser (RLS applies). `withTenant(tenantId, fn)` opens a
   transaction and runs `set local app.tenant_id` (SET LOCAL in explicit tx —
@@ -48,22 +48,22 @@ storage are part of the stack we run.
   AC: `pnpm test:rls` (in-container) proves tenant A cannot read/write tenant B
   rows through the app role, and queries outside `withTenant` fail on tenant tables.
 
-- [ ] **0.4 Auth + tenant context**
+- [x] **0.4 Auth + tenant context**  ✅ 2026-07-16 8ddcade — Better Auth, per-request membership, e2e proves 404 on foreign tenant
   Better Auth email/password; membership roles owner/manager/reception/readonly;
   middleware resolves `[tenant]` segment → membership check → session context.
   AC: e2e test: user with membership in T1 gets 404/403 on T2 routes.
 
-- [ ] **0.5 Audit log plumbing**
+- [x] **0.5 Audit log plumbing**  ✅ 2026-07-16 272446f — mutate() wrapper, atomic audit rows incl. rollback test
   `audit(actor, action, entity, id, diff)` called from a `mutate()` wrapper used by
   all Server Actions.
   AC: unit test proves guest create/update writes an audit row with diff.
 
-- [ ] **0.6 Seed + reference data**
+- [x] **0.6 Seed + reference data**  ✅ 2026-07-16 f0e41e5 — idempotent; 199 nationalities via ICU, 91 CZ holidays, placeholder purpose codes
   Seed 1 AT tenant + 1 CZ tenant + demo users; reference tables: ISO-3166 nationality
   codes, CZ public holidays, CZ purpose-of-stay codes (placeholder rows until 0.8).
   AC: `pnpm db:seed` idempotent; login as each demo role works.
 
-- [ ] **0.7 Backups from day one**
+- [ ] **0.7 Backups from day one**  ⏸ deferred by scope decision 2026-07-16 (needs Hetzner Storage Box)
   Nightly `pg_dump` container + WAL archiving to Hetzner Storage Box (borg or
   wal-g); MinIO/Object Storage versioning for receipts bucket; documented
   restore procedure.
@@ -82,14 +82,14 @@ storage are part of the stack we run.
 
 ## Phase 1 — Core registration MVP
 
-- [ ] **1.1 MRZ library** (`lib/mrz`)
+- [x] **1.1 MRZ library** (`lib/mrz`)  ✅ 2026-07-16 6c3d03a — TD1/TD2/TD3, 100% branch coverage, ICAO specimen cross-validated
   Parse TD1 (3×30), TD2 (2×36), TD3 (2×44); 7-3-1 check digits incl. composite;
   century inference for DOB/expiry; name splitting; normalized `DocumentReadResult`
   with per-check status.
   AC: unit tests with ≥12 fixtures (valid + each check-digit failure + truncated
   input); 100% branch coverage on the parser.
 
-- [ ] **1.2 Compliance engines** (`lib/compliance/at.ts`, `cz.ts`)
+- [x] **1.2 Compliance engines** (`lib/compliance/at.ts`, `cz.ts`)  ✅ 2026-07-16 13a8efc — table-driven deadline tests incl. DST + holiday edges
   Shared interface: `requiredFields(guest)`, `validate(guest)`, `deadlines(guest)`,
   `retentionDate(register)`. AT: 24h entry clock, 6 gender options, >2-month
   Meldezettel flag, 7y retention. CZ: applies to non-CZE nationals incl. children,
