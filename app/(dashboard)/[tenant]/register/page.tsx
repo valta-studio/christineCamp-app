@@ -1,4 +1,5 @@
 import { and, desc, eq, gte, ilike, lte, or } from 'drizzle-orm';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { guests, policeReports } from '@/db/schema';
@@ -84,6 +85,12 @@ export default async function RegisterPage({
     <div>
       <div className="mb-4 flex items-center justify-between">
         <h1 className="text-2xl font-bold">{t('title')}</h1>
+        <Link
+          href={`/print/${tenant}/range${from || to ? `?from=${from ?? ''}&to=${to ?? ''}` : ''}`}
+          className="rounded border border-neutral-300 px-3 py-1.5 text-sm hover:bg-neutral-100"
+        >
+          {t('printAll')}
+        </Link>
       </div>
 
       <form method="get" className="mb-4 flex flex-wrap items-end gap-2 text-sm">
@@ -153,9 +160,17 @@ export default async function RegisterPage({
                 </span>
               </td>
               <td className="py-2 pr-3">
-                {!guest.checkedOutAt && (
-                  <CheckoutButton tenantSlug={tenant} guestId={guest.id} timezone={ctx.timezone} />
-                )}
+                <span className="flex gap-2">
+                  {!guest.checkedOutAt && (
+                    <CheckoutButton tenantSlug={tenant} guestId={guest.id} timezone={ctx.timezone} />
+                  )}
+                  <Link
+                    href={`/print/${tenant}/guest/${guest.id}`}
+                    className="rounded border border-neutral-300 px-2 py-1 text-xs hover:bg-neutral-100"
+                  >
+                    {t('print')}
+                  </Link>
+                </span>
               </td>
             </tr>
           ))}
