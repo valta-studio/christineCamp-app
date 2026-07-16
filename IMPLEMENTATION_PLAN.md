@@ -1,0 +1,221 @@
+# IMPLEMENTATION_PLAN.md — CampReg (Hetzner + Docker edition)
+
+Task list designed for execution with Claude Code. Work phases in order; within a
+phase, tasks are ordered by dependency. Each task has acceptance criteria (AC).
+Tick the box and append a one-line completion note (date, PR/commit).
+
+Legend: ⛔ = blocked on external input from the human (get these moving in Phase 0).
+
+> **Scope note (2026-07-16):** current build targets all non-blocked tasks through
+> M1 on the dev stack only. Deferred by decision: 0.2 (prod image/deploy),
+> 0.7 (backups), 1.10 (first deploy). Blocked as designed: 0.8, 0.9 — therefore
+> the UNL half of 1.8 is also deferred (CSV export only; never guess the format).
+
+Infrastructure baseline: **develop in Docker Compose, deploy as Docker containers
+on Hetzner Cloud (eu-central)**. No managed BaaS; Postgres, Redis, and object
+storage are part of the stack we run.
+
+---
+
+## Phase 0 — Foundations
+
+- [ ] **0.1 Scaffold repo + dev Docker stack**
+  Next.js 15 (App Router, TS strict), Tailwind, pnpm, ESLint/Prettier, Vitest,
+  Playwright. `docker-compose.yml` with services: `app` (node:22-slim, bind-mounted
+  src, named volume for node_modules, hot reload), `worker` (tsx watch), `postgres:16`
+  (+healthcheck, volume), `redis:7`, `minio` (+bucket bootstrap), `mailpit`.
+  `.env.example` covering every service.
+  AC: `git clone && docker compose up` on a clean machine yields app on :3000,
+  mailpit :8025, minio console :9001; CI (GitHub Actions) runs lint+typecheck+unit
+  in the same app image.
+
+- [ ] **0.2 Production image + deploy skeleton** (`/deploy`)
+  Multi-stage `Dockerfile` (deps → build → `output:'standalone'` runner, non-root
+  user, ~150MB target); same image runs worker via alternate CMD.
+  `docker-compose.prod.yml`: caddy (auto-TLS), app, worker, postgres, redis,
+  one-shot `migrate` service. `Caddyfile`, `deploy/README.md` runbook
+  (provision Hetzner CX/CAX + firewall, volume for /var/lib/postgresql, deploy,
+  rollback = previous image tag, restore drill).
+  AC: `docker compose -f deploy/docker-compose.prod.yml up` serves the app over
+  HTTPS on a test VM; image builds in CI and pushes to ghcr.io.
+
+- [ ] **0.3 Drizzle + base schema + RLS harness**
+  Tables: `organizations`, `tenants`, `users`, `tenant_memberships`, `audit_log`.
+  App DB role is non-superuser (RLS applies). `withTenant(tenantId, fn)` opens a
+  transaction and runs `set local app.tenant_id` (SET LOCAL in explicit tx —
+  pool-safe). RLS enabled + policies on all tenant tables. Migrations run via the
+  one-shot `migrate` container, never at app boot.
+  AC: `pnpm test:rls` (in-container) proves tenant A cannot read/write tenant B
+  rows through the app role, and queries outside `withTenant` fail on tenant tables.
+
+- [ ] **0.4 Auth + tenant context**
+  Better Auth email/password; membership roles owner/manager/reception/readonly;
+  middleware resolves `[tenant]` segment → membership check → session context.
+  AC: e2e test: user with membership in T1 gets 404/403 on T2 routes.
+
+- [ ] **0.5 Audit log plumbing**
+  `audit(actor, action, entity, id, diff)` called from a `mutate()` wrapper used by
+  all Server Actions.
+  AC: unit test proves guest create/update writes an audit row with diff.
+
+- [ ] **0.6 Seed + reference data**
+  Seed 1 AT tenant + 1 CZ tenant + demo users; reference tables: ISO-3166 nationality
+  codes, CZ public holidays, CZ purpose-of-stay codes (placeholder rows until 0.8).
+  AC: `pnpm db:seed` idempotent; login as each demo role works.
+
+- [ ] **0.7 Backups from day one**
+  Nightly `pg_dump` container + WAL archiving to Hetzner Storage Box (borg or
+  wal-g); MinIO/Object Storage versioning for receipts bucket; documented
+  restore procedure.
+  AC: scripted restore drill recreates the seeded DB on a scratch container; drill
+  documented in `deploy/README.md`.
+
+- [ ] **0.8 ⛔ Request Ubyport web-service access + current UNL v2 spec (human task)**
+  Email reguby@pcr.cz per operating rules; obtain Příloha 3 (UNL format) and WS docs;
+  commit spec summary to `lib/ubyport/SPEC.md`.
+  AC: SPEC.md contains the official field layout; test credentials stored as env secrets.
+
+- [ ] **0.9 ⛔ Obtain official CZ purpose-of-stay číselník + feratel partner docs (human task)**
+  AC: purpose codes seeded from official list; feratel API docs linked in `lib/feratel/README.md`.
+
+---
+
+## Phase 1 — Core registration MVP
+
+- [ ] **1.1 MRZ library** (`lib/mrz`)
+  Parse TD1 (3×30), TD2 (2×36), TD3 (2×44); 7-3-1 check digits incl. composite;
+  century inference for DOB/expiry; name splitting; normalized `DocumentReadResult`
+  with per-check status.
+  AC: unit tests with ≥12 fixtures (valid + each check-digit failure + truncated
+  input); 100% branch coverage on the parser.
+
+- [ ] **1.2 Compliance engines** (`lib/compliance/at.ts`, `cz.ts`)
+  Shared interface: `requiredFields(guest)`, `validate(guest)`, `deadlines(guest)`,
+  `retentionDate(register)`. AT: 24h entry clock, 6 gender options, >2-month
+  Meldezettel flag, 7y retention. CZ: applies to non-CZE nationals incl. children,
+  3-working-day police clock using CZ holiday calendar, visa/purpose fields, 6y retention.
+  AC: table-driven unit tests for deadline math incl. weekends/holidays/timezone edges.
+
+- [ ] **1.3 Bookings + guests schema**
+  `bookings`, `guests`, `co_travelers`, `police_reports`, `tax_records`,
+  `retention_jobs` tables; RLS policies + rls tests for each.
+  AC: migrations apply cleanly via the migrate container; `pnpm test:rls` extended and green.
+
+- [ ] **1.4 Reception check-in screen** (`/(reception)/[tenant]/checkin`)
+  Keyboard-first: autofocused MRZ textarea (hardware swipe readers type here),
+  Read → prefill → country-specific fields (from compliance engine) → save.
+  Client-side + server-side MRZ re-validation; checksum-fail confirmation flow.
+  AC: e2e: swipe-simulated TD3 input → guest saved in <5 interactions; failed
+  checksum blocks save until explicit confirm; audit row written.
+
+- [ ] **1.5 Signature capture (AT)**
+  Canvas pad component; PNG → MinIO/Object Storage (`signature_object_key`);
+  required by AT validate(). Presigned URLs for render; bucket private.
+  AC: e2e AT check-in fails without signature, succeeds with; object stored in
+  minio in dev via the same S3 client used in prod.
+
+- [ ] **1.6 Guest register views**
+  `/(dashboard)/[tenant]/register`: RSC table, search/filter, status badges from
+  `deadlines()` (24h late / report-due / overdue / reported), checkout action
+  (records actual departure).
+  AC: e2e over seeded data shows correct badges for on-time, due, and overdue fixtures.
+
+- [ ] **1.7 Printable AT Gästeblatt + CZ sheet**
+  Print-optimized route per guest + "print all in range"; includes signature image.
+  AC: Playwright PDF snapshot test; all mandatory fields present.
+
+- [ ] **1.8 Exports v1**
+  Register CSV (both countries); UNL export per pinned SPEC.md with golden-file tests.
+  AC: golden files match byte-for-byte; export marks guests
+  `police_reports(method='unl', status='exported')`.
+
+- [ ] **1.9 Tenant settings**
+  Site identity forms: AT (Gemeinde/Meldebehörde), CZ (IDUB, zkratka, okres);
+  credentials via env-backed secret abstraction.
+  AC: settings gate exports (UNL disabled with helpful message until IDUB set).
+
+- [ ] **1.10 First production deploy**
+  Provision Hetzner VM (CX32/CAX21 class), attach volume, run prod compose, point
+  DNS, GitHub Actions deploy job (build → push ghcr → SSH pull & up). Smoke-test
+  checklist in runbook.
+  AC: pilot URL live over HTTPS; deploy + rollback each demonstrated once;
+  backups verified writing to Storage Box.
+
+**Milestone M1: pilotable on production infrastructure.** Demo: check in AT guest
+with swipe + signature, CZ family via paste, deadline badges, print sheet,
+download UNL + CSV — on the Hetzner deployment.
+
+---
+
+## Phase 2 — Automation
+
+- [ ] **2.1 Job infrastructure**
+  BullMQ queues consumed by the `worker` container; dead-letter queue; per-tenant
+  job metadata; Sentry (EU) instrumentation; queue dashboard (bull-board) behind auth.
+  AC: failing job retries with backoff and lands in DLQ + dashboard task; worker
+  restarts cleanly under `docker compose restart worker` without losing jobs.
+
+- [ ] **2.2 Ubyport web-service client** (`lib/ubyport/ws.ts`) ⛔ needs 0.8
+  Submit guest report, parse response, download/store Doručenka to object storage,
+  idempotency key per (tenant, guest, stay), status machine
+  queued→submitted→accepted/rejected.
+  AC: contract tests against recorded fixtures; rejected records create a fix-it task.
+
+- [ ] **2.3 Report dispatcher job**
+  Scans for unreported non-CZE guests, enqueues WS submissions well before the
+  3-working-day deadline; escalation alert email at T-1 working day if still unreported.
+  AC: time-travel tests (fake clock) prove enqueue + escalation timing.
+
+- [ ] **2.4 Deadline alerts (AT)**
+  Alert owner/manager when a booking arrived but no register entry exists at T+20h.
+  AC: fake-clock test; email snapshot (mailpit in dev).
+
+- [ ] **2.5 Guest self-check-in** (`/(guest)/c/[token]`)
+  Tokenized pre-arrival link per booking; mobile-first wizard: scan document
+  (commercial SDK behind `DocumentScanner` interface), confirm fields, family
+  members, signature (AT), submit → reception "Arrived" confirmation sets
+  `registered_at`.
+  - [ ] 2.5a ⛔ pick + license scan SDK (Regula / BlinkID / Dynamsoft) — human decision, cost involved
+  AC: e2e with SDK mocked; fields land pre-filled on reception screen; images never uploaded.
+
+- [ ] **2.6 Tourist tax engine**
+  Effective-dated rate tables per Gemeinde/obec, exemptions, per-stay calculation,
+  monthly statement export (CSV/PDF).
+  AC: unit tests over rate/exemption fixtures; statement totals reconcile with register.
+
+- [ ] **2.7 Retention worker**
+  Nightly: hard-delete guest data past retention date (7y AT / 6y CZ from last
+  register entry), write deletion certificate to audit log.
+  AC: time-travel test deletes exactly the eligible rows, nothing else.
+
+**Milestone M2: hands-off compliance.** CZ reports go out automatically with
+archived receipts; owners only handle exceptions.
+
+---
+
+## Phase 3 — Integrations & scale
+
+- [ ] **3.1 feratel Meldeclient adapter** ⛔ needs 0.9 (AT municipal transmission; adapter interface `MunicipalReporter`)
+- [ ] **3.2 Booking channel webhooks** (Booking.com / PMS import → bookings + pre-check-in links)
+- [ ] **3.3 Payments** (Stripe: tourist tax collection in self-check-in; SaaS subscription billing)
+- [ ] **3.4 i18n completion** (de/cs/en across guest + dashboard surfaces)
+- [ ] **3.5 NFC eMRTD reading** (native companion, BAC from MRZ — spike first)
+- [ ] **3.6 Infra hardening**
+  Split DB to its own VM or managed EU Postgres when tenant count warrants;
+  Hetzner LB + second app node (compose → Docker Swarm or keep single-node with
+  vertical scaling — decide by load test); fail2ban/ufw baseline, unattended
+  upgrades; pen test; load test 50 concurrent check-ins/tenant; quarterly
+  restore drills; GDPR docs pack (DPA, Art. 30 records, subprocessor list —
+  Hetzner as EU hoster simplifies this).
+
+---
+
+## Working agreement for Claude Code sessions
+
+1. Read `CLAUDE.md` rules 1–8 before any schema, Server Action, or deploy work.
+2. All commands run inside containers (`docker compose exec app …`); never assume
+   host-installed toolchains.
+3. One task per session/PR where possible; keep diffs reviewable.
+4. If a task needs information marked ⛔ and it isn't in the repo, stop and ask —
+   never invent authority file formats, purpose codes, or credentials.
+5. After finishing a task: run the full DoD checklist, tick the box here with a note.
