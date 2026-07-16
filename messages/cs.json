@@ -95,5 +95,57 @@
         "done": "Nahlášeno"
       }
     }
+  },
+  "print": {
+    "title": "Tiskový list",
+    "printAll": "Vytisknout vše v období",
+    "print": "Tisk",
+    "atTitle": "Gästeblatt",
+    "czTitle": "Přihlašovací tiskopis / zápis do domovní knihy",
+    "guest": "Host",
+    "lastName": "Příjmení",
+    "firstName": "Jméno (jména)",
+    "birthDate": "Datum narození",
+    "gender": "Pohlaví",
+    "nationality": "Státní občanství",
+    "documentType": "Druh dokladu",
+    "documentNumber": "Číslo dokladu",
+    "homeAddress": "Bydliště",
+    "arrivalDate": "Příjezd",
+    "departureDate": "Odjezd",
+    "visaNumber": "Číslo víza",
+    "purposeCode": "Účel pobytu",
+    "coTravelers": "Spolucestující rodinní příslušníci",
+    "signature": "Podpis hosta",
+    "name": "Jméno",
+    "tenant": "Ubytování",
+    "printedAt": "Vytištěno",
+    "backToRegister": "Zpět do knihy"
+  },
+  "settings": {
+    "title": "Nastavení",
+    "identity": "Identita kempu",
+    "saved": "Nastavení uloženo",
+    "gemeinde": "Gemeinde (obec)",
+    "meldebehoerde": "Meldebehörde (ohlašovací úřad)",
+    "idub": "IDUB (identifikátor ubytovacího zařízení)",
+    "zkratka": "Zkratka",
+    "okres": "Okres",
+    "secrets": "Přihlašovací údaje úřadů",
+    "secretsHint": "Přihlašovací údaje pocházejí z proměnných prostředí a nikdy se neukládají do databáze.",
+    "secretPresent": "nastaveno",
+    "secretMissing": "nenastaveno",
+    "save": "Uložit nastavení"
+  },
+  "export": {
+    "title": "Exporty",
+    "csv": "CSV domovní knihy",
+    "csvHint": "Kompletní kniha pro zvolené období příjezdů.",
+    "download": "Stáhnout CSV",
+    "from": "Příjezd od",
+    "to": "Příjezd do",
+    "unl": "Ubyport UNL",
+    "unlDisabledNoIdub": "Export UNL vyžaduje IDUB v nastavení.",
+    "unlDisabledNoSpec": "Export UNL je vypnutý, dokud nebude k dispozici oficiální specifikace UNL (Příloha 3) — viz IMPLEMENTATION_PLAN úkol 0.8."
   }
 }

@@ -95,5 +95,57 @@
         "done": "Gemeldet"
       }
     }
+  },
+  "print": {
+    "title": "Druckblatt",
+    "printAll": "Alle im Zeitraum drucken",
+    "print": "Drucken",
+    "atTitle": "Gästeblatt",
+    "czTitle": "Přihlašovací tiskopis / Eintrag domovní kniha",
+    "guest": "Gast",
+    "lastName": "Familienname",
+    "firstName": "Vorname(n)",
+    "birthDate": "Geburtsdatum",
+    "gender": "Geschlecht",
+    "nationality": "Staatsangehörigkeit",
+    "documentType": "Dokumentart",
+    "documentNumber": "Dokumentnummer",
+    "homeAddress": "Wohnadresse",
+    "arrivalDate": "Ankunft",
+    "departureDate": "Abreise",
+    "visaNumber": "Visumnummer",
+    "purposeCode": "Aufenthaltszweck",
+    "coTravelers": "Mitreisende Familienangehörige",
+    "signature": "Unterschrift des Gastes",
+    "name": "Name",
+    "tenant": "Unterkunft",
+    "printedAt": "Gedruckt",
+    "backToRegister": "Zurück zum Verzeichnis"
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "identity": "Platz-Identität",
+    "saved": "Einstellungen gespeichert",
+    "gemeinde": "Gemeinde",
+    "meldebehoerde": "Meldebehörde",
+    "idub": "IDUB (Ubyport-Unterkunftskennung)",
+    "zkratka": "Zkratka (Kürzel)",
+    "okres": "Okres (Bezirk)",
+    "secrets": "Behörden-Zugangsdaten",
+    "secretsHint": "Zugangsdaten kommen aus Umgebungs-Secrets und werden nie in der Datenbank gespeichert.",
+    "secretPresent": "konfiguriert",
+    "secretMissing": "nicht konfiguriert",
+    "save": "Einstellungen speichern"
+  },
+  "export": {
+    "title": "Exporte",
+    "csv": "Verzeichnis-CSV",
+    "csvHint": "Vollständiges Verzeichnis für den gewählten Ankunftszeitraum.",
+    "download": "CSV herunterladen",
+    "from": "Ankunft von",
+    "to": "Ankunft bis",
+    "unl": "Ubyport UNL",
+    "unlDisabledNoIdub": "Der UNL-Export erfordert die IDUB in den Einstellungen.",
+    "unlDisabledNoSpec": "Der UNL-Export ist deaktiviert, bis die offizielle Ubyport-UNL-Spezifikation (Příloha 3) vorliegt — siehe IMPLEMENTATION_PLAN Aufgabe 0.8."
   }
 }

@@ -95,5 +95,57 @@
         "done": "Reported"
       }
     }
+  },
+  "print": {
+    "title": "Print sheet",
+    "printAll": "Print all in range",
+    "print": "Print",
+    "atTitle": "Gästeblatt (guest register sheet)",
+    "czTitle": "Přihlašovací tiskopis / domovní kniha entry",
+    "guest": "Guest",
+    "lastName": "Last name",
+    "firstName": "First name(s)",
+    "birthDate": "Date of birth",
+    "gender": "Gender",
+    "nationality": "Nationality",
+    "documentType": "Document type",
+    "documentNumber": "Document number",
+    "homeAddress": "Home address",
+    "arrivalDate": "Arrival",
+    "departureDate": "Departure",
+    "visaNumber": "Visa number",
+    "purposeCode": "Purpose of stay",
+    "coTravelers": "Co-travelling family members",
+    "signature": "Guest signature",
+    "name": "Name",
+    "tenant": "Accommodation",
+    "printedAt": "Printed",
+    "backToRegister": "Back to register"
+  },
+  "settings": {
+    "title": "Settings",
+    "identity": "Site identity",
+    "saved": "Settings saved",
+    "gemeinde": "Gemeinde (municipality)",
+    "meldebehoerde": "Meldebehörde (registration authority)",
+    "idub": "IDUB (Ubyport accommodation ID)",
+    "zkratka": "Zkratka (abbreviation)",
+    "okres": "Okres (district)",
+    "secrets": "Authority credentials",
+    "secretsHint": "Credentials come from environment secrets and are never stored in the database.",
+    "secretPresent": "configured",
+    "secretMissing": "not configured",
+    "save": "Save settings"
+  },
+  "export": {
+    "title": "Exports",
+    "csv": "Register CSV",
+    "csvHint": "Full register for the selected arrival range.",
+    "download": "Download CSV",
+    "from": "Arrival from",
+    "to": "Arrival to",
+    "unl": "Ubyport UNL",
+    "unlDisabledNoIdub": "UNL export requires the IDUB in settings.",
+    "unlDisabledNoSpec": "UNL export is disabled until the official Ubyport UNL specification (Příloha 3) is on file — see IMPLEMENTATION_PLAN task 0.8."
   }
 }

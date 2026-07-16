@@ -25,7 +25,15 @@ test.beforeAll(async () => {
   const client = postgres(process.env.MIGRATE_DATABASE_URL!, { max: 1 });
   const db = drizzle(client, { schema });
 
-  await db.delete(schema.guests).where(inArray(schema.guests.lastName, FIXTURE_NAMES));
+  const stale = await db
+    .select({ id: schema.guests.id })
+    .from(schema.guests)
+    .where(inArray(schema.guests.lastName, FIXTURE_NAMES));
+  if (stale.length) {
+    const ids = stale.map((g) => g.id);
+    await db.delete(schema.policeReports).where(inArray(schema.policeReports.guestId, ids));
+    await db.delete(schema.guests).where(inArray(schema.guests.id, ids));
+  }
 
   const base = {
     documentType: 'P',
