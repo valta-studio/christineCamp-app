@@ -34,7 +34,8 @@
     "checkin": "Check-in",
     "export": "Export",
     "settings": "Einstellungen",
-    "tasks": "Aufgaben"
+    "tasks": "Aufgaben",
+    "tax": "Ortstaxe"
   },
   "checkin": {
     "title": "Gäste-Check-in",
@@ -50,7 +51,7 @@
     "birthDate": "Geburtsdatum",
     "documentType": "Dokumentart",
     "documentNumber": "Dokumentnummer",
-    "nationality": "Staatsangehörigkeit (ISO-3)",
+    "nationality": "Staatsangehörigkeit",
     "gender": "Geschlecht",
     "genders": {
       "maennlich": "männlich",
@@ -182,5 +183,37 @@
       "subject": "Gästeverzeichnis-Eintrag fehlt: {bookingLabel}",
       "body": "Buchung {bookingLabel} in {tenantName} ist am {arrivedAt} angekommen, aber es existiert noch kein Eintrag im Gästeverzeichnis. Das Meldegesetz verlangt den Eintrag binnen 24 Stunden nach Ankunft — 20 Stunden sind bereits vergangen.\n\nCheck-in jetzt abschließen:\n{checkinUrl}\n\n— CampReg automatische Fristenüberwachung"
     }
+  },
+  "documentTypes": {
+    "passport": "Reisepass",
+    "id_card": "Personalausweis",
+    "residence_permit": "Aufenthaltstitel",
+    "visa": "Visum",
+    "other": "Sonstiges Dokument"
+  },
+  "tax": {
+    "title": "Ortstaxe",
+    "rates": "Tarifzeiträume",
+    "validFrom": "Gültig ab",
+    "validTo": "Gültig bis",
+    "amountPerNight": "Pro Personennacht ({currency})",
+    "exemptUnderAge": "Befreit unter Alter",
+    "label": "Bezeichnung",
+    "addRate": "Tarif hinzufügen",
+    "deleteRate": "Löschen",
+    "noRates": "Noch keine Tarife hinterlegt — aktuellen Gemeindetarif anlegen, um zu berechnen.",
+    "statement": "Monatsabrechnung",
+    "show": "Anzeigen",
+    "downloadCsv": "CSV herunterladen",
+    "guest": "Gast",
+    "period": "Zeitraum (im Monat)",
+    "nights": "Nächte",
+    "personNights": "Personennächte",
+    "exemptNights": "Befreit",
+    "taxableNights": "Abgabepflichtig",
+    "amount": "Betrag",
+    "total": "Summe",
+    "emptyStatement": "Keine Aufenthalte in diesem Monat.",
+    "unratedWarning": "{count} Personennacht/-nächte fielen auf Tage ohne hinterlegten Tarif und wurden mit 0 berechnet — Tarifzeiträume prüfen."
   }
 }

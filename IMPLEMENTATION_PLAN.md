@@ -178,7 +178,7 @@ download UNL + CSV — on the Hetzner deployment.
   - [ ] 2.5a ⛔ pick + license scan SDK (Regula / BlinkID / Dynamsoft) — human decision, cost involved
   AC: e2e with SDK mocked; fields land pre-filled on reception screen; images never uploaded.
 
-- [ ] **2.6 Tourist tax engine**
+- [x] **2.6 Tourist tax engine**  ✅ 2026-07-17 — tax_rates table (effective-dated, per-night age exemptions) + pure lib/tax engine, /[tenant]/tax page with audited rate CRUD + monthly statement + CSV; reconciliation + rate/exemption fixture tests; PDF half deferred (print route later), unrated nights flagged not guessed
   Effective-dated rate tables per Gemeinde/obec, exemptions, per-stay calculation,
   monthly statement export (CSV/PDF).
   AC: unit tests over rate/exemption fixtures; statement totals reconcile with register.

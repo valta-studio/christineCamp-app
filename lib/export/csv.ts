@@ -63,8 +63,14 @@ const CZ_COLUMNS = [
 ] as const;
 
 /** RFC 4180 field quoting. */
-function csvField(value: string): string {
+export function csvField(value: string): string {
   return /[",\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+}
+
+/** UTF-8 BOM + CRLF CSV document (RFC 4180); shared by all CSV exports. */
+export function buildCsvDocument(header: readonly string[], rows: string[][]): string {
+  const lines = [header.join(','), ...rows.map((r) => r.map(csvField).join(','))];
+  return '﻿' + lines.join('\r\n') + '\r\n';
 }
 
 function rowValues(guest: ExportGuest, columns: readonly string[]): string[] {
@@ -95,9 +101,8 @@ function rowValues(guest: ExportGuest, columns: readonly string[]): string[] {
 /** UTF-8 BOM so Excel opens umlauts/háčky correctly. CRLF line ends per RFC 4180. */
 export function buildRegisterCsv(country: 'AT' | 'CZ', guests: ExportGuest[]): string {
   const columns = country === 'AT' ? AT_COLUMNS : CZ_COLUMNS;
-  const lines = [
-    columns.join(','),
-    ...guests.map((g) => rowValues(g, columns).map(csvField).join(',')),
-  ];
-  return '﻿' + lines.join('\r\n') + '\r\n';
+  return buildCsvDocument(
+    columns,
+    guests.map((g) => rowValues(g, columns)),
+  );
 }

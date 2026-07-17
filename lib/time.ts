@@ -137,6 +137,39 @@ export function addYearsToDateISO(dateISO: string, years: number): string {
 }
 
 /**
+ * Calendar dates from `startISO` (inclusive) to `endExclusiveISO` (exclusive) —
+ * the nights of a stay when start = arrival and end = departure/checkout day.
+ * Timezone-free pure-date math; empty when the range is empty or inverted.
+ */
+export function eachDateISO(startISO: string, endExclusiveISO: string): string[] {
+  const start = parseDateISO(startISO);
+  parseDateISO(endExclusiveISO); // validate
+  const dates: string[] = [];
+  let ts = Date.UTC(start.year, start.month - 1, start.day);
+  for (let i = 0; ; i++) {
+    const d = new Date(ts);
+    const iso = formatDateParts(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate());
+    if (iso >= endExclusiveISO) break;
+    if (i > 10_000) throw new RangeError('eachDateISO: range too large');
+    dates.push(iso);
+    ts += MS_PER_DAY;
+  }
+  return dates;
+}
+
+/**
+ * Completed years of age on a calendar date. Feb-29 birthdays follow
+ * addYearsToDateISO clamping: the birthday counts on Feb 28 in non-leap years.
+ */
+export function ageOnDate(birthDateISO: string, onISO: string): number {
+  const birth = parseDateISO(birthDateISO);
+  const on = parseDateISO(onISO);
+  let age = on.year - birth.year;
+  if (onISO < addYearsToDateISO(birthDateISO, age)) age -= 1;
+  return age;
+}
+
+/**
  * Number of FULL calendar months between two calendar dates
  * (date-fns `differenceInMonths` semantics: months only count once the
  * day-of-month anniversary — clamped to month end — has been reached).

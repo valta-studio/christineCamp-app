@@ -34,7 +34,8 @@
     "checkin": "Check-in",
     "export": "Export",
     "settings": "Settings",
-    "tasks": "Tasks"
+    "tasks": "Tasks",
+    "tax": "Tourist tax"
   },
   "checkin": {
     "title": "Guest check-in",
@@ -50,7 +51,7 @@
     "birthDate": "Date of birth",
     "documentType": "Document type",
     "documentNumber": "Document number",
-    "nationality": "Nationality (ISO-3)",
+    "nationality": "Nationality",
     "gender": "Gender",
     "genders": {
       "maennlich": "Male (männlich)",
@@ -182,5 +183,37 @@
       "subject": "Register entry missing: {bookingLabel}",
       "body": "Booking {bookingLabel} at {tenantName} arrived at {arrivedAt}, but no guest register entry exists yet. The Meldegesetz requires the entry within 24 hours of arrival — 20 hours have passed.\n\nComplete the check-in now:\n{checkinUrl}\n\n— CampReg automatic deadline monitoring"
     }
+  },
+  "documentTypes": {
+    "passport": "Passport",
+    "id_card": "ID card",
+    "residence_permit": "Residence permit",
+    "visa": "Visa",
+    "other": "Other document"
+  },
+  "tax": {
+    "title": "Tourist tax",
+    "rates": "Rate periods",
+    "validFrom": "Valid from",
+    "validTo": "Valid to",
+    "amountPerNight": "Per person-night ({currency})",
+    "exemptUnderAge": "Exempt under age",
+    "label": "Label",
+    "addRate": "Add rate",
+    "deleteRate": "Delete",
+    "noRates": "No rates configured yet — add the current municipal rate to start calculating.",
+    "statement": "Monthly statement",
+    "show": "Show",
+    "downloadCsv": "Download CSV",
+    "guest": "Guest",
+    "period": "Period (in month)",
+    "nights": "Nights",
+    "personNights": "Person-nights",
+    "exemptNights": "Exempt",
+    "taxableNights": "Taxable",
+    "amount": "Amount",
+    "total": "Total",
+    "emptyStatement": "No stays in this month.",
+    "unratedWarning": "{count} person-night(s) fell on dates without a configured rate and were charged 0 — check the rate periods."
   }
 }

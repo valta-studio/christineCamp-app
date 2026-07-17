@@ -34,7 +34,8 @@
     "checkin": "Check-in",
     "export": "Export",
     "settings": "Nastavení",
-    "tasks": "Úkoly"
+    "tasks": "Úkoly",
+    "tax": "Poplatek z pobytu"
   },
   "checkin": {
     "title": "Check-in hosta",
@@ -50,7 +51,7 @@
     "birthDate": "Datum narození",
     "documentType": "Druh dokladu",
     "documentNumber": "Číslo dokladu",
-    "nationality": "Státní občanství (ISO-3)",
+    "nationality": "Státní občanství",
     "gender": "Pohlaví",
     "genders": {
       "maennlich": "muž (männlich)",
@@ -182,5 +183,37 @@
       "subject": "Chybí zápis v knize hostů: {bookingLabel}",
       "body": "Rezervace {bookingLabel} v {tenantName} přijela {arrivedAt}, ale v knize hostů zatím není žádný zápis. Zákon vyžaduje zápis do 24 hodin od příjezdu — uplynulo již 20 hodin.\n\nDokončete check-in nyní:\n{checkinUrl}\n\n— Automatické hlídání lhůt CampReg"
     }
+  },
+  "documentTypes": {
+    "passport": "Cestovní pas",
+    "id_card": "Občanský průkaz",
+    "residence_permit": "Povolení k pobytu",
+    "visa": "Vízum",
+    "other": "Jiný doklad"
+  },
+  "tax": {
+    "title": "Poplatek z pobytu",
+    "rates": "Sazbová období",
+    "validFrom": "Platné od",
+    "validTo": "Platné do",
+    "amountPerNight": "Za osobu a noc ({currency})",
+    "exemptUnderAge": "Osvobozeni do věku",
+    "label": "Označení",
+    "addRate": "Přidat sazbu",
+    "deleteRate": "Smazat",
+    "noRates": "Zatím nejsou nastaveny žádné sazby — přidejte aktuální sazbu obce.",
+    "statement": "Měsíční výkaz",
+    "show": "Zobrazit",
+    "downloadCsv": "Stáhnout CSV",
+    "guest": "Host",
+    "period": "Období (v měsíci)",
+    "nights": "Noci",
+    "personNights": "Osobonoci",
+    "exemptNights": "Osvobozené",
+    "taxableNights": "Zpoplatněné",
+    "amount": "Částka",
+    "total": "Celkem",
+    "emptyStatement": "V tomto měsíci nejsou žádné pobyty.",
+    "unratedWarning": "{count} osobonocí připadlo na dny bez nastavené sazby a bylo účtováno 0 — zkontrolujte sazbová období."
   }
 }

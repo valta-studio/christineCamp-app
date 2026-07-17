@@ -39,6 +39,9 @@ export default async function DashboardLayout({
               <Link href={`/${tenant}/tasks`} className="hover:underline">
                 {t('tasks')}
               </Link>
+              <Link href={`/${tenant}/tax`} className="hover:underline">
+                {t('tax')}
+              </Link>
               {roleAtLeast(ctx.role, 'manager') && (
                 <Link href={`/${tenant}/settings`} className="hover:underline">
                   {t('settings')}
