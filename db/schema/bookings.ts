@@ -16,6 +16,8 @@ export const bookings = pgTable(
     departureDate: date('departure_date'),
     status: bookingStatusEnum('status').notNull().default('expected'),
     source: text('source').notNull().default('manual'),
+    // instant the party physically arrived (starts the AT T+20h alert clock, task 2.4)
+    arrivedAt: timestamp('arrived_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [

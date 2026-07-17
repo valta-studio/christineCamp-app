@@ -19,6 +19,15 @@ export type QueueName = (typeof QUEUE_NAMES)[keyof typeof QUEUE_NAMES];
 /** Every tenant-scoped job payload carries its tenant (per-tenant job metadata). */
 export type JobMeta = { tenantId: string };
 
+/** Ubyport submission for one guest stay (report-dispatch queue, name 'submit'). */
+export type ReportSubmitJob = JobMeta & { guestId: string; arrivalDate: string };
+
+/** CZ T-1 working-day escalation email (deadline-alerts queue, name 'cz-escalation'). */
+export type CzEscalationJob = JobMeta & { guestId: string; dueDateISO: string };
+
+/** AT T+20h missing-register-entry alert (deadline-alerts queue, name 'at-missing-register'). */
+export type AtMissingRegisterJob = JobMeta & { bookingId: string };
+
 /** Entry parked on the dead-letter queue after a job exhausts its retries. */
 export type DeadLetterEntry = {
   originalQueue: string;

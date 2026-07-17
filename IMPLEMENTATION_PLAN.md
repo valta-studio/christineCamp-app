@@ -161,12 +161,12 @@ download UNL + CSV — on the Hetzner deployment.
   queued→submitted→accepted/rejected.
   AC: contract tests against recorded fixtures; rejected records create a fix-it task.
 
-- [ ] **2.3 Report dispatcher job**
+- [x] **2.3 Report dispatcher job**  ✅ 2026-07-17 — 15min scan, idempotent submit/escalation job ids per (tenant,guest,stay), T-1-working-day email (cs), fake-clock unit + integration tests; submit processor surfaces a manual-report ops task until 0.8/2.2 unblocks
   Scans for unreported non-CZE guests, enqueues WS submissions well before the
   3-working-day deadline; escalation alert email at T-1 working day if still unreported.
   AC: time-travel tests (fake clock) prove enqueue + escalation timing.
 
-- [ ] **2.4 Deadline alerts (AT)**
+- [x] **2.4 Deadline alerts (AT)**  ✅ 2026-07-17 — bookings.arrived_at + T+20h clock in lib/compliance/at, one-shot alert email (de) to owner/manager, fake-clock tests + mailpit content assertions
   Alert owner/manager when a booking arrived but no register entry exists at T+20h.
   AC: fake-clock test; email snapshot (mailpit in dev).
 

@@ -8,7 +8,17 @@
     "loading": "Načítání…",
     "error": "Něco se pokazilo",
     "language": "Jazyk",
-    "select": "Vyberte…"
+    "select": "Vyberte…",
+    "datePicker": {
+      "open": "Otevřít kalendář",
+      "calendar": "Vybrat datum",
+      "previousMonth": "Předchozí měsíc",
+      "nextMonth": "Další měsíc",
+      "month": "Měsíc",
+      "year": "Rok",
+      "today": "Dnes",
+      "clear": "Vymazat"
+    }
   },
   "auth": {
     "title": "Přihlášení do CampReg",
@@ -162,5 +172,15 @@
     "resolvedBadge": "Vyřešeno",
     "recentlyResolved": "Nedávno vyřešené",
     "empty": "Žádné otevřené úkoly — vše je v pořádku."
+  },
+  "emails": {
+    "czEscalation": {
+      "subject": "Hlášení Ubyport je splatné zítra: {guestName}",
+      "body": "Policejní hlášení hosta {guestName} v {tenantName} musí být podáno do konce dne {dueDate} (3. pracovní den po ubytování, z. 326/1999 Sb.).\n\nHlášení dosud nebylo odesláno. Vyřiďte je prosím ještě dnes:\n{registerUrl}\n\n— Automatické hlídání lhůt CampReg"
+    },
+    "atMissingRegister": {
+      "subject": "Chybí zápis v knize hostů: {bookingLabel}",
+      "body": "Rezervace {bookingLabel} v {tenantName} přijela {arrivedAt}, ale v knize hostů zatím není žádný zápis. Zákon vyžaduje zápis do 24 hodin od příjezdu — uplynulo již 20 hodin.\n\nDokončete check-in nyní:\n{checkinUrl}\n\n— Automatické hlídání lhůt CampReg"
+    }
   }
 }

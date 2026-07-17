@@ -1,17 +1,54 @@
 import type { Worker } from 'bullmq';
 import { createQueueWorker } from './create-worker';
 import { startQueueDashboard } from './dashboard';
-import { closeQueues, heartbeatQueue, QUEUE_NAMES } from './queues';
+import {
+  processAtMissingRegister,
+  processCzEscalation,
+  scanAtTenants,
+} from './processors/deadline-alerts';
+import { processSubmit, scanCzTenants } from './processors/report-dispatch';
+import type { AtMissingRegisterJob, CzEscalationJob, ReportSubmitJob } from './queues';
+import {
+  closeQueues,
+  deadlineAlertsQueue,
+  heartbeatQueue,
+  QUEUE_NAMES,
+  reportDispatchQueue,
+} from './queues';
 import { initTelemetry } from './telemetry';
 
 initTelemetry();
 
-// Processor registry: report-dispatch (2.3), deadline-alerts (2.4) and
-// retention-delete (2.7) plug in here. Jobs live in Redis, so a worker restart
-// (docker compose restart worker) never loses queued or delayed jobs.
+// Processor registry: retention-delete (2.7) plugs in here. Jobs live in
+// Redis, so a worker restart (docker compose restart worker) never loses
+// queued or delayed jobs.
 const workers: Worker[] = [
   createQueueWorker(QUEUE_NAMES.heartbeat, async (job) => {
     console.log(`[worker] heartbeat job ${job.id} processed`);
+  }),
+
+  createQueueWorker(QUEUE_NAMES.reportDispatch, async (job) => {
+    switch (job.name) {
+      case 'scan':
+        return scanCzTenants();
+      case 'submit':
+        return processSubmit(job.data as ReportSubmitJob);
+      default:
+        throw new Error(`unknown report-dispatch job: ${job.name}`);
+    }
+  }),
+
+  createQueueWorker(QUEUE_NAMES.deadlineAlerts, async (job) => {
+    switch (job.name) {
+      case 'scan':
+        return scanAtTenants();
+      case 'at-missing-register':
+        return processAtMissingRegister(job.data as AtMissingRegisterJob);
+      case 'cz-escalation':
+        return processCzEscalation(job.data as CzEscalationJob);
+      default:
+        throw new Error(`unknown deadline-alerts job: ${job.name}`);
+    }
   }),
 ];
 
@@ -19,8 +56,19 @@ const dashboard = startQueueDashboard();
 
 async function main() {
   await heartbeatQueue.upsertJobScheduler('heartbeat-schedule', { every: 60_000 });
+  // scans are cheap DB sweeps; enqueued actions are idempotent via job ids
+  await reportDispatchQueue.upsertJobScheduler(
+    'report-dispatch-scan',
+    { every: 15 * 60_000 },
+    { name: 'scan' },
+  );
+  await deadlineAlertsQueue.upsertJobScheduler(
+    'deadline-alerts-scan',
+    { every: 15 * 60_000 },
+    { name: 'scan' },
+  );
   console.log(
-    `[worker] started; consuming: ${workers.map((w) => w.name).join(', ')}; heartbeat every 60s`,
+    `[worker] started; consuming: ${workers.map((w) => w.name).join(', ')}; scans every 15min`,
   );
 }
 

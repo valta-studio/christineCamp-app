@@ -8,7 +8,17 @@
     "loading": "Loading…",
     "error": "Something went wrong",
     "language": "Language",
-    "select": "Select…"
+    "select": "Select…",
+    "datePicker": {
+      "open": "Open calendar",
+      "calendar": "Choose a date",
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "month": "Month",
+      "year": "Year",
+      "today": "Today",
+      "clear": "Clear"
+    }
   },
   "auth": {
     "title": "Sign in to CampReg",
@@ -162,5 +172,15 @@
     "resolvedBadge": "Resolved",
     "recentlyResolved": "Recently resolved",
     "empty": "No open tasks — everything is on track."
+  },
+  "emails": {
+    "czEscalation": {
+      "subject": "Ubyport report due tomorrow: {guestName}",
+      "body": "The police report for guest {guestName} at {tenantName} is due by the end of {dueDate} (3rd working day after arrival, z. 326/1999 Sb.).\n\nThe report has not been submitted yet. Please handle it today:\n{registerUrl}\n\n— CampReg automatic deadline monitoring"
+    },
+    "atMissingRegister": {
+      "subject": "Register entry missing: {bookingLabel}",
+      "body": "Booking {bookingLabel} at {tenantName} arrived at {arrivedAt}, but no guest register entry exists yet. The Meldegesetz requires the entry within 24 hours of arrival — 20 hours have passed.\n\nComplete the check-in now:\n{checkinUrl}\n\n— CampReg automatic deadline monitoring"
+    }
   }
 }

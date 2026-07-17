@@ -8,7 +8,17 @@
     "loading": "Wird geladen…",
     "error": "Etwas ist schiefgelaufen",
     "language": "Sprache",
-    "select": "Bitte wählen…"
+    "select": "Bitte wählen…",
+    "datePicker": {
+      "open": "Kalender öffnen",
+      "calendar": "Datum auswählen",
+      "previousMonth": "Vorheriger Monat",
+      "nextMonth": "Nächster Monat",
+      "month": "Monat",
+      "year": "Jahr",
+      "today": "Heute",
+      "clear": "Löschen"
+    }
   },
   "auth": {
     "title": "Bei CampReg anmelden",
@@ -162,5 +172,15 @@
     "resolvedBadge": "Erledigt",
     "recentlyResolved": "Kürzlich erledigt",
     "empty": "Keine offenen Aufgaben — alles im grünen Bereich."
+  },
+  "emails": {
+    "czEscalation": {
+      "subject": "Ubyport-Meldung morgen fällig: {guestName}",
+      "body": "Die polizeiliche Meldung für Gast {guestName} in {tenantName} ist bis Ende {dueDate} fällig (3. Arbeitstag nach Ankunft, z. 326/1999 Sb.).\n\nDie Meldung wurde noch nicht übermittelt. Bitte heute erledigen:\n{registerUrl}\n\n— CampReg automatische Fristenüberwachung"
+    },
+    "atMissingRegister": {
+      "subject": "Gästeverzeichnis-Eintrag fehlt: {bookingLabel}",
+      "body": "Buchung {bookingLabel} in {tenantName} ist am {arrivedAt} angekommen, aber es existiert noch kein Eintrag im Gästeverzeichnis. Das Meldegesetz verlangt den Eintrag binnen 24 Stunden nach Ankunft — 20 Stunden sind bereits vergangen.\n\nCheck-in jetzt abschließen:\n{checkinUrl}\n\n— CampReg automatische Fristenüberwachung"
+    }
   }
 }

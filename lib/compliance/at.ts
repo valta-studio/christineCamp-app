@@ -30,6 +30,17 @@ export const AT_RETENTION_YEARS = 7;
 /** Stays longer than this many calendar months require a Meldezettel (residence registration). */
 export const AT_MELDEZETTEL_STAY_MONTHS = 2;
 
+/**
+ * Alerting policy for the 24h duty (task 2.4): warn owner/manager 4 hours
+ * before the register-entry deadline, i.e. 20 elapsed hours after arrival.
+ */
+export const AT_REGISTER_ALERT_AFTER_HOURS = 20;
+
+/** Instant at which the "booking arrived but no register entry" alert fires. */
+export function atRegisterAlertAt(arrivedAt: Date): Date {
+  return addHoursInstant(arrivedAt, AT_REGISTER_ALERT_AFTER_HOURS);
+}
+
 /** The six gender options accepted by the Meldegesetz forms. */
 export const AT_GENDER_OPTIONS: readonly AtGender[] = [
   'maennlich',

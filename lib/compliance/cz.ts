@@ -31,6 +31,18 @@ export const CZ_RETENTION_YEARS = 6;
 /** ISO 3166-1 alpha-3 code for Czech citizens, who are exempt from the reporting duty. */
 const CZ_NATIONALITY = 'CZE';
 
+/**
+ * Escalation policy for the police-report duty (task 2.3): alert at T-1
+ * working day, i.e. from the start of the working day immediately before the
+ * due date. Due = 3rd working day after arrival ⇒ escalation date = 2nd.
+ */
+export function czEscalationDateISO(
+  arrivalDateISO: string,
+  holidays: ReadonlySet<string> = CZ_HOLIDAYS_2024_2030,
+): string {
+  return addWorkingDays(arrivalDateISO, CZ_REPORT_WORKING_DAYS - 1, holidays);
+}
+
 /** No age exemption: foreign children must be reported too. */
 function appliesToCz(guest: { nationality: string }): boolean {
   return guest.nationality !== CZ_NATIONALITY;
