@@ -30,6 +30,18 @@ export default defineConfig({
           testTimeout: 30_000,
         },
       },
+      {
+        extends: true,
+        test: {
+          name: 'jobs',
+          // BullMQ integration tests: need the compose Redis + test database.
+          include: ['tests/jobs/**/*.test.ts'],
+          setupFiles: ['tests/rls/setup-env.ts'],
+          fileParallelism: false,
+          testTimeout: 60_000,
+          hookTimeout: 60_000,
+        },
+      },
     ],
     coverage: {
       provider: 'v8',

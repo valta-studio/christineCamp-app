@@ -7,7 +7,8 @@
     "cancel": "Zrušit",
     "loading": "Načítání…",
     "error": "Něco se pokazilo",
-    "language": "Jazyk"
+    "language": "Jazyk",
+    "select": "Vyberte…"
   },
   "auth": {
     "title": "Přihlášení do CampReg",
@@ -22,7 +23,8 @@
     "register": "Domovní kniha",
     "checkin": "Check-in",
     "export": "Export",
-    "settings": "Nastavení"
+    "settings": "Nastavení",
+    "tasks": "Úkoly"
   },
   "checkin": {
     "title": "Check-in hosta",
@@ -148,5 +150,17 @@
     "unl": "Ubyport UNL",
     "unlDisabledNoIdub": "Export UNL vyžaduje IDUB v nastavení.",
     "unlDisabledNoSpec": "Export UNL je vypnutý, dokud nebude k dispozici oficiální specifikace UNL (Příloha 3) — viz IMPLEMENTATION_PLAN úkol 0.8."
+  },
+  "tasks": {
+    "title": "Úkoly",
+    "task": "Úkol",
+    "kind": "Typ",
+    "created": "Vytvořeno",
+    "actions": "Akce",
+    "detail": "Podrobnosti",
+    "resolve": "Označit jako vyřešené",
+    "resolvedBadge": "Vyřešeno",
+    "recentlyResolved": "Nedávno vyřešené",
+    "empty": "Žádné otevřené úkoly — vše je v pořádku."
   }
 }

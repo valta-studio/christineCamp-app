@@ -7,7 +7,8 @@
     "cancel": "Abbrechen",
     "loading": "Wird geladen…",
     "error": "Etwas ist schiefgelaufen",
-    "language": "Sprache"
+    "language": "Sprache",
+    "select": "Bitte wählen…"
   },
   "auth": {
     "title": "Bei CampReg anmelden",
@@ -22,7 +23,8 @@
     "register": "Gästeverzeichnis",
     "checkin": "Check-in",
     "export": "Export",
-    "settings": "Einstellungen"
+    "settings": "Einstellungen",
+    "tasks": "Aufgaben"
   },
   "checkin": {
     "title": "Gäste-Check-in",
@@ -148,5 +150,17 @@
     "unl": "Ubyport UNL",
     "unlDisabledNoIdub": "Der UNL-Export erfordert die IDUB in den Einstellungen.",
     "unlDisabledNoSpec": "Der UNL-Export ist deaktiviert, bis die offizielle Ubyport-UNL-Spezifikation (Příloha 3) vorliegt — siehe IMPLEMENTATION_PLAN Aufgabe 0.8."
+  },
+  "tasks": {
+    "title": "Aufgaben",
+    "task": "Aufgabe",
+    "kind": "Typ",
+    "created": "Erstellt",
+    "actions": "Aktionen",
+    "detail": "Details",
+    "resolve": "Als erledigt markieren",
+    "resolvedBadge": "Erledigt",
+    "recentlyResolved": "Kürzlich erledigt",
+    "empty": "Keine offenen Aufgaben — alles im grünen Bereich."
   }
 }

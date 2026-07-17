@@ -1,7 +1,22 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { Form } from '@base-ui/react/form';
+import { Plus, X } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  Fieldset,
+  FieldsetLegend,
+} from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 import type { DocumentReadResult } from '@/lib/mrz';
 import { parseMrz } from '@/lib/mrz';
 import { AT_GENDERS } from '@/lib/schemas/checkin';
@@ -62,6 +77,7 @@ const EMPTY: FieldsState = {
 
 export function CheckinForm({ tenantSlug, country, purposeCodes }: Props) {
   const t = useTranslations('checkin');
+  const tc = useTranslations('common');
   const mrzRef = useRef<HTMLTextAreaElement>(null);
   const [fields, setFields] = useState<FieldsState>(EMPTY);
   const [mrzRaw, setMrzRaw] = useState('');
@@ -110,8 +126,7 @@ export function CheckinForm({ tenantSlug, country, purposeCodes }: Props) {
     }));
   }
 
-  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function submit() {
     setPending(true);
     setResult(null);
     const response = await checkInGuest(tenantSlug, {
@@ -158,26 +173,30 @@ export function CheckinForm({ tenantSlug, country, purposeCodes }: Props) {
     ? Object.entries(mrzResult.checks).filter(([, status]) => status === 'fail')
     : [];
 
-  const input = 'rounded border border-neutral-300 px-2 py-1.5';
-  const label = 'flex flex-col gap-1 text-sm';
+  const serverErrors = useMemo(() => {
+    if (!result || result.ok || !result.fieldErrors) return undefined;
+    return Object.fromEntries(result.fieldErrors.map((fe) => [fe.field, fe.message]));
+  }, [result]);
+
+  const genderItems = AT_GENDERS.map((g) => ({ value: g, label: t(`genders.${g}`) }));
+  const purposeItems = purposeCodes.map((p) => ({ value: p.code, label: `${p.code} — ${p.name}` }));
 
   return (
-    <form onSubmit={onSubmit} className="flex max-w-3xl flex-col gap-4">
-      <label className={label}>
-        <span className="font-medium">{t('mrzLabel')}</span>
-        <textarea
+    <Form onFormSubmit={submit} errors={serverErrors} className="flex max-w-3xl flex-col gap-4">
+      <Field name="mrzRaw">
+        <FieldLabel className="font-medium">{t('mrzLabel')}</FieldLabel>
+        <Textarea
           ref={mrzRef}
-          name="mrz"
           rows={3}
           autoFocus
           spellCheck={false}
           value={mrzRaw}
           onChange={(e) => readMrz(e.target.value)}
           placeholder={t('mrzPlaceholder')}
-          className={`${input} font-mono`}
+          className="font-mono"
         />
-        <span className="text-xs text-neutral-500">{t('mrzHint')}</span>
-      </label>
+        <FieldDescription>{t('mrzHint')}</FieldDescription>
+      </Field>
 
       {mrzError && (
         <p role="alert" className="rounded bg-amber-50 px-3 py-2 text-sm text-amber-800">
@@ -191,150 +210,161 @@ export function CheckinForm({ tenantSlug, country, purposeCodes }: Props) {
       )}
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
-        <label className={label}>
-          {t('lastName')}
-          <input required value={fields.lastName} onChange={(e) => set('lastName', e.target.value)} className={input} />
-        </label>
-        <label className={label}>
-          {t('firstName')}
-          <input required value={fields.firstName} onChange={(e) => set('firstName', e.target.value)} className={input} />
-        </label>
-        <label className={label}>
-          {t('birthDate')}
-          <input required type="date" value={fields.birthDate} onChange={(e) => set('birthDate', e.target.value)} className={input} />
-        </label>
-        <label className={label}>
-          {t('documentType')}
-          <input required value={fields.documentType} onChange={(e) => set('documentType', e.target.value)} className={input} />
-        </label>
-        <label className={label}>
-          {t('documentNumber')}
-          <input required value={fields.documentNumber} onChange={(e) => set('documentNumber', e.target.value)} className={input} />
-        </label>
-        <label className={label}>
-          {t('nationality')}
-          <input
+        <Field name="lastName">
+          <FieldLabel>{t('lastName')}</FieldLabel>
+          <Input required value={fields.lastName} onChange={(e) => set('lastName', e.target.value)} />
+          <FieldError />
+        </Field>
+        <Field name="firstName">
+          <FieldLabel>{t('firstName')}</FieldLabel>
+          <Input required value={fields.firstName} onChange={(e) => set('firstName', e.target.value)} />
+          <FieldError />
+        </Field>
+        <Field name="birthDate">
+          <FieldLabel>{t('birthDate')}</FieldLabel>
+          <Input required type="date" value={fields.birthDate} onChange={(e) => set('birthDate', e.target.value)} />
+          <FieldError />
+        </Field>
+        <Field name="documentType">
+          <FieldLabel>{t('documentType')}</FieldLabel>
+          <Input required value={fields.documentType} onChange={(e) => set('documentType', e.target.value)} />
+          <FieldError />
+        </Field>
+        <Field name="documentNumber">
+          <FieldLabel>{t('documentNumber')}</FieldLabel>
+          <Input required value={fields.documentNumber} onChange={(e) => set('documentNumber', e.target.value)} />
+          <FieldError />
+        </Field>
+        <Field name="nationality">
+          <FieldLabel>{t('nationality')}</FieldLabel>
+          <Input
             required
             minLength={3}
             maxLength={3}
             value={fields.nationality}
             onChange={(e) => set('nationality', e.target.value.toUpperCase())}
-            className={input}
           />
-        </label>
+          <FieldError />
+        </Field>
         {country === 'AT' && (
-          <label className={label}>
-            {t('gender')}
-            <select required value={fields.gender} onChange={(e) => set('gender', e.target.value)} className={input}>
-              <option value="" />
-              {AT_GENDERS.map((g) => (
-                <option key={g} value={g}>
-                  {t(`genders.${g}`)}
-                </option>
-              ))}
-            </select>
-          </label>
+          <Field name="gender">
+            <FieldLabel>{t('gender')}</FieldLabel>
+            <Select
+              required
+              items={genderItems}
+              placeholder={tc('select')}
+              value={fields.gender || null}
+              onValueChange={(v) => set('gender', v ?? '')}
+            />
+            <FieldError />
+          </Field>
         )}
         {country === 'CZ' && (
           <>
-            <label className={label}>
-              {t('visaNumber')}
-              <input value={fields.visaNumber} onChange={(e) => set('visaNumber', e.target.value)} className={input} />
-            </label>
-            <label className={label}>
-              {t('purposeCode')}
-              <select required value={fields.purposeCode} onChange={(e) => set('purposeCode', e.target.value)} className={input}>
-                <option value="" />
-                {purposeCodes.map((p) => (
-                  <option key={p.code} value={p.code}>
-                    {p.code} — {p.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <Field name="visaNumber">
+              <FieldLabel>{t('visaNumber')}</FieldLabel>
+              <Input value={fields.visaNumber} onChange={(e) => set('visaNumber', e.target.value)} />
+            </Field>
+            <Field name="purposeCode">
+              <FieldLabel>{t('purposeCode')}</FieldLabel>
+              <Select
+                required
+                items={purposeItems}
+                placeholder={tc('select')}
+                value={fields.purposeCode || null}
+                onValueChange={(v) => set('purposeCode', v ?? '')}
+              />
+              <FieldError />
+            </Field>
           </>
         )}
       </div>
 
-      <fieldset className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <legend className="mb-1 text-sm font-medium">{t('homeAddress')}</legend>
-        <label className={label}>
-          {t('street')}
-          <input required value={fields.addressStreet} onChange={(e) => set('addressStreet', e.target.value)} className={input} />
-        </label>
-        <label className={label}>
-          {t('city')}
-          <input required value={fields.addressCity} onChange={(e) => set('addressCity', e.target.value)} className={input} />
-        </label>
-        <label className={label}>
-          {t('postalCode')}
-          <input
+      <Fieldset className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <FieldsetLegend>{t('homeAddress')}</FieldsetLegend>
+        <Field name="homeAddress.street">
+          <FieldLabel>{t('street')}</FieldLabel>
+          <Input required value={fields.addressStreet} onChange={(e) => set('addressStreet', e.target.value)} />
+          <FieldError />
+        </Field>
+        <Field name="homeAddress.city">
+          <FieldLabel>{t('city')}</FieldLabel>
+          <Input required value={fields.addressCity} onChange={(e) => set('addressCity', e.target.value)} />
+          <FieldError />
+        </Field>
+        <Field name="homeAddress.postalCode">
+          <FieldLabel>{t('postalCode')}</FieldLabel>
+          <Input
             required={country === 'AT'}
             value={fields.addressPostalCode}
             onChange={(e) => set('addressPostalCode', e.target.value)}
-            className={input}
           />
-        </label>
-        <label className={label}>
-          {t('country')}
-          <input required value={fields.addressCountry} onChange={(e) => set('addressCountry', e.target.value)} className={input} />
-        </label>
-      </fieldset>
+          <FieldError />
+        </Field>
+        <Field name="homeAddress.country">
+          <FieldLabel>{t('country')}</FieldLabel>
+          <Input required value={fields.addressCountry} onChange={(e) => set('addressCountry', e.target.value)} />
+          <FieldError />
+        </Field>
+      </Fieldset>
 
       <div className="grid grid-cols-2 gap-3">
-        <label className={label}>
-          {t('arrivalDate')}
-          <input required type="date" value={fields.arrivalDate} onChange={(e) => set('arrivalDate', e.target.value)} className={input} />
-        </label>
-        <label className={label}>
-          {t('departureDate')}
-          <input
+        <Field name="arrivalDate">
+          <FieldLabel>{t('arrivalDate')}</FieldLabel>
+          <Input required type="date" value={fields.arrivalDate} onChange={(e) => set('arrivalDate', e.target.value)} />
+          <FieldError />
+        </Field>
+        <Field name="departureDate">
+          <FieldLabel>{t('departureDate')}</FieldLabel>
+          <Input
             required={country === 'CZ'}
             type="date"
             value={fields.departureDate}
             onChange={(e) => set('departureDate', e.target.value)}
-            className={input}
           />
-        </label>
+          <FieldError />
+        </Field>
       </div>
 
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium">{t('coTravelers')}</span>
         {coTravelers.map((c, i) => (
           <div key={i} className="flex gap-2">
-            <input
+            <Input
               placeholder={t('coTravelerName')}
               value={c.name}
               onChange={(e) =>
                 setCoTravelers((list) => list.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))
               }
-              className={`${input} flex-1`}
+              className="flex-1"
             />
-            <input
+            <Input
               type="date"
               value={c.birthDate}
               onChange={(e) =>
                 setCoTravelers((list) => list.map((x, j) => (j === i ? { ...x, birthDate: e.target.value } : x)))
               }
-              className={input}
             />
-            <button
+            <Button
               type="button"
+              variant="outline"
               onClick={() => setCoTravelers((list) => list.filter((_, j) => j !== i))}
-              className="rounded border border-neutral-300 px-2 hover:bg-neutral-100"
               aria-label={t('removeCoTraveler')}
             >
-              ×
-            </button>
+              <X aria-hidden className="size-4" />
+            </Button>
           </div>
         ))}
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="sm"
+          className="flex items-center gap-1 self-start"
           onClick={() => setCoTravelers((list) => [...list, { name: '', birthDate: '' }])}
-          className="self-start rounded border border-neutral-300 px-2 py-1 text-sm hover:bg-neutral-100"
         >
+          <Plus aria-hidden className="size-3.5" />
           {t('addCoTraveler')}
-        </button>
+        </Button>
       </div>
 
       {country === 'AT' && (
@@ -349,11 +379,7 @@ export function CheckinForm({ tenantSlug, country, purposeCodes }: Props) {
           data-testid="confirm-checksum"
           className="flex items-center gap-2 rounded border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800"
         >
-          <input
-            type="checkbox"
-            checked={confirmChecksum}
-            onChange={(e) => setConfirmChecksum(e.target.checked)}
-          />
+          <Checkbox checked={confirmChecksum} onCheckedChange={(checked) => setConfirmChecksum(checked)} />
           {t('confirmChecksum')}
         </label>
       )}
@@ -389,13 +415,9 @@ export function CheckinForm({ tenantSlug, country, purposeCodes }: Props) {
         </p>
       )}
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="self-start rounded bg-neutral-900 px-4 py-2 font-medium text-white disabled:opacity-50"
-      >
+      <Button type="submit" disabled={pending} className="self-start px-4 text-base">
         {t('save')}
-      </button>
-    </form>
+      </Button>
+    </Form>
   );
 }

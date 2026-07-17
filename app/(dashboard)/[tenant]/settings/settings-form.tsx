@@ -1,7 +1,11 @@
 'use client';
 
+import { Form } from '@base-ui/react/form';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { Button } from '@/components/ui/button';
+import { Field, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
 import type { TenantSettings } from '@/db/schema';
 import { updateTenantSettings } from './actions';
 
@@ -25,13 +29,11 @@ export function SettingsForm({
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
-  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function onFormSubmit(values: Record<string, unknown>) {
     setPending(true);
     setSaved(false);
     setError(null);
-    const form = new FormData(event.currentTarget);
-    const input = Object.fromEntries(FIELDS[country].map((f) => [f, String(form.get(f) ?? '')]));
+    const input = Object.fromEntries(FIELDS[country].map((f) => [f, String(values[f] ?? '')]));
     const result = await updateTenantSettings(tenantSlug, input);
     setPending(false);
     if (result.ok) setSaved(true);
@@ -39,16 +41,12 @@ export function SettingsForm({
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-3">
+    <Form onFormSubmit={onFormSubmit} className="flex flex-col gap-3">
       {FIELDS[country].map((field) => (
-        <label key={field} className="flex flex-col gap-1 text-sm">
-          {t(field)}
-          <input
-            name={field}
-            defaultValue={settings[field] ?? ''}
-            className="rounded border border-neutral-300 px-2 py-1.5"
-          />
-        </label>
+        <Field key={field} name={field}>
+          <FieldLabel>{t(field)}</FieldLabel>
+          <Input defaultValue={settings[field] ?? ''} />
+        </Field>
       ))}
       {saved && (
         <p data-testid="settings-saved" className="rounded bg-green-50 px-3 py-2 text-sm text-green-800">
@@ -60,13 +58,9 @@ export function SettingsForm({
           {tc('error')}: {error}
         </p>
       )}
-      <button
-        type="submit"
-        disabled={pending}
-        className="self-start rounded bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
-      >
+      <Button type="submit" disabled={pending} className="self-start">
         {t('save')}
-      </button>
-    </form>
+      </Button>
+    </Form>
   );
 }

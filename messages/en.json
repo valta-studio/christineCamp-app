@@ -7,7 +7,8 @@
     "cancel": "Cancel",
     "loading": "Loading…",
     "error": "Something went wrong",
-    "language": "Language"
+    "language": "Language",
+    "select": "Select…"
   },
   "auth": {
     "title": "Sign in to CampReg",
@@ -22,7 +23,8 @@
     "register": "Guest register",
     "checkin": "Check-in",
     "export": "Export",
-    "settings": "Settings"
+    "settings": "Settings",
+    "tasks": "Tasks"
   },
   "checkin": {
     "title": "Guest check-in",
@@ -148,5 +150,17 @@
     "unl": "Ubyport UNL",
     "unlDisabledNoIdub": "UNL export requires the IDUB in settings.",
     "unlDisabledNoSpec": "UNL export is disabled until the official Ubyport UNL specification (Příloha 3) is on file — see IMPLEMENTATION_PLAN task 0.8."
+  },
+  "tasks": {
+    "title": "Tasks",
+    "task": "Task",
+    "kind": "Type",
+    "created": "Created",
+    "actions": "Actions",
+    "detail": "Details",
+    "resolve": "Mark resolved",
+    "resolvedBadge": "Resolved",
+    "recentlyResolved": "Recently resolved",
+    "empty": "No open tasks — everything is on track."
   }
 }

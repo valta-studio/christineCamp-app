@@ -15,6 +15,13 @@
       "when": 1784214656688,
       "tag": "0001_melted_lord_hawal",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1784279055319,
+      "tag": "0002_moaning_brood",
+      "breakpoints": true
     }
   ]
 }

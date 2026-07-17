@@ -149,7 +149,7 @@ download UNL + CSV — on the Hetzner deployment.
 
 ## Phase 2 — Automation
 
-- [ ] **2.1 Job infrastructure**
+- [x] **2.1 Job infrastructure**  ✅ 2026-07-17 — queues+DLQ+ops_tasks dashboard tasks (integration-tested via pnpm test:jobs), bull-board :3010 basic-auth, Sentry gated on SENTRY_DSN (EU DSN still to be provisioned)
   BullMQ queues consumed by the `worker` container; dead-letter queue; per-tenant
   job metadata; Sentry (EU) instrumentation; queue dashboard (bull-board) behind auth.
   AC: failing job retries with backoff and lands in DLQ + dashboard task; worker

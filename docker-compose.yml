@@ -28,6 +28,9 @@ services:
       context: .
       dockerfile: Dockerfile.dev
     command: pnpm worker:dev
+    ports:
+      # bull-board queue dashboard (basic auth; see QUEUE_UI_* in .env)
+      - '${QUEUE_UI_PORT:-3010}:3010'
     env_file: .env
     environment:
       TZ: Europe/Vienna

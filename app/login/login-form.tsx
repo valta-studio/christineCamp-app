@@ -1,8 +1,12 @@
 'use client';
 
+import { Form } from '@base-ui/react/form';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Field, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
 import { authClient } from '@/lib/auth/auth-client';
 
 export function LoginForm() {
@@ -11,14 +15,12 @@ export function LoginForm() {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
-  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function onFormSubmit(values: Record<string, unknown>) {
     setPending(true);
     setError(null);
-    const form = new FormData(event.currentTarget);
     const { error: signInError } = await authClient.signIn.email({
-      email: String(form.get('email')),
-      password: String(form.get('password')),
+      email: String(values.email),
+      password: String(values.password),
     });
     if (signInError) {
       setError(t('invalidCredentials'));
@@ -30,39 +32,23 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4">
-      <label className="flex flex-col gap-1 text-sm">
-        {t('email')}
-        <input
-          name="email"
-          type="email"
-          required
-          autoComplete="email"
-          className="rounded border border-neutral-300 px-3 py-2"
-        />
-      </label>
-      <label className="flex flex-col gap-1 text-sm">
-        {t('password')}
-        <input
-          name="password"
-          type="password"
-          required
-          autoComplete="current-password"
-          className="rounded border border-neutral-300 px-3 py-2"
-        />
-      </label>
+    <Form onFormSubmit={onFormSubmit} className="flex flex-col gap-4">
+      <Field name="email">
+        <FieldLabel>{t('email')}</FieldLabel>
+        <Input type="email" required autoComplete="email" />
+      </Field>
+      <Field name="password">
+        <FieldLabel>{t('password')}</FieldLabel>
+        <Input type="password" required autoComplete="current-password" />
+      </Field>
       {error && (
         <p role="alert" className="text-sm text-red-600">
           {error}
         </p>
       )}
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded bg-neutral-900 px-3 py-2 font-medium text-white disabled:opacity-50"
-      >
+      <Button type="submit" disabled={pending}>
         {t('signIn')}
-      </button>
-    </form>
+      </Button>
+    </Form>
   );
 }

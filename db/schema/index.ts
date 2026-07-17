@@ -6,3 +6,4 @@ export * from './reference';
 export * from './bookings';
 export * from './guests';
 export * from './reports';
+export * from './ops-tasks';

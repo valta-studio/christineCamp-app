@@ -34,7 +34,8 @@ test.describe('reception check-in (AT tenant)', () => {
     await expect(page.getByLabel(/first name|vorname/i)).toHaveValue('ERIKA');
     await expect(page.getByLabel(/birth|geburt/i)).toHaveValue('1985-03-15');
     await expect(page.getByLabel(/document number|dokumentnummer/i)).toHaveValue('C01X00T47');
-    await expect(page.getByLabel(/gender|geschlecht/i)).toHaveValue('weiblich');
+    // Base UI Select trigger shows the selected label ("weiblich" / "Female (weiblich)")
+    await expect(page.getByLabel(/gender|geschlecht/i)).toContainText(/weiblich/i);
 
     // interaction 2: home address
     await page.getByLabel(/street|straße/i).fill('Musterweg 1');
@@ -80,7 +81,8 @@ test.describe('reception check-in (CZ tenant)', () => {
     await page.getByRole('textbox', { name: /mrz/i }).fill(VALID_TD3);
     await expect(page.getByLabel(/příjmení|last name/i)).toHaveValue('MUSTERMANN');
 
-    await page.getByLabel(/účel|purpose/i).selectOption({ index: 1 });
+    await page.getByLabel(/účel|purpose/i).click();
+    await page.getByRole('option').first().click();
     await page.getByLabel(/ulice|street/i).fill('Musterweg 1');
     await page.getByLabel(/^město|^city/i).fill('Berlin');
     await page.getByLabel(/^stát|^country/i).fill('Deutschland');

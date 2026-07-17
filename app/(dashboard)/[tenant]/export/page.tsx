@@ -1,5 +1,8 @@
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { Button } from '@/components/ui/button';
+import { Field, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
 import { getTenantContext } from '@/lib/auth/context';
 
 export default async function ExportPage({ params }: { params: Promise<{ tenant: string }> }) {
@@ -18,21 +21,17 @@ export default async function ExportPage({ params }: { params: Promise<{ tenant:
         <h2 className="mb-1 text-lg font-semibold">{t('csv')}</h2>
         <p className="mb-3 text-sm text-neutral-600">{t('csvHint')}</p>
         <form method="get" action={`/${tenant}/export/csv`} className="flex items-end gap-2 text-sm">
-          <label className="flex flex-col gap-1">
-            {t('from')}
-            <input name="from" type="date" className="rounded border border-neutral-300 px-2 py-1.5" />
-          </label>
-          <label className="flex flex-col gap-1">
-            {t('to')}
-            <input name="to" type="date" className="rounded border border-neutral-300 px-2 py-1.5" />
-          </label>
-          <button
-            type="submit"
-            data-testid="csv-download"
-            className="rounded bg-neutral-900 px-3 py-1.5 font-medium text-white"
-          >
+          <Field name="from">
+            <FieldLabel>{t('from')}</FieldLabel>
+            <Input type="date" />
+          </Field>
+          <Field name="to">
+            <FieldLabel>{t('to')}</FieldLabel>
+            <Input type="date" />
+          </Field>
+          <Button type="submit" data-testid="csv-download" className="py-1.5">
             {t('download')}
-          </button>
+          </Button>
         </form>
       </section>
 
@@ -42,14 +41,14 @@ export default async function ExportPage({ params }: { params: Promise<{ tenant:
           <p data-testid="unl-message" className="mb-3 text-sm text-neutral-600">
             {hasIdub ? t('unlDisabledNoSpec') : t('unlDisabledNoIdub')}
           </p>
-          <button
+          <Button
             type="button"
             disabled
             data-testid="unl-download"
-            className="rounded bg-neutral-300 px-3 py-1.5 font-medium text-neutral-500"
+            className="py-1.5"
           >
             {t('unl')}
-          </button>
+          </Button>
         </section>
       )}
     </div>

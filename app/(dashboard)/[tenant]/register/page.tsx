@@ -2,6 +2,9 @@ import { and, desc, eq, gte, ilike, lte, or } from 'drizzle-orm';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { Button } from '@/components/ui/button';
+import { Field, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
 import { guests, policeReports } from '@/db/schema';
 import { withTenant } from '@/db/with-tenant';
 import { getTenantContext } from '@/lib/auth/context';
@@ -94,21 +97,21 @@ export default async function RegisterPage({
       </div>
 
       <form method="get" className="mb-4 flex flex-wrap items-end gap-2 text-sm">
-        <label className="flex flex-col gap-1">
-          {t('search')}
-          <input name="q" defaultValue={q ?? ''} className="rounded border border-neutral-300 px-2 py-1.5" />
-        </label>
-        <label className="flex flex-col gap-1">
-          {t('from')}
-          <input name="from" type="date" defaultValue={from ?? ''} className="rounded border border-neutral-300 px-2 py-1.5" />
-        </label>
-        <label className="flex flex-col gap-1">
-          {t('to')}
-          <input name="to" type="date" defaultValue={to ?? ''} className="rounded border border-neutral-300 px-2 py-1.5" />
-        </label>
-        <button type="submit" className="rounded bg-neutral-900 px-3 py-1.5 font-medium text-white">
+        <Field name="q">
+          <FieldLabel>{t('search')}</FieldLabel>
+          <Input defaultValue={q ?? ''} />
+        </Field>
+        <Field name="from">
+          <FieldLabel>{t('from')}</FieldLabel>
+          <Input type="date" defaultValue={from ?? ''} />
+        </Field>
+        <Field name="to">
+          <FieldLabel>{t('to')}</FieldLabel>
+          <Input type="date" defaultValue={to ?? ''} />
+        </Field>
+        <Button type="submit" className="py-1.5">
           {t('filter')}
-        </button>
+        </Button>
       </form>
 
       <table className="w-full border-collapse text-sm">
