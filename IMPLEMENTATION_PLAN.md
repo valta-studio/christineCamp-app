@@ -183,7 +183,7 @@ download UNL + CSV — on the Hetzner deployment.
   monthly statement export (CSV/PDF).
   AC: unit tests over rate/exemption fixtures; statement totals reconcile with register.
 
-- [ ] **2.7 Retention worker**
+- [x] **2.7 Retention worker**  ✅ 2026-07-17 — nightly 03:30 scan → retention_jobs ledger → idempotent per-guest delete jobs; hard-deletes guest+dependents+signature object, PII-free certificate in audit_log; fake-clock unit + integration tests prove exact eligibility (7y AT vs 6y CZ on identical dates)
   Nightly: hard-delete guest data past retention date (7y AT / 6y CZ from last
   register entry), write deletion certificate to audit log.
   AC: time-travel test deletes exactly the eligible rows, nothing else.

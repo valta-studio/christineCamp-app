@@ -7,6 +7,8 @@ import {
   scanAtTenants,
 } from './processors/deadline-alerts';
 import { processSubmit, scanCzTenants } from './processors/report-dispatch';
+import type { RetentionDeleteJob } from './processors/retention';
+import { processRetentionDelete, scanRetention } from './processors/retention';
 import type { AtMissingRegisterJob, CzEscalationJob, ReportSubmitJob } from './queues';
 import {
   closeQueues,
@@ -14,6 +16,7 @@ import {
   heartbeatQueue,
   QUEUE_NAMES,
   reportDispatchQueue,
+  retentionDeleteQueue,
 } from './queues';
 import { initTelemetry } from './telemetry';
 
@@ -50,6 +53,17 @@ const workers: Worker[] = [
         throw new Error(`unknown deadline-alerts job: ${job.name}`);
     }
   }),
+
+  createQueueWorker(QUEUE_NAMES.retentionDelete, async (job) => {
+    switch (job.name) {
+      case 'scan':
+        return scanRetention();
+      case 'delete':
+        return processRetentionDelete(job.data as RetentionDeleteJob);
+      default:
+        throw new Error(`unknown retention-delete job: ${job.name}`);
+    }
+  }),
 ];
 
 const dashboard = startQueueDashboard();
@@ -67,8 +81,14 @@ async function main() {
     { every: 15 * 60_000 },
     { name: 'scan' },
   );
+  // nightly, quiet hours in both operating countries (same UTC offset)
+  await retentionDeleteQueue.upsertJobScheduler(
+    'retention-scan',
+    { pattern: '30 3 * * *', tz: 'Europe/Vienna' },
+    { name: 'scan' },
+  );
   console.log(
-    `[worker] started; consuming: ${workers.map((w) => w.name).join(', ')}; scans every 15min`,
+    `[worker] started; consuming: ${workers.map((w) => w.name).join(', ')}; scans every 15min, retention nightly 03:30`,
   );
 }
 

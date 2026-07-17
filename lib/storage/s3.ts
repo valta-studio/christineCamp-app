@@ -1,4 +1,5 @@
 import {
+  DeleteObjectCommand,
   GetObjectCommand,
   HeadObjectCommand,
   PutObjectCommand,
@@ -60,6 +61,11 @@ export async function presignSignatureUrl(key: string): Promise<string> {
     new GetObjectCommand({ Bucket: SIGNATURES_BUCKET, Key: key }),
     { expiresIn: 300 },
   );
+}
+
+/** Hard-deletes a signature image (statutory retention cleanup, task 2.7). Idempotent. */
+export async function deleteSignature(key: string): Promise<void> {
+  await internalClient.send(new DeleteObjectCommand({ Bucket: SIGNATURES_BUCKET, Key: key }));
 }
 
 /** Server-side fetch of the PNG bytes (print sheets inline the image). */
