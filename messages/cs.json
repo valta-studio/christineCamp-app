@@ -6,7 +6,8 @@
     "save": "Uložit",
     "cancel": "Zrušit",
     "loading": "Načítání…",
-    "error": "Něco se pokazilo"
+    "error": "Něco se pokazilo",
+    "language": "Jazyk"
   },
   "auth": {
     "title": "Přihlášení do CampReg",

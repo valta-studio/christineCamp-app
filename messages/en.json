@@ -6,7 +6,8 @@
     "save": "Save",
     "cancel": "Cancel",
     "loading": "Loading…",
-    "error": "Something went wrong"
+    "error": "Something went wrong",
+    "language": "Language"
   },
   "auth": {
     "title": "Sign in to CampReg",

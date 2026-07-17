@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { LocaleSwitcher } from '@/i18n/locale-switcher';
 import { getTenantContext } from '@/lib/auth/context';
 import { roleAtLeast } from '@/lib/auth/roles';
 import { SignOutButton } from './sign-out-button';
@@ -44,6 +45,7 @@ export default async function DashboardLayout({
           </div>
           <div className="flex items-center gap-3 text-sm text-neutral-600">
             <span>{ctx.userEmail}</span>
+            <LocaleSwitcher />
             <SignOutButton />
           </div>
         </div>

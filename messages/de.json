@@ -6,7 +6,8 @@
     "save": "Speichern",
     "cancel": "Abbrechen",
     "loading": "Wird geladen…",
-    "error": "Etwas ist schiefgelaufen"
+    "error": "Etwas ist schiefgelaufen",
+    "language": "Sprache"
   },
   "auth": {
     "title": "Bei CampReg anmelden",

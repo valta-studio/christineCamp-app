@@ -199,6 +199,7 @@ archived receipts; owners only handle exceptions.
 - [ ] **3.2 Booking channel webhooks** (Booking.com / PMS import → bookings + pre-check-in links)
 - [ ] **3.3 Payments** (Stripe: tourist tax collection in self-check-in; SaaS subscription billing)
 - [ ] **3.4 i18n completion** (de/cs/en across guest + dashboard surfaces)
+  _Partial: language switcher (cookie mutation via Server Action + `LocaleSwitcher`) live on login/dashboard/reception; message-key parity test added. Guest surface pending._
 - [ ] **3.5 NFC eMRTD reading** (native companion, BAC from MRZ — spike first)
 - [ ] **3.6 Infra hardening**
   Split DB to its own VM or managed EU Postgres when tenant count warrants;
