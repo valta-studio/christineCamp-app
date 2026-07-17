@@ -18,6 +18,9 @@ export const bookings = pgTable(
     source: text('source').notNull().default('manual'),
     // instant the party physically arrived (starts the AT T+20h alert clock, task 2.4)
     arrivedAt: timestamp('arrived_at', { withTimezone: true }),
+    // sha256 of the pre-arrival self-check-in link secret (task 2.5); the
+    // plaintext token is shown once at generation and never stored
+    checkinTokenHash: text('checkin_token_hash').unique(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [

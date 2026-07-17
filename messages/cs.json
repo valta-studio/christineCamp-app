@@ -35,7 +35,9 @@
     "export": "Export",
     "settings": "Nastavení",
     "tasks": "Úkoly",
-    "tax": "Poplatek z pobytu"
+    "tax": "Poplatek z pobytu",
+    "bookings": "Rezervace",
+    "arrivals": "Příjezdy"
   },
   "checkin": {
     "title": "Check-in hosta",
@@ -215,5 +217,92 @@
     "total": "Celkem",
     "emptyStatement": "V tomto měsíci nejsou žádné pobyty.",
     "unratedWarning": "{count} osobonocí připadlo na dny bez nastavené sazby a bylo účtováno 0 — zkontrolujte sazbová období."
+  },
+  "bookings": {
+    "title": "Rezervace a odkazy pro self-check-in",
+    "label": "Rezervace",
+    "arrival": "Příjezd",
+    "departure": "Odjezd",
+    "create": "Vytvořit rezervaci",
+    "stay": "Pobyt",
+    "status": "Stav",
+    "preCheckedIn": "Předem odbaveno",
+    "checkinLink": "Odkaz na self-check-in",
+    "statuses": {
+      "expected": "Očekává se",
+      "arrived": "Přijeli",
+      "cancelled": "Zrušeno"
+    },
+    "guestCounts": "{pending} čeká / {total} celkem",
+    "generateLink": "Vytvořit odkaz",
+    "rotateLink": "Obnovit odkaz",
+    "revokeLink": "Zneplatnit",
+    "copy": "Kopírovat",
+    "empty": "Zatím žádné rezervace."
+  },
+  "arrivals": {
+    "title": "Příjezdy",
+    "confirmArrived": "Potvrdit příjezd",
+    "arrived": "Přijeli",
+    "registered": "Zapsáno",
+    "pendingConfirmation": "Čeká na potvrzení",
+    "noPreCheckin": "Zatím žádný self-check-in.",
+    "confirmHint": "Zkontrolujte doklady proti předvyplněným údajům a potvrďte — tím se dokončí zápisy v knize hostů.",
+    "empty": "Žádné nadcházející rezervace."
+  },
+  "guestCheckin": {
+    "title": "Check-in hosta",
+    "invalidLink": "Tento odkaz pro check-in není platný. Obraťte se prosím na recepci kempu.",
+    "bookingIntro": "Rezervace {booking} — příjezd {arrival}. Vyplňte prosím před příjezdem; recepce potvrdí na místě.",
+    "steps": {
+      "scan": "Doklad",
+      "details": "Údaje",
+      "family": "Rodina",
+      "sign": "Podpis"
+    },
+    "mrzLabel": "Načíst doklad",
+    "mrzPlaceholder": "Zadejte nebo vložte dva/tři strojově čitelné řádky z pasu nebo občanského průkazu",
+    "scan": "Načíst doklad",
+    "enterManually": "Zadat údaje ručně",
+    "scanFailed": "Doklad se nepodařilo přečíst — zadejte prosím údaje ručně.",
+    "checksumWarning": "Doklad se nepodařilo plně ověřit. Údaje byly předvyplněny — recepce doklad ověří při příjezdu.",
+    "lastName": "Příjmení",
+    "firstName": "Jméno",
+    "birthDate": "Datum narození",
+    "gender": "Pohlaví",
+    "nationality": "Státní příslušnost (třípísmenný kód)",
+    "documentType": "Druh dokladu",
+    "documentNumber": "Číslo dokladu",
+    "visaNumber": "Číslo víza (bylo-li uděleno)",
+    "purposeCode": "Účel pobytu",
+    "addressStreet": "Bydliště — ulice",
+    "addressCity": "Město",
+    "addressPostalCode": "PSČ",
+    "addressCountry": "Stát",
+    "departureDate": "Datum odjezdu",
+    "familyHint": "Přidejte spolucestující rodinné příslušníky (jméno a datum narození).",
+    "familyName": "Jméno",
+    "addFamilyMember": "Přidat člena rodiny",
+    "removeFamilyMember": "Odebrat",
+    "signatureHint": "Podepište se prosím — rakouský zákon vyžaduje podpis hosta v knize.",
+    "next": "Pokračovat",
+    "submit": "Odeslat check-in",
+    "doneMessage": "Děkujeme! Váš check-in byl přijat. Při příjezdu prosím předložte doklad na recepci.",
+    "checkinAnother": "Odbavit další osobu",
+    "genders": {
+      "maennlich": "Muž",
+      "weiblich": "Žena",
+      "divers": "Divers",
+      "inter": "Inter",
+      "offen": "Otevřené",
+      "keine_angabe": "Bez udání"
+    },
+    "documentTypes": {
+      "passport": "Cestovní pas",
+      "id_card": "Občanský průkaz",
+      "residence_permit": "Povolení k pobytu",
+      "visa": "Vízum",
+      "other": "Jiné"
+    }
   }
 }

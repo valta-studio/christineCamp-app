@@ -170,7 +170,7 @@ download UNL + CSV — on the Hetzner deployment.
   Alert owner/manager when a booking arrived but no register entry exists at T+20h.
   AC: fake-clock test; email snapshot (mailpit in dev).
 
-- [ ] **2.5 Guest self-check-in** (`/(guest)/c/[token]`)
+- [x] **2.5 Guest self-check-in** (`/(guest)/c/[token]`)  ✅ 2026-07-17 — hashed capability tokens (tenant-scoped, shown once), mobile wizard behind DocumentScanner interface (mock MRZ impl; no image path by design), bookings+links dashboard page, reception arrivals board with Arrived→registered_at; full-journey e2e green
   Tokenized pre-arrival link per booking; mobile-first wizard: scan document
   (commercial SDK behind `DocumentScanner` interface), confirm fields, family
   members, signature (AT), submit → reception "Arrived" confirmation sets

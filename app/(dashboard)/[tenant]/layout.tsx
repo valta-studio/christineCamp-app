@@ -33,6 +33,9 @@ export default async function DashboardLayout({
               <Link href={`/${tenant}/checkin`} className="hover:underline">
                 {t('checkin')}
               </Link>
+              <Link href={`/${tenant}/bookings`} className="hover:underline">
+                {t('bookings')}
+              </Link>
               <Link href={`/${tenant}/export`} className="hover:underline">
                 {t('export')}
               </Link>

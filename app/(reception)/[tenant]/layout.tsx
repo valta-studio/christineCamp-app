@@ -25,6 +25,9 @@ export default async function ReceptionLayout({
         <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-2 text-sm">
           <span className="font-bold">{ctx.tenantName}</span>
           <div className="flex items-center gap-3">
+            <Link href={`/${tenant}/arrivals`} className="text-neutral-600 hover:underline">
+              {t('arrivals')}
+            </Link>
             <Link href={`/${tenant}/register`} className="text-neutral-600 hover:underline">
               {t('register')}
             </Link>

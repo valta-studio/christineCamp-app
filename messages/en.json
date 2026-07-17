@@ -35,7 +35,9 @@
     "export": "Export",
     "settings": "Settings",
     "tasks": "Tasks",
-    "tax": "Tourist tax"
+    "tax": "Tourist tax",
+    "bookings": "Bookings",
+    "arrivals": "Arrivals"
   },
   "checkin": {
     "title": "Guest check-in",
@@ -215,5 +217,92 @@
     "total": "Total",
     "emptyStatement": "No stays in this month.",
     "unratedWarning": "{count} person-night(s) fell on dates without a configured rate and were charged 0 — check the rate periods."
+  },
+  "bookings": {
+    "title": "Bookings & pre-arrival links",
+    "label": "Booking",
+    "arrival": "Arrival",
+    "departure": "Departure",
+    "create": "Create booking",
+    "stay": "Stay",
+    "status": "Status",
+    "preCheckedIn": "Pre-checked-in",
+    "checkinLink": "Self-check-in link",
+    "statuses": {
+      "expected": "Expected",
+      "arrived": "Arrived",
+      "cancelled": "Cancelled"
+    },
+    "guestCounts": "{pending} pending / {total} total",
+    "generateLink": "Generate link",
+    "rotateLink": "Rotate link",
+    "revokeLink": "Revoke",
+    "copy": "Copy",
+    "empty": "No bookings yet."
+  },
+  "arrivals": {
+    "title": "Arrivals",
+    "confirmArrived": "Confirm arrived",
+    "arrived": "Arrived",
+    "registered": "Registered",
+    "pendingConfirmation": "Pending confirmation",
+    "noPreCheckin": "No self-check-in received yet.",
+    "confirmHint": "Verify the documents against the pre-filled data, then confirm — this completes the register entries.",
+    "empty": "No upcoming bookings."
+  },
+  "guestCheckin": {
+    "title": "Guest check-in",
+    "invalidLink": "This check-in link is not valid. Please contact the campsite reception.",
+    "bookingIntro": "Booking {booking} — arrival {arrival}. Please fill this in before you arrive; reception will confirm on site.",
+    "steps": {
+      "scan": "Document",
+      "details": "Details",
+      "family": "Family",
+      "sign": "Signature"
+    },
+    "mrzLabel": "Scan your document",
+    "mrzPlaceholder": "Type or paste the two/three machine-readable lines from your passport or ID card",
+    "scan": "Read document",
+    "enterManually": "Enter details manually",
+    "scanFailed": "The document could not be read — please enter the details manually.",
+    "checksumWarning": "The document could not be fully verified. Your details were pre-filled — reception will verify the document on arrival.",
+    "lastName": "Last name",
+    "firstName": "First name",
+    "birthDate": "Date of birth",
+    "gender": "Gender",
+    "nationality": "Nationality (3-letter code)",
+    "documentType": "Document type",
+    "documentNumber": "Document number",
+    "visaNumber": "Visa number (if issued)",
+    "purposeCode": "Purpose of stay",
+    "addressStreet": "Home address — street",
+    "addressCity": "City",
+    "addressPostalCode": "Postal code",
+    "addressCountry": "Country",
+    "departureDate": "Departure date",
+    "familyHint": "Add co-travelling family members (name and date of birth).",
+    "familyName": "Name",
+    "addFamilyMember": "Add family member",
+    "removeFamilyMember": "Remove",
+    "signatureHint": "Please sign — Austrian law requires the guest signature in the register.",
+    "next": "Continue",
+    "submit": "Submit check-in",
+    "doneMessage": "Thank you! Your check-in was received. Please show your document at reception when you arrive.",
+    "checkinAnother": "Check in another person",
+    "genders": {
+      "maennlich": "Male",
+      "weiblich": "Female",
+      "divers": "Diverse",
+      "inter": "Inter",
+      "offen": "Open",
+      "keine_angabe": "No statement"
+    },
+    "documentTypes": {
+      "passport": "Passport",
+      "id_card": "ID card",
+      "residence_permit": "Residence permit",
+      "visa": "Visa",
+      "other": "Other"
+    }
   }
 }

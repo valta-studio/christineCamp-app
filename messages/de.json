@@ -35,7 +35,9 @@
     "export": "Export",
     "settings": "Einstellungen",
     "tasks": "Aufgaben",
-    "tax": "Ortstaxe"
+    "tax": "Ortstaxe",
+    "bookings": "Buchungen",
+    "arrivals": "Anreisen"
   },
   "checkin": {
     "title": "Gäste-Check-in",
@@ -215,5 +217,92 @@
     "total": "Summe",
     "emptyStatement": "Keine Aufenthalte in diesem Monat.",
     "unratedWarning": "{count} Personennacht/-nächte fielen auf Tage ohne hinterlegten Tarif und wurden mit 0 berechnet — Tarifzeiträume prüfen."
+  },
+  "bookings": {
+    "title": "Buchungen & Pre-Arrival-Links",
+    "label": "Buchung",
+    "arrival": "Anreise",
+    "departure": "Abreise",
+    "create": "Buchung anlegen",
+    "stay": "Aufenthalt",
+    "status": "Status",
+    "preCheckedIn": "Vorab eingecheckt",
+    "checkinLink": "Self-Check-in-Link",
+    "statuses": {
+      "expected": "Erwartet",
+      "arrived": "Angereist",
+      "cancelled": "Storniert"
+    },
+    "guestCounts": "{pending} offen / {total} gesamt",
+    "generateLink": "Link erzeugen",
+    "rotateLink": "Link erneuern",
+    "revokeLink": "Widerrufen",
+    "copy": "Kopieren",
+    "empty": "Noch keine Buchungen."
+  },
+  "arrivals": {
+    "title": "Anreisen",
+    "confirmArrived": "Anreise bestätigen",
+    "arrived": "Angereist",
+    "registered": "Eingetragen",
+    "pendingConfirmation": "Bestätigung ausstehend",
+    "noPreCheckin": "Noch kein Self-Check-in eingegangen.",
+    "confirmHint": "Dokumente mit den vorausgefüllten Daten abgleichen und bestätigen — damit werden die Verzeichniseinträge abgeschlossen.",
+    "empty": "Keine anstehenden Buchungen."
+  },
+  "guestCheckin": {
+    "title": "Gäste-Check-in",
+    "invalidLink": "Dieser Check-in-Link ist ungültig. Bitte wenden Sie sich an die Rezeption.",
+    "bookingIntro": "Buchung {booking} — Anreise {arrival}. Bitte vor der Anreise ausfüllen; die Rezeption bestätigt vor Ort.",
+    "steps": {
+      "scan": "Dokument",
+      "details": "Daten",
+      "family": "Familie",
+      "sign": "Unterschrift"
+    },
+    "mrzLabel": "Dokument einlesen",
+    "mrzPlaceholder": "Die zwei/drei maschinenlesbaren Zeilen aus Pass oder Ausweis eingeben oder einfügen",
+    "scan": "Dokument lesen",
+    "enterManually": "Daten manuell eingeben",
+    "scanFailed": "Das Dokument konnte nicht gelesen werden — bitte Daten manuell eingeben.",
+    "checksumWarning": "Das Dokument konnte nicht vollständig geprüft werden. Ihre Daten wurden vorausgefüllt — die Rezeption prüft das Dokument bei Anreise.",
+    "lastName": "Familienname",
+    "firstName": "Vorname",
+    "birthDate": "Geburtsdatum",
+    "gender": "Geschlecht",
+    "nationality": "Staatsangehörigkeit (3-Buchstaben-Code)",
+    "documentType": "Dokumentart",
+    "documentNumber": "Dokumentnummer",
+    "visaNumber": "Visumnummer (falls erteilt)",
+    "purposeCode": "Aufenthaltszweck",
+    "addressStreet": "Wohnadresse — Straße",
+    "addressCity": "Ort",
+    "addressPostalCode": "PLZ",
+    "addressCountry": "Land",
+    "departureDate": "Abreisedatum",
+    "familyHint": "Mitreisende Familienangehörige hinzufügen (Name und Geburtsdatum).",
+    "familyName": "Name",
+    "addFamilyMember": "Familienmitglied hinzufügen",
+    "removeFamilyMember": "Entfernen",
+    "signatureHint": "Bitte unterschreiben — das Meldegesetz verlangt die Unterschrift des Gastes.",
+    "next": "Weiter",
+    "submit": "Check-in absenden",
+    "doneMessage": "Vielen Dank! Ihr Check-in ist eingegangen. Bitte zeigen Sie Ihr Dokument bei der Anreise an der Rezeption.",
+    "checkinAnother": "Weitere Person einchecken",
+    "genders": {
+      "maennlich": "Männlich",
+      "weiblich": "Weiblich",
+      "divers": "Divers",
+      "inter": "Inter",
+      "offen": "Offen",
+      "keine_angabe": "Keine Angabe"
+    },
+    "documentTypes": {
+      "passport": "Reisepass",
+      "id_card": "Personalausweis",
+      "residence_permit": "Aufenthaltstitel",
+      "visa": "Visum",
+      "other": "Sonstiges"
+    }
   }
 }
