@@ -14,7 +14,7 @@ export function currencyForCountry(country: 'AT' | 'CZ'): string {
 export async function loadStatementInputs(
   tx: TenantTx,
   month: string,
-): Promise<{ stays: StatementStay[]; rates: TaxRatePeriod[] }> {
+): Promise<{ stays: (StatementStay & { nationality: string })[]; rates: TaxRatePeriod[] }> {
   const { startISO, endExclusiveISO } = monthWindow(month);
 
   const guestRows = await tx
@@ -23,6 +23,7 @@ export async function loadStatementInputs(
       firstName: guests.firstName,
       lastName: guests.lastName,
       birthDate: guests.birthDate,
+      nationality: guests.nationality,
       arrivalDate: guests.arrivalDate,
       departureDate: guests.departureDate,
       actualDepartureDate: guests.actualDepartureDate,
@@ -56,9 +57,10 @@ export async function loadStatementInputs(
     travelersByGuest.set(t.guestId, list);
   }
 
-  const stays: StatementStay[] = guestRows.map((g) => ({
+  const stays: (StatementStay & { nationality: string })[] = guestRows.map((g) => ({
     guestId: g.id,
     guestName: `${g.lastName}, ${g.firstName}`,
+    nationality: g.nationality,
     arrivalDate: g.arrivalDate,
     departureDate: g.actualDepartureDate ?? g.departureDate,
     persons: [{ birthDate: g.birthDate }, ...(travelersByGuest.get(g.id) ?? [])],

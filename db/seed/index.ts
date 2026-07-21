@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import { auth } from '@/lib/auth/auth';
@@ -22,6 +22,8 @@ const DEMO_TENANTS = [
     name: 'Camping Wachau',
     country: 'AT' as const,
     timezone: 'Europe/Vienna',
+    // insert-only (not in the conflict set) so re-seeding never clobbers edits
+    settings: { accommodationTypes: ['Zelt', 'Wohnwagen', 'Kastenwagen', 'Hütte', 'Auto'] },
   },
   {
     id: TENANT_CZ_ID,
@@ -29,6 +31,7 @@ const DEMO_TENANTS = [
     name: 'Kemp Vltava',
     country: 'CZ' as const,
     timezone: 'Europe/Prague',
+    settings: { accommodationTypes: ['Stan', 'Karavan', 'Obytná dodávka', 'Chatka', 'Auto'] },
   },
 ];
 
@@ -54,6 +57,19 @@ async function main() {
         target: schema.tenants.slug,
         set: { name: tenant.name, country: tenant.country, timezone: tenant.timezone },
       });
+    // Backfill defaults only while the key was never set — a deliberately
+    // emptied list ([]) or any edited list survives re-seeding.
+    await db
+      .update(schema.tenants)
+      .set({
+        settings: sql`${schema.tenants.settings} || ${JSON.stringify(tenant.settings)}::jsonb`,
+      })
+      .where(
+        and(
+          eq(schema.tenants.slug, tenant.slug),
+          sql`not (${schema.tenants.settings} ? 'accommodationTypes')`,
+        ),
+      );
   }
 
   // --- demo users + memberships -------------------------------------------

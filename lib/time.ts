@@ -71,6 +71,23 @@ export function toDateISO(instant: Date, tz: string): string {
 }
 
 /**
+ * Locale-aware DISPLAY formatting for a calendar-date string (`YYYY-MM-DD`).
+ * Formatted in UTC on purpose: a stay/birth date is a wall-calendar value, not
+ * an instant, so the shown day must never shift with the runtime timezone.
+ * For event instants (`timestamptz` / `Date`) use next-intl's `format.dateTime`
+ * instead — those are true instants and should respect the reader's zone.
+ */
+export function formatDateISO(
+  dateISO: string,
+  locale: string,
+  options: Intl.DateTimeFormatOptions = { dateStyle: 'medium' },
+): string {
+  const { year, month, day } = parseDateISO(dateISO);
+  const instant = new Date(Date.UTC(year, month - 1, day));
+  return new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...options }).format(instant);
+}
+
+/**
  * The instant of 23:59:59.999 local time on the given calendar date in the
  * given timezone. DST-safe: the offset in force at end of that local day is used.
  */
@@ -113,6 +130,28 @@ export function addWorkingDays(
   }
   const result = new Date(ts);
   return formatDateParts(result.getUTCFullYear(), result.getUTCMonth() + 1, result.getUTCDate());
+}
+
+/**
+ * Adds calendar days (may be negative) to a calendar date —
+ * timezone-free pure-date math.
+ */
+export function addDaysToDateISO(dateISO: string, days: number): string {
+  if (!Number.isInteger(days)) {
+    throw new RangeError(`addDaysToDateISO expects an integer, got: ${days}`);
+  }
+  const { year, month, day } = parseDateISO(dateISO);
+  const result = new Date(Date.UTC(year, month - 1, day) + days * MS_PER_DAY);
+  return formatDateParts(result.getUTCFullYear(), result.getUTCMonth() + 1, result.getUTCDate());
+}
+
+/**
+ * ISO weekday index of a calendar date, Monday-first: 0 = Monday … 6 = Sunday.
+ * Used for laying calendar dates onto Monday-first week grids.
+ */
+export function mondayIndexOfDateISO(dateISO: string): number {
+  const { year, month, day } = parseDateISO(dateISO);
+  return (new Date(Date.UTC(year, month - 1, day)).getUTCDay() + 6) % 7;
 }
 
 /**

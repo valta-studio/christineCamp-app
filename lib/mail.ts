@@ -13,7 +13,10 @@ const transporter = nodemailer.createTransport({
 export type Mail = {
   to: string[];
   subject: string;
+  /** Plaintext part; always sent (fallback for clients that block HTML). */
   text: string;
+  /** Optional HTML part rendered from the react.email template. */
+  html?: string;
 };
 
 export async function sendMail(mail: Mail): Promise<void> {
@@ -23,5 +26,6 @@ export async function sendMail(mail: Mail): Promise<void> {
     to: mail.to.join(', '),
     subject: mail.subject,
     text: mail.text,
+    ...(mail.html ? { html: mail.html } : {}),
   });
 }

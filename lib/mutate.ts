@@ -61,6 +61,51 @@ export async function mutateWithContext<S extends z.ZodType, T>(
   });
 }
 
+export type ApiActor = { tenantId: string; apiKeyId: string };
+
+export type ApiMutationSpec<S extends z.ZodType, T> = {
+  schema: S;
+  action: string;
+  entity: string;
+  work: (tx: TenantTx, input: z.output<S>) => Promise<MutationOutcome<T>>;
+};
+
+/**
+ * Pipeline for mutations authenticated by an API key instead of a session
+ * (public API routes). Same shape as mutateWithContext minus the role check —
+ * possessing a valid key IS the authorization — and the audit row is
+ * attributed to the key (actor_api_key_id) rather than a user.
+ */
+export async function mutateAsApiActor<S extends z.ZodType, T>(
+  actor: ApiActor,
+  spec: ApiMutationSpec<S, T>,
+  rawInput: unknown,
+): Promise<Result<T, DomainError>> {
+  const parsed = spec.schema.safeParse(rawInput);
+  if (!parsed.success) {
+    return err({
+      code: 'validation',
+      message: parsed.error.issues
+        .map((i) => `${i.path.join('.') || '(root)'}: ${i.message}`)
+        .join('; '),
+    });
+  }
+
+  return withTenant(actor.tenantId, async (tx) => {
+    const outcome = await spec.work(tx, parsed.data);
+    await audit(tx, {
+      tenantId: actor.tenantId,
+      actorUserId: null,
+      actorApiKeyId: actor.apiKeyId,
+      action: spec.action,
+      entity: spec.entity,
+      entityId: outcome.entityId,
+      diff: jsonDiff(outcome.before, outcome.after),
+    });
+    return ok(outcome.result);
+  });
+}
+
 /** Server Action entry point: resolves the tenant context from the session. */
 export async function mutate<S extends z.ZodType, T>(
   tenantSlug: string,

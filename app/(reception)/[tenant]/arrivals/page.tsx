@@ -1,30 +1,121 @@
-import { asc, inArray, ne } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  count,
+  eq,
+  exists,
+  gte,
+  ilike,
+  inArray,
+  isNull,
+  lte,
+  ne,
+  notExists,
+  or,
+} from 'drizzle-orm';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { Button } from '@/components/ui/button';
+import { DatePicker } from '@/components/ui/date-picker';
+import { Field } from '@/components/ui/field';
+import { ClearAllFilters, FilterLabel } from '@/components/ui/filter-clear';
+import { Input } from '@/components/ui/input';
+import { TablePagination } from '@/components/ui/pagination';
+import { Select } from '@/components/ui/select';
 import { bookings, coTravelers, guests } from '@/db/schema';
 import { withTenant } from '@/db/with-tenant';
 import { getTenantContext } from '@/lib/auth/context';
-import { ArrivedButton } from './arrived-button';
+import { paginate } from '@/lib/pagination';
+import { ArrivalsTable, type ArrivalRow } from './arrivals-table';
+
+type SearchParams = Promise<{
+  q?: string;
+  from?: string;
+  to?: string;
+  status?: string;
+  page?: string;
+}>;
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const STATUS_FILTERS = ['all', 'expected', 'pending', 'arrived'] as const;
+type StatusFilter = (typeof STATUS_FILTERS)[number];
 
 /**
  * Reception arrivals board (task 2.5): expected bookings with their
  * pre-checked-in guests. Fields arrive pre-filled from the guest wizard;
  * confirming "Arrived" completes the register entries (sets registered_at).
  */
-export default async function ArrivalsPage({ params }: { params: Promise<{ tenant: string }> }) {
+export default async function ArrivalsPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ tenant: string }>;
+  searchParams: SearchParams;
+}) {
   const { tenant } = await params;
   const ctx = await getTenantContext(tenant);
   if (!ctx) notFound();
 
+  const { q, from, to, status, page } = await searchParams;
+  const statusFilter: StatusFilter = STATUS_FILTERS.includes(status as StatusFilter)
+    ? (status as StatusFilter)
+    : 'all';
   const t = await getTranslations('arrivals');
+  const tBookings = await getTranslations('bookings');
+
+  const basePath = `/${tenant}/arrivals`;
+  const filterParams = {
+    q,
+    from,
+    to,
+    status: statusFilter === 'all' ? undefined : statusFilter,
+  };
 
   const data = await withTenant(ctx.tenantId, async (tx) => {
+    // Correlated subquery: any guest of this booking still awaiting confirmation.
+    const unregisteredGuest = tx
+      .select({ id: guests.id })
+      .from(guests)
+      .where(and(eq(guests.bookingId, bookings.id), isNull(guests.registeredAt)));
+    const guestNameMatch = q
+      ? tx
+          .select({ id: guests.id })
+          .from(guests)
+          .where(
+            and(
+              eq(guests.bookingId, bookings.id),
+              or(ilike(guests.lastName, `%${q}%`), ilike(guests.firstName, `%${q}%`)),
+            ),
+          )
+      : null;
+
+    const conditions = [
+      ne(bookings.status, 'cancelled'),
+      guestNameMatch ? or(ilike(bookings.label, `%${q}%`), exists(guestNameMatch)) : undefined,
+      from && ISO_DATE.test(from) ? gte(bookings.arrivalDate, from) : undefined,
+      to && ISO_DATE.test(to) ? lte(bookings.arrivalDate, to) : undefined,
+      statusFilter === 'arrived' ? eq(bookings.status, 'arrived') : undefined,
+      statusFilter === 'pending'
+        ? and(ne(bookings.status, 'arrived'), exists(unregisteredGuest))
+        : undefined,
+      statusFilter === 'expected'
+        ? and(ne(bookings.status, 'arrived'), notExists(unregisteredGuest))
+        : undefined,
+    ].filter((c) => c !== undefined);
+
+    const [countRow] = await tx
+      .select({ total: count() })
+      .from(bookings)
+      .where(and(...conditions));
+    const slice = paginate(page, countRow?.total ?? 0);
+
     const bookingRows = await tx
       .select()
       .from(bookings)
-      .where(ne(bookings.status, 'cancelled'))
+      .where(and(...conditions))
       .orderBy(asc(bookings.arrivalDate))
-      .limit(100);
+      .limit(slice.pageSize)
+      .offset(slice.offset);
 
     const guestRows = bookingRows.length
       ? await tx
@@ -49,7 +140,7 @@ export default async function ArrivalsPage({ params }: { params: Promise<{ tenan
           )
       : [];
 
-    return { bookingRows, guestRows, travelerRows };
+    return { bookingRows, guestRows, travelerRows, slice };
   });
 
   const guestsByBooking = new Map<string, typeof data.guestRows>();
@@ -66,82 +157,87 @@ export default async function ArrivalsPage({ params }: { params: Promise<{ tenan
     travelersByGuest.set(c.guestId, list);
   }
 
+  const rows: ArrivalRow[] = data.bookingRows.map((booking) => ({
+    id: booking.id,
+    label: booking.label,
+    arrivalDate: booking.arrivalDate,
+    departureDate: booking.departureDate,
+    arrived: booking.status === 'arrived',
+    guests: (guestsByBooking.get(booking.id) ?? []).map((guest) => ({
+      id: guest.id,
+      lastName: guest.lastName,
+      firstName: guest.firstName,
+      nationality: guest.nationality,
+      documentType: guest.documentType,
+      documentNumber: guest.documentNumber,
+      birthDate: guest.birthDate,
+      registered: guest.registeredAt !== null,
+      coTravelers: (travelersByGuest.get(guest.id) ?? []).map((traveler) => ({
+        name: traveler.name,
+        birthDate: traveler.birthDate,
+      })),
+    })),
+  }));
+
   return (
-    <div>
-      <h1 className="mb-4 text-xl font-bold">{t('title')}</h1>
+    <div className="space-y-6">
+      <h1 className="page-title">{t('title')}</h1>
 
-      <div className="flex flex-col gap-4">
-        {data.bookingRows.map((booking) => {
-          const bookingGuests = guestsByBooking.get(booking.id) ?? [];
-          const pending = bookingGuests.filter((g) => !g.registeredAt);
-          return (
-            <section
-              key={booking.id}
-              data-testid="arrival-booking"
-              className="rounded border border-neutral-200 p-4"
-            >
-              <div className="mb-2 flex items-center justify-between">
-                <div>
-                  <span className="font-semibold">{booking.label}</span>
-                  <span className="ml-3 text-sm text-neutral-600">
-                    {booking.arrivalDate} → {booking.departureDate ?? '…'}
-                  </span>
-                </div>
-                {booking.status === 'arrived' ? (
-                  <span className="rounded bg-green-100 px-2 py-0.5 text-xs text-green-800">
-                    {t('arrived')}
-                  </span>
-                ) : (
-                  <ArrivedButton tenantSlug={tenant} bookingId={booking.id} />
-                )}
-              </div>
+      <form method="get" className="form-panel flex flex-wrap items-end gap-3 text-sm">
+        <Field name="q" className="min-w-52 flex-1">
+          <FilterLabel basePath={basePath} params={filterParams} clear="q" active={Boolean(q)}>
+            {t('search')}
+          </FilterLabel>
+          <Input key={q ?? ''} defaultValue={q ?? ''} />
+        </Field>
+        <Field name="from">
+          <FilterLabel
+            basePath={basePath}
+            params={filterParams}
+            clear="from"
+            active={Boolean(from)}
+          >
+            {t('from')}
+          </FilterLabel>
+          <DatePicker key={from ?? ''} name="from" defaultValue={from ?? ''} />
+        </Field>
+        <Field name="to">
+          <FilterLabel basePath={basePath} params={filterParams} clear="to" active={Boolean(to)}>
+            {t('to')}
+          </FilterLabel>
+          <DatePicker key={to ?? ''} name="to" defaultValue={to ?? ''} min={from} />
+        </Field>
+        <Field className="min-w-44">
+          <FilterLabel
+            basePath={basePath}
+            params={filterParams}
+            clear="status"
+            active={statusFilter !== 'all'}
+          >
+            {tBookings('status')}
+          </FilterLabel>
+          <Select
+            key={statusFilter}
+            name="status"
+            defaultValue={statusFilter}
+            aria-label={tBookings('status')}
+            items={[
+              { value: 'all', label: t('statusAll') },
+              { value: 'expected', label: tBookings('statuses.expected') },
+              { value: 'pending', label: t('pendingConfirmation') },
+              { value: 'arrived', label: t('arrived') },
+            ]}
+          />
+        </Field>
+        <Button type="submit">{t('filter')}</Button>
+        <ClearAllFilters
+          basePath={basePath}
+          active={Boolean(q || from || to) || statusFilter !== 'all'}
+        />
+      </form>
 
-              {bookingGuests.length === 0 ? (
-                <p className="text-sm text-neutral-500">{t('noPreCheckin')}</p>
-              ) : (
-                <ul className="flex flex-col gap-2">
-                  {bookingGuests.map((g) => (
-                    <li
-                      key={g.id}
-                      data-testid="pre-checked-guest"
-                      className="rounded bg-neutral-50 px-3 py-2 text-sm"
-                    >
-                      <span className="font-medium">
-                        {g.lastName}, {g.firstName}
-                      </span>{' '}
-                      · {g.nationality} · {g.documentType} {g.documentNumber} · *{g.birthDate}
-                      {(travelersByGuest.get(g.id) ?? []).length > 0 && (
-                        <span className="text-neutral-600">
-                          {' '}
-                          + {(travelersByGuest.get(g.id) ?? [])
-                            .map((c) => `${c.name} (*${c.birthDate})`)
-                            .join(', ')}
-                        </span>
-                      )}
-                      <span
-                        data-testid={g.registeredAt ? 'guest-registered' : 'guest-pending'}
-                        className={`ml-2 rounded px-1.5 py-0.5 text-xs ${
-                          g.registeredAt
-                            ? 'bg-green-100 text-green-800'
-                            : 'bg-amber-100 text-amber-800'
-                        }`}
-                      >
-                        {g.registeredAt ? t('registered') : t('pendingConfirmation')}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {pending.length > 0 && booking.status !== 'arrived' && (
-                <p className="mt-2 text-xs text-neutral-500">{t('confirmHint')}</p>
-              )}
-            </section>
-          );
-        })}
-        {data.bookingRows.length === 0 && (
-          <p className="py-6 text-center text-neutral-500">{t('empty')}</p>
-        )}
-      </div>
+      <ArrivalsTable rows={rows} tenantSlug={tenant} />
+      <TablePagination basePath={basePath} params={filterParams} slice={data.slice} />
     </div>
   );
 }

@@ -1,12 +1,15 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { SignaturePad } from '@/app/(reception)/[tenant]/checkin/signature-pad';
+import { DatePicker } from '@/components/ui/date-picker';
+import { Select } from '@/components/ui/select';
 import type { FieldError } from '@/lib/compliance';
 import { getDocumentScanner } from '@/lib/scanner/mock';
 import { AT_GENDERS, DOCUMENT_TYPES, documentTypeFromMrz } from '@/lib/schemas/checkin';
 import type { SelfCheckInInput } from '@/lib/schemas/self-checkin';
+import { formatDateISO } from '@/lib/time';
 import { submitSelfCheckin } from './actions';
 
 type Step = 'scan' | 'details' | 'family' | 'sign' | 'done';
@@ -49,8 +52,16 @@ const EMPTY: Fields = {
   purposeCode: '',
 };
 
-const inputCls = 'w-full rounded border border-neutral-300 px-3 py-2';
-const labelCls = 'flex flex-col gap-1 text-sm';
+const inputCls =
+  'min-h-11 w-full rounded-xl border border-neutral-200 bg-white px-3 py-2.5 shadow-sm transition placeholder:text-neutral-400 hover:border-neutral-300 focus:border-camp-500 focus:ring-3 focus:ring-camp-100';
+const labelCls =
+  'flex flex-col gap-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-600';
+const selectCls =
+  'min-h-11 w-full text-sm font-normal normal-case tracking-normal text-neutral-900';
+const primaryButton =
+  'min-h-11 rounded-xl border border-camp-800 bg-camp-800 px-4 py-2.5 font-semibold text-white shadow-sm transition hover:bg-camp-700 disabled:cursor-not-allowed disabled:opacity-50';
+const secondaryButton =
+  'min-h-11 rounded-xl border border-neutral-200 bg-white px-4 py-2.5 font-semibold text-neutral-700 shadow-sm transition hover:border-camp-200 hover:bg-camp-50 hover:text-camp-800';
 
 export function SelfCheckinWizard({
   token,
@@ -59,6 +70,7 @@ export function SelfCheckinWizard({
   arrivalDate,
   departureDate,
   purposeCodes,
+  nationalities,
 }: {
   token: string;
   country: 'AT' | 'CZ';
@@ -66,8 +78,11 @@ export function SelfCheckinWizard({
   arrivalDate: string;
   departureDate: string | null;
   purposeCodes: { code: string; nameEn: string }[];
+  nationalities: { code: string; name: string }[];
 }) {
   const t = useTranslations('guestCheckin');
+  const tc = useTranslations('common');
+  const locale = useLocale();
   const [step, setStep] = useState<Step>('scan');
   const [fields, setFields] = useState<Fields>({ ...EMPTY, departureDate: departureDate ?? '' });
   const [coTravelers, setCoTravelers] = useState<{ name: string; birthDate: string }[]>([]);
@@ -95,7 +110,8 @@ export function SelfCheckinWizard({
       documentType: documentTypeFromMrz(doc.documentCode),
       documentNumber: doc.documentNumber,
       issuingState: doc.issuingState,
-      nationality: doc.nationality,
+      // an MRZ code outside the reference list stays unselected for manual pick
+      nationality: nationalities.some((n) => n.code === doc.nationality) ? doc.nationality : '',
       lastName: doc.lastName,
       firstName: doc.firstName,
       birthDate: doc.birthDate ?? '',
@@ -140,20 +156,36 @@ export function SelfCheckinWizard({
     });
   }
 
-  const stepOrder: Step[] = country === 'AT' ? ['scan', 'details', 'family', 'sign'] : ['scan', 'details', 'family'];
+  const stepOrder: Step[] =
+    country === 'AT' ? ['scan', 'details', 'family', 'sign'] : ['scan', 'details', 'family'];
+
+  const back = () => {
+    const prev = stepOrder[stepOrder.indexOf(step) - 1];
+    if (prev) setStep(prev);
+  };
 
   return (
     <div data-testid="self-checkin-wizard">
-      <h1 className="mb-1 text-xl font-bold">{t('title')}</h1>
-      <p className="mb-4 text-sm text-neutral-600">
-        {t('bookingIntro', { booking: bookingLabel, arrival: arrivalDate })}
+      <h1 className="font-display mb-1 text-2xl font-semibold text-neutral-950">{t('title')}</h1>
+      <p className="mb-6 text-sm leading-relaxed text-neutral-600">
+        {t('bookingIntro', { booking: bookingLabel, arrival: formatDateISO(arrivalDate, locale) })}
       </p>
 
       {step !== 'done' && (
-        <ol className="mb-4 flex gap-2 text-xs text-neutral-500">
+        <ol className="mb-7 flex items-start text-xs text-neutral-500">
           {stepOrder.map((s, i) => (
-            <li key={s} className={s === step ? 'font-semibold text-neutral-900' : ''}>
-              {i + 1}. {t(`steps.${s}`)}
+            <li key={s} className="relative flex flex-1 flex-col items-center gap-1.5 text-center">
+              {i < stepOrder.length - 1 && (
+                <span className="absolute left-[calc(50%+1rem)] top-3 h-px w-[calc(100%-2rem)] bg-neutral-200" />
+              )}
+              <span
+                className={`relative z-10 flex size-6 items-center justify-center rounded-full text-[0.65rem] font-bold ${s === step ? 'bg-camp-800 text-white ring-4 ring-camp-100' : stepOrder.indexOf(step) > i ? 'bg-camp-100 text-camp-800' : 'bg-neutral-100 text-neutral-500'}`}
+              >
+                {i + 1}
+              </span>
+              <span className={s === step ? 'font-semibold text-camp-900' : ''}>
+                {t(`steps.${s}`)}
+              </span>
             </li>
           ))}
         </ol>
@@ -177,7 +209,7 @@ export function SelfCheckinWizard({
             type="button"
             data-testid="scan-document"
             onClick={() => void runScan()}
-            className="rounded bg-neutral-900 px-4 py-2.5 font-medium text-white"
+            className={primaryButton}
           >
             {t('scan')}
           </button>
@@ -185,7 +217,7 @@ export function SelfCheckinWizard({
             type="button"
             data-testid="enter-manually"
             onClick={() => setStep('details')}
-            className="rounded border border-neutral-300 px-4 py-2.5"
+            className={secondaryButton}
           >
             {t('enterManually')}
           </button>
@@ -194,92 +226,166 @@ export function SelfCheckinWizard({
 
       {step === 'details' && (
         <div className="flex flex-col gap-3">
-          {scanWarning && <p className="text-sm text-amber-700">{scanWarning}</p>}
+          {scanWarning && (
+            <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+              {scanWarning}
+            </p>
+          )}
           <label className={labelCls}>
             {t('lastName')}
-            <input data-testid="f-lastName" value={fields.lastName} onChange={(e) => set({ lastName: e.target.value })} className={inputCls} />
+            <input
+              data-testid="f-lastName"
+              value={fields.lastName}
+              onChange={(e) => set({ lastName: e.target.value })}
+              className={inputCls}
+            />
           </label>
           <label className={labelCls}>
             {t('firstName')}
-            <input data-testid="f-firstName" value={fields.firstName} onChange={(e) => set({ firstName: e.target.value })} className={inputCls} />
+            <input
+              data-testid="f-firstName"
+              value={fields.firstName}
+              onChange={(e) => set({ firstName: e.target.value })}
+              className={inputCls}
+            />
           </label>
           <label className={labelCls}>
             {t('birthDate')}
-            <input data-testid="f-birthDate" type="date" value={fields.birthDate} onChange={(e) => set({ birthDate: e.target.value })} className={inputCls} />
+            <DatePicker
+              data-testid="f-birthDate"
+              className="min-h-11"
+              value={fields.birthDate}
+              onValueChange={(value) => set({ birthDate: value })}
+            />
           </label>
           {country === 'AT' && (
             <label className={labelCls}>
               {t('gender')}
-              <select data-testid="f-gender" value={fields.gender} onChange={(e) => set({ gender: e.target.value as Fields['gender'] })} className={inputCls}>
-                <option value="">—</option>
-                {AT_GENDERS.map((g) => (
-                  <option key={g} value={g}>
-                    {t(`genders.${g}`)}
-                  </option>
-                ))}
-              </select>
+              <Select
+                data-testid="f-gender"
+                items={AT_GENDERS.map((gender) => ({
+                  value: gender,
+                  label: t(`genders.${gender}`),
+                }))}
+                placeholder={tc('select')}
+                value={fields.gender || null}
+                onValueChange={(value) => set({ gender: (value ?? '') as Fields['gender'] })}
+                className={selectCls}
+              />
             </label>
           )}
           <label className={labelCls}>
             {t('nationality')}
-            <input data-testid="f-nationality" value={fields.nationality} maxLength={3} onChange={(e) => set({ nationality: e.target.value.toUpperCase() })} className={inputCls} />
+            <Select
+              data-testid="f-nationality"
+              items={nationalities.map((n) => ({
+                value: n.code,
+                label: `${n.code} — ${n.name}`,
+              }))}
+              placeholder={tc('select')}
+              value={fields.nationality || null}
+              onValueChange={(value) => set({ nationality: value ?? '' })}
+              className={selectCls}
+            />
           </label>
           <label className={labelCls}>
             {t('documentType')}
-            <select value={fields.documentType} onChange={(e) => set({ documentType: e.target.value as Fields['documentType'] })} className={inputCls}>
-              {DOCUMENT_TYPES.map((d) => (
-                <option key={d} value={d}>
-                  {t(`documentTypes.${d}`)}
-                </option>
-              ))}
-            </select>
+            <Select
+              items={DOCUMENT_TYPES.map((documentType) => ({
+                value: documentType,
+                label: t(`documentTypes.${documentType}`),
+              }))}
+              value={fields.documentType}
+              onValueChange={(value) => {
+                if (value) set({ documentType: value as Fields['documentType'] });
+              }}
+              className={selectCls}
+            />
           </label>
           <label className={labelCls}>
             {t('documentNumber')}
-            <input data-testid="f-documentNumber" value={fields.documentNumber} onChange={(e) => set({ documentNumber: e.target.value })} className={inputCls} />
+            <input
+              data-testid="f-documentNumber"
+              value={fields.documentNumber}
+              onChange={(e) => set({ documentNumber: e.target.value })}
+              className={inputCls}
+            />
           </label>
           {country === 'CZ' && (
             <>
               <label className={labelCls}>
                 {t('visaNumber')}
-                <input value={fields.visaNumber} onChange={(e) => set({ visaNumber: e.target.value })} className={inputCls} />
+                <input
+                  value={fields.visaNumber}
+                  onChange={(e) => set({ visaNumber: e.target.value })}
+                  className={inputCls}
+                />
               </label>
               <label className={labelCls}>
                 {t('purposeCode')}
-                <select data-testid="f-purposeCode" value={fields.purposeCode} onChange={(e) => set({ purposeCode: e.target.value })} className={inputCls}>
-                  <option value="">—</option>
-                  {purposeCodes.map((p) => (
-                    <option key={p.code} value={p.code}>
-                      {p.code} — {p.nameEn}
-                    </option>
-                  ))}
-                </select>
+                <Select
+                  data-testid="f-purposeCode"
+                  items={purposeCodes.map((purpose) => ({
+                    value: purpose.code,
+                    label: `${purpose.code} — ${purpose.nameEn}`,
+                  }))}
+                  placeholder={tc('select')}
+                  value={fields.purposeCode || null}
+                  onValueChange={(value) => set({ purposeCode: value ?? '' })}
+                  className={selectCls}
+                />
               </label>
             </>
           )}
           <label className={labelCls}>
             {t('addressStreet')}
-            <input data-testid="f-street" value={fields.addressStreet} onChange={(e) => set({ addressStreet: e.target.value })} className={inputCls} />
+            <input
+              data-testid="f-street"
+              value={fields.addressStreet}
+              onChange={(e) => set({ addressStreet: e.target.value })}
+              className={inputCls}
+            />
           </label>
           <label className={labelCls}>
             {t('addressCity')}
-            <input data-testid="f-city" value={fields.addressCity} onChange={(e) => set({ addressCity: e.target.value })} className={inputCls} />
+            <input
+              data-testid="f-city"
+              value={fields.addressCity}
+              onChange={(e) => set({ addressCity: e.target.value })}
+              className={inputCls}
+            />
           </label>
           <label className={labelCls}>
             {t('addressPostalCode')}
-            <input data-testid="f-postal" value={fields.addressPostalCode} onChange={(e) => set({ addressPostalCode: e.target.value })} className={inputCls} />
+            <input
+              data-testid="f-postal"
+              value={fields.addressPostalCode}
+              onChange={(e) => set({ addressPostalCode: e.target.value })}
+              className={inputCls}
+            />
           </label>
           <label className={labelCls}>
             {t('addressCountry')}
-            <input data-testid="f-addressCountry" value={fields.addressCountry} onChange={(e) => set({ addressCountry: e.target.value })} className={inputCls} />
+            <input
+              data-testid="f-addressCountry"
+              value={fields.addressCountry}
+              onChange={(e) => set({ addressCountry: e.target.value })}
+              className={inputCls}
+            />
           </label>
           <label className={labelCls}>
             {t('departureDate')}
-            <input data-testid="f-departureDate" type="date" min={arrivalDate} value={fields.departureDate} onChange={(e) => set({ departureDate: e.target.value })} className={inputCls} />
+            <DatePicker
+              data-testid="f-departureDate"
+              className="min-h-11"
+              min={arrivalDate}
+              value={fields.departureDate}
+              onValueChange={(value) => set({ departureDate: value })}
+            />
           </label>
 
           {fieldErrors.length > 0 && (
-            <ul className="rounded bg-red-50 p-3 text-sm text-red-700">
+            <ul className="rounded-xl border border-red-100 bg-red-50 p-3 text-sm text-red-700">
               {fieldErrors.map((fe) => (
                 <li key={fe.field}>
                   {fe.field}: {fe.message}
@@ -287,49 +393,62 @@ export function SelfCheckinWizard({
               ))}
             </ul>
           )}
-          <button
-            type="button"
-            data-testid="to-family"
-            onClick={() => setStep('family')}
-            className="rounded bg-neutral-900 px-4 py-2.5 font-medium text-white"
-          >
-            {t('next')}
-          </button>
+          <div className="flex gap-2">
+            <button type="button" onClick={back} className={secondaryButton}>
+              {t('back')}
+            </button>
+            <button
+              type="button"
+              data-testid="to-family"
+              onClick={() => setStep('family')}
+              className={`${primaryButton} flex-1`}
+            >
+              {t('next')}
+            </button>
+          </div>
         </div>
       )}
 
       {step === 'family' && (
         <div className="flex flex-col gap-3">
-          <p className="text-sm text-neutral-600">{t('familyHint')}</p>
+          <p className="rounded-xl bg-camp-50 p-3 text-sm leading-relaxed text-camp-900">
+            {t('familyHint')}
+          </p>
           {coTravelers.map((c, i) => (
-            <div key={i} className="flex items-end gap-2">
+            <div
+              key={i}
+              className="flex flex-col items-stretch gap-2 rounded-xl border border-neutral-100 bg-neutral-50/70 p-3 sm:flex-row sm:items-end"
+            >
               <label className={`${labelCls} flex-1`}>
                 {t('familyName')}
                 <input
                   value={c.name}
                   data-testid={`family-name-${i}`}
                   onChange={(e) =>
-                    setCoTravelers((list) => list.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))
+                    setCoTravelers((list) =>
+                      list.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)),
+                    )
                   }
                   className={inputCls}
                 />
               </label>
               <label className={labelCls}>
                 {t('birthDate')}
-                <input
-                  type="date"
-                  value={c.birthDate}
+                <DatePicker
                   data-testid={`family-birth-${i}`}
-                  onChange={(e) =>
-                    setCoTravelers((list) => list.map((x, j) => (j === i ? { ...x, birthDate: e.target.value } : x)))
+                  className="min-h-11"
+                  value={c.birthDate}
+                  onValueChange={(value) =>
+                    setCoTravelers((list) =>
+                      list.map((x, j) => (j === i ? { ...x, birthDate: value } : x)),
+                    )
                   }
-                  className={inputCls}
                 />
               </label>
               <button
                 type="button"
                 onClick={() => setCoTravelers((list) => list.filter((_, j) => j !== i))}
-                className="rounded border border-neutral-300 px-3 py-2"
+                className="min-h-11 rounded-xl border border-neutral-200 bg-white px-3 py-2 text-neutral-500 shadow-sm transition hover:bg-red-50 hover:text-red-700"
                 aria-label={t('removeFamilyMember')}
               >
                 ✕
@@ -340,43 +459,55 @@ export function SelfCheckinWizard({
             type="button"
             data-testid="add-family"
             onClick={() => setCoTravelers((list) => [...list, { name: '', birthDate: '' }])}
-            className="self-start rounded border border-neutral-300 px-3 py-2 text-sm"
+            className={`${secondaryButton} self-start text-sm`}
           >
             {t('addFamilyMember')}
           </button>
-          <button
-            type="button"
-            data-testid="family-next"
-            onClick={() => (country === 'AT' ? setStep('sign') : submit())}
-            disabled={pending}
-            className="rounded bg-neutral-900 px-4 py-2.5 font-medium text-white disabled:opacity-50"
-          >
-            {country === 'AT' ? t('next') : t('submit')}
-          </button>
+          <div className="flex gap-2">
+            <button type="button" onClick={back} className={secondaryButton}>
+              {t('back')}
+            </button>
+            <button
+              type="button"
+              data-testid="family-next"
+              onClick={() => (country === 'AT' ? setStep('sign') : submit())}
+              disabled={pending}
+              className={`${primaryButton} flex-1`}
+            >
+              {country === 'AT' ? t('next') : t('submit')}
+            </button>
+          </div>
           {error && <p className="text-sm text-red-700">{error}</p>}
         </div>
       )}
 
       {step === 'sign' && (
         <div className="flex flex-col gap-3">
-          <p className="text-sm text-neutral-600">{t('signatureHint')}</p>
+          <p className="rounded-xl bg-camp-50 p-3 text-sm leading-relaxed text-camp-900">
+            {t('signatureHint')}
+          </p>
           <SignaturePad onChange={setSignature} />
-          <button
-            type="button"
-            data-testid="guest-submit"
-            onClick={submit}
-            disabled={pending || !signature}
-            className="rounded bg-neutral-900 px-4 py-2.5 font-medium text-white disabled:opacity-50"
-          >
-            {t('submit')}
-          </button>
+          <div className="flex gap-2">
+            <button type="button" onClick={back} className={secondaryButton}>
+              {t('back')}
+            </button>
+            <button
+              type="button"
+              data-testid="guest-submit"
+              onClick={submit}
+              disabled={pending || !signature}
+              className={`${primaryButton} flex-1`}
+            >
+              {t('submit')}
+            </button>
+          </div>
           {error && <p className="text-sm text-red-700">{error}</p>}
         </div>
       )}
 
       {step === 'done' && (
         <div data-testid="checkin-done" className="flex flex-col gap-4">
-          <div className="rounded border border-green-200 bg-green-50 p-4 text-sm text-green-800">
+          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-sm font-medium leading-relaxed text-emerald-800">
             {t('doneMessage')}
           </div>
           <button
@@ -389,7 +520,7 @@ export function SelfCheckinWizard({
               setScanWarning(null);
               setStep('scan');
             }}
-            className="rounded border border-neutral-300 px-4 py-2.5"
+            className={secondaryButton}
           >
             {t('checkinAnother')}
           </button>

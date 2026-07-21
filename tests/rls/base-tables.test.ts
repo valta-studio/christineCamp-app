@@ -57,7 +57,8 @@ describe('tenants table', () => {
     expect(updated.map((r) => r.id)).toEqual([TENANT_A]);
   });
 
-  it('inserts are denied to the app role entirely', async () => {
+  // the signup bootstrap policy only admits id = declared context (tests/rls/team.test.ts)
+  it('inserts with a foreign/random id are denied to the app role', async () => {
     await expect(
       withTenant(TENANT_A, (tx) =>
         tx.execute(

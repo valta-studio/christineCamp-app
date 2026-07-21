@@ -37,7 +37,7 @@ export function SignaturePad({ onChange }: { onChange: (dataUrl: string | null) 
       <canvas
         ref={canvasRef}
         data-testid="signature-pad"
-        className="h-32 w-full touch-none rounded border border-neutral-300 bg-white"
+        className="h-36 w-full touch-none rounded-xl border border-dashed border-neutral-300 bg-[#fdfdfb] shadow-inner"
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId);
           drawing.current = true;
@@ -61,7 +61,7 @@ export function SignaturePad({ onChange }: { onChange: (dataUrl: string | null) 
       />
       <button
         type="button"
-        className="self-start rounded border border-neutral-300 px-2 py-1 text-sm hover:bg-neutral-100"
+        className="self-start rounded-lg px-2.5 py-1.5 text-xs font-semibold text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-900"
         onClick={() => {
           const canvas = canvasRef.current;
           const ctx = canvas?.getContext('2d');

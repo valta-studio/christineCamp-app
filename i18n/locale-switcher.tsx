@@ -16,7 +16,7 @@ export function LocaleSwitcher() {
   return (
     <Select
       aria-label={t('language')}
-      className="px-2 py-1 text-sm text-neutral-600 hover:bg-neutral-100"
+      className="min-h-8 rounded-lg px-2 py-1 text-xs font-semibold text-neutral-600 hover:bg-camp-50 hover:text-camp-800"
       items={ITEMS}
       value={locale}
       disabled={isPending}

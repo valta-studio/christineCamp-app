@@ -1,6 +1,8 @@
 import { asc, eq } from 'drizzle-orm';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { bookings, czPurposeCodes, tenants } from '@/db/schema';
+import { CampMark } from '@/components/ui/camp-mark';
+import { getNationalities } from '@/db/reference';
 import { withTenant } from '@/db/with-tenant';
 import { LocaleSwitcher } from '@/i18n/locale-switcher';
 import { parseCheckinToken } from '@/lib/checkin-token';
@@ -11,13 +13,14 @@ import { SelfCheckinWizard } from './wizard';
  * in the URL is the capability. Invalid/revoked tokens get a neutral page —
  * never an indication of which tenant or booking exists.
  */
-export default async function GuestCheckinPage({
-  params,
-}: {
-  params: Promise<{ token: string }>;
-}) {
+export default async function GuestCheckinPage({ params }: { params: Promise<{ token: string }> }) {
   const { token: rawToken } = await params;
   const t = await getTranslations('guestCheckin');
+  const locale = await getLocale();
+  const nationalities = (await getNationalities()).map((n) => ({
+    code: n.code,
+    name: locale === 'de' ? n.nameDe : locale === 'cs' ? n.nameCs : n.nameEn,
+  }));
 
   const token = parseCheckinToken(rawToken);
   const data = token
@@ -29,13 +32,16 @@ export default async function GuestCheckinPage({
             arrivalDate: bookings.arrivalDate,
             departureDate: bookings.departureDate,
             status: bookings.status,
+            expiresAt: bookings.checkinTokenExpiresAt,
             tenantName: tenants.name,
             country: tenants.country,
           })
           .from(bookings)
           .innerJoin(tenants, eq(tenants.id, bookings.tenantId))
           .where(eq(bookings.checkinTokenHash, token.secretHash));
+        // expired looks exactly like invalid — never hint that a booking exists
         if (!row || row.status === 'cancelled') return null;
+        if (row.expiresAt !== null && row.expiresAt < new Date()) return null;
 
         const purposeCodes =
           row.country === 'CZ'
@@ -49,23 +55,36 @@ export default async function GuestCheckinPage({
     : null;
 
   return (
-    <div className="mx-auto min-h-screen max-w-md px-4 py-6">
-      <div className="mb-4 flex items-center justify-between">
-        <span className="font-bold">{data?.tenantName ?? 'CampReg'}</span>
+    <div className="mx-auto min-h-screen max-w-xl px-4 py-6 sm:py-10">
+      <div className="mb-6 flex items-center justify-between">
+        <div className="flex min-w-0 items-center gap-3">
+          <CampMark className="size-9 rounded-lg" />
+          <div className="min-w-0">
+            <span className="block truncate font-display text-lg font-semibold leading-tight text-camp-950">
+              {data?.tenantName ?? 'CampReg'}
+            </span>
+            <span className="block text-[0.62rem] font-bold uppercase tracking-[0.16em] text-neutral-400">
+              CampReg
+            </span>
+          </div>
+        </div>
         <LocaleSwitcher />
       </div>
 
       {data ? (
-        <SelfCheckinWizard
-          token={rawToken}
-          country={data.country}
-          bookingLabel={data.label}
-          arrivalDate={data.arrivalDate}
-          departureDate={data.departureDate}
-          purposeCodes={data.purposeCodes}
-        />
+        <div className="surface-card p-5 sm:p-7">
+          <SelfCheckinWizard
+            token={rawToken}
+            country={data.country}
+            bookingLabel={data.label}
+            arrivalDate={data.arrivalDate}
+            departureDate={data.departureDate}
+            purposeCodes={data.purposeCodes}
+            nationalities={nationalities}
+          />
+        </div>
       ) : (
-        <div data-testid="invalid-link" className="rounded border border-neutral-200 bg-neutral-50 p-4 text-sm text-neutral-700">
+        <div data-testid="invalid-link" className="surface-card p-6 text-sm text-neutral-700">
           {t('invalidLink')}
         </div>
       )}

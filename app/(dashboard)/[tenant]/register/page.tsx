@@ -1,33 +1,25 @@
-import { and, desc, eq, gte, ilike, lte, or } from 'drizzle-orm';
+import { and, count, desc, eq, gte, ilike, lte, or } from 'drizzle-orm';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { getNationalities, getPurposeCodes } from '@/db/reference';
 import { Button } from '@/components/ui/button';
-import { Field, FieldLabel } from '@/components/ui/field';
+import { DatePicker } from '@/components/ui/date-picker';
+import { Field } from '@/components/ui/field';
+import { ClearAllFilters, FilterLabel } from '@/components/ui/filter-clear';
 import { Input } from '@/components/ui/input';
+import { TablePagination } from '@/components/ui/pagination';
 import { guests, policeReports } from '@/db/schema';
 import { withTenant } from '@/db/with-tenant';
 import { getTenantContext } from '@/lib/auth/context';
-import type { Deadline } from '@/lib/compliance';
 import { engineFor } from '@/lib/compliance';
-import { CheckoutButton } from './checkout-button';
+import { paginate } from '@/lib/pagination';
+import type { RegisterRow } from './register-table';
+import { RegisterTable } from './register-table';
 
-type SearchParams = Promise<{ q?: string; from?: string; to?: string }>;
+type SearchParams = Promise<{ q?: string; from?: string; to?: string; page?: string }>;
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
-
-function badgeStyle(status: Deadline['status']): string {
-  switch (status) {
-    case 'done':
-      return 'bg-green-100 text-green-800';
-    case 'ok':
-      return 'bg-neutral-100 text-neutral-700';
-    case 'due-soon':
-      return 'bg-amber-100 text-amber-800';
-    case 'overdue':
-      return 'bg-red-100 text-red-800';
-  }
-}
 
 export default async function RegisterPage({
   params,
@@ -40,10 +32,24 @@ export default async function RegisterPage({
   const ctx = await getTenantContext(tenant);
   if (!ctx) notFound();
 
-  const { q, from, to } = await searchParams;
+  const { q, from, to, page } = await searchParams;
   const t = await getTranslations('register');
+  const tPrint = await getTranslations('print');
+  const basePath = `/${tenant}/register`;
+  const filterParams = { q, from, to };
   const engine = engineFor(ctx.country);
   const now = new Date();
+
+  // reference data for the edit dialog selects (same source as the check-in form)
+  const locale = await getLocale();
+  const purposeCodes =
+    ctx.country === 'CZ'
+      ? (await getPurposeCodes()).map((p) => ({ code: p.code, name: p.nameEn }))
+      : [];
+  const nationalities = (await getNationalities()).map((n) => ({
+    code: n.code,
+    name: locale === 'de' ? n.nameDe : locale === 'cs' ? n.nameCs : n.nameEn,
+  }));
 
   const conditions = [
     q
@@ -57,21 +63,38 @@ export default async function RegisterPage({
     to && ISO_DATE.test(to) ? lte(guests.arrivalDate, to) : undefined,
   ].filter((c) => c !== undefined);
 
-  const rows = await withTenant(ctx.tenantId, (tx) =>
-    tx
+  const { rows, slice } = await withTenant(ctx.tenantId, async (tx) => {
+    const where = conditions.length ? and(...conditions) : undefined;
+    const [countRow] = await tx.select({ total: count() }).from(guests).where(where);
+    const slice = paginate(page, countRow?.total ?? 0);
+
+    const rows = await tx
       .select({
         guest: guests,
         reportedAt: policeReports.reportedAt,
       })
       .from(guests)
       .leftJoin(policeReports, eq(policeReports.guestId, guests.id))
-      .where(conditions.length ? and(...conditions) : undefined)
+      .where(where)
       .orderBy(desc(guests.arrivalAt))
-      .limit(200),
-  );
+      .limit(slice.pageSize)
+      .offset(slice.offset);
 
-  const entries = rows.map(({ guest, reportedAt }) => ({
-    guest,
+    return { rows, slice };
+  });
+
+  const entries: RegisterRow[] = rows.map(({ guest, reportedAt }) => ({
+    id: guest.id,
+    lastName: guest.lastName,
+    firstName: guest.firstName,
+    meldezettelRequired: Boolean(guest.meldezettelRequired),
+    documentType: guest.documentType,
+    documentNumber: guest.documentNumber,
+    nationality: guest.nationality,
+    arrivalDate: guest.arrivalDate,
+    departureDate: guest.departureDate,
+    actualDepartureDate: guest.actualDepartureDate,
+    checkedOut: guest.checkedOutAt !== null,
     deadlines: engine.deadlines(
       {
         arrivalAt: guest.arrivalAt,
@@ -85,107 +108,54 @@ export default async function RegisterPage({
   }));
 
   return (
-    <div>
-      <div className="mb-4 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">{t('title')}</h1>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="page-title">{t('title')}</h1>
         <Link
           href={`/print/${tenant}/range${from || to ? `?from=${from ?? ''}&to=${to ?? ''}` : ''}`}
-          className="rounded border border-neutral-300 px-3 py-1.5 text-sm hover:bg-neutral-100"
+          className="inline-flex min-h-10 items-center rounded-xl border border-neutral-200 bg-white px-4 py-2 text-sm font-semibold text-neutral-700 shadow-sm transition hover:border-camp-200 hover:bg-camp-50 hover:text-camp-800"
         >
-          {t('printAll')}
+          {tPrint('printAll')}
         </Link>
       </div>
 
-      <form method="get" className="mb-4 flex flex-wrap items-end gap-2 text-sm">
-        <Field name="q">
-          <FieldLabel>{t('search')}</FieldLabel>
-          <Input defaultValue={q ?? ''} />
+      <form method="get" className="form-panel flex flex-wrap items-end gap-3 text-sm">
+        <Field name="q" className="min-w-52 flex-1">
+          <FilterLabel basePath={basePath} params={filterParams} clear="q" active={Boolean(q)}>
+            {t('search')}
+          </FilterLabel>
+          <Input key={q ?? ''} defaultValue={q ?? ''} />
         </Field>
         <Field name="from">
-          <FieldLabel>{t('from')}</FieldLabel>
-          <Input type="date" defaultValue={from ?? ''} />
+          <FilterLabel
+            basePath={basePath}
+            params={filterParams}
+            clear="from"
+            active={Boolean(from)}
+          >
+            {t('from')}
+          </FilterLabel>
+          <DatePicker key={from ?? ''} name="from" defaultValue={from ?? ''} />
         </Field>
         <Field name="to">
-          <FieldLabel>{t('to')}</FieldLabel>
-          <Input type="date" defaultValue={to ?? ''} />
+          <FilterLabel basePath={basePath} params={filterParams} clear="to" active={Boolean(to)}>
+            {t('to')}
+          </FilterLabel>
+          <DatePicker key={to ?? ''} name="to" defaultValue={to ?? ''} min={from} />
         </Field>
-        <Button type="submit" className="py-1.5">
-          {t('filter')}
-        </Button>
+        <Button type="submit">{t('filter')}</Button>
+        <ClearAllFilters basePath={basePath} active={Boolean(q || from || to)} />
       </form>
 
-      <table className="w-full border-collapse text-sm">
-        <thead>
-          <tr className="border-b border-neutral-300 text-left">
-            <th className="py-2 pr-3">{t('guest')}</th>
-            <th className="py-2 pr-3">{t('document')}</th>
-            <th className="py-2 pr-3">{t('nationality')}</th>
-            <th className="py-2 pr-3">{t('stay')}</th>
-            <th className="py-2 pr-3">{t('status')}</th>
-            <th className="py-2 pr-3">{t('actions')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {entries.map(({ guest, deadlines }) => (
-            <tr key={guest.id} data-testid="register-row" className="border-b border-neutral-200">
-              <td className="py-2 pr-3 font-medium">
-                {guest.lastName}, {guest.firstName}
-                {guest.meldezettelRequired && (
-                  <span className="ml-2 rounded bg-blue-100 px-1.5 py-0.5 text-xs text-blue-800">
-                    {t('meldezettel')}
-                  </span>
-                )}
-              </td>
-              <td className="py-2 pr-3">
-                {guest.documentType} {guest.documentNumber}
-              </td>
-              <td className="py-2 pr-3">{guest.nationality}</td>
-              <td className="py-2 pr-3">
-                {guest.arrivalDate} → {guest.actualDepartureDate ?? guest.departureDate ?? '…'}
-              </td>
-              <td className="py-2 pr-3">
-                <span className="flex flex-wrap gap-1">
-                  {deadlines.map((d) => (
-                    <span
-                      key={d.kind}
-                      data-testid={`badge-${d.kind}`}
-                      data-status={d.status}
-                      className={`rounded px-1.5 py-0.5 text-xs ${badgeStyle(d.status)}`}
-                    >
-                      {t(`badges.${d.kind}.${d.status}`)}
-                    </span>
-                  ))}
-                  {guest.checkedOutAt && (
-                    <span className="rounded bg-neutral-200 px-1.5 py-0.5 text-xs text-neutral-700">
-                      {t('checkedOut')}
-                    </span>
-                  )}
-                </span>
-              </td>
-              <td className="py-2 pr-3">
-                <span className="flex gap-2">
-                  {!guest.checkedOutAt && (
-                    <CheckoutButton tenantSlug={tenant} guestId={guest.id} timezone={ctx.timezone} />
-                  )}
-                  <Link
-                    href={`/print/${tenant}/guest/${guest.id}`}
-                    className="rounded border border-neutral-300 px-2 py-1 text-xs hover:bg-neutral-100"
-                  >
-                    {t('print')}
-                  </Link>
-                </span>
-              </td>
-            </tr>
-          ))}
-          {entries.length === 0 && (
-            <tr>
-              <td colSpan={6} className="py-6 text-center text-neutral-500">
-                {t('empty')}
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
+      <RegisterTable
+        rows={entries}
+        tenantSlug={tenant}
+        timezone={ctx.timezone}
+        country={ctx.country}
+        purposeCodes={purposeCodes}
+        nationalities={nationalities}
+      />
+      <TablePagination basePath={basePath} params={filterParams} slice={slice} />
     </div>
   );
 }

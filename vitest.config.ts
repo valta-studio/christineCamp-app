@@ -1,9 +1,14 @@
+import react from '@vitejs/plugin-react-swc';
 import { fileURLToPath } from 'url';
 import { defineConfig } from 'vitest/config';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 
 export default defineConfig({
+  // The app tsconfig sets `jsx: preserve` for Next's compiler, which Vite's
+  // esbuild honours — so it won't transform JSX. The React plugin transpiles
+  // the react.email templates (`.tsx`) regardless during tests.
+  plugins: [react()],
   resolve: {
     alias: {
       '@': root,

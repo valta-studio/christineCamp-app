@@ -5,10 +5,20 @@
   "common": {
     "save": "Uložit",
     "cancel": "Zrušit",
+    "close": "Zavřít",
     "loading": "Načítání…",
     "error": "Něco se pokazilo",
     "language": "Jazyk",
     "select": "Vyberte…",
+    "clearFilter": "Zrušit filtr",
+    "clearFilters": "Zrušit všechny filtry",
+    "noDeparture": "bez odjezdu",
+    "pagination": {
+      "label": "Stránkování",
+      "previous": "Předchozí stránka",
+      "next": "Další stránka",
+      "pageOf": "Stránka {page} z {pages}"
+    },
     "datePicker": {
       "open": "Otevřít kalendář",
       "calendar": "Vybrat datum",
@@ -17,8 +27,11 @@
       "month": "Měsíc",
       "year": "Rok",
       "today": "Dnes",
-      "clear": "Vymazat"
-    }
+      "clear": "Vymazat",
+      "placeholder": "1.1.1991"
+    },
+    "viewDetails": "Zobrazit detail",
+    "edit": "Upravit"
   },
   "auth": {
     "title": "Přihlášení do CampReg",
@@ -27,7 +40,9 @@
     "signIn": "Přihlásit se",
     "signOut": "Odhlásit se",
     "invalidCredentials": "Neplatný e-mail nebo heslo",
-    "noMemberships": "Váš účet zatím nemá žádná členství v kempech."
+    "noMemberships": "Váš účet zatím nemá žádná členství v kempech.",
+    "noAccount": "Ještě nemáte účet?",
+    "createAccount": "Zaregistrovat kemp"
   },
   "nav": {
     "register": "Domovní kniha",
@@ -37,10 +52,14 @@
     "tasks": "Úkoly",
     "tax": "Poplatek z pobytu",
     "bookings": "Rezervace",
-    "arrivals": "Příjezdy"
+    "calendar": "Kalendář",
+    "arrivals": "Příjezdy",
+    "team": "Tým",
+    "statistics": "Statistiky"
   },
   "checkin": {
     "title": "Check-in hosta",
+    "forBooking": "Check-in hostů pro rezervaci {label} — jméno a data pobytu jsou předvyplněna.",
     "mrzLabel": "MRZ dokladu",
     "mrzPlaceholder": "Protáhněte doklad čtečkou nebo vložte řádky MRZ",
     "mrzHint": "Čtečky dokladů píší automaticky sem — pole je aktivní.",
@@ -95,7 +114,7 @@
     "actions": "Akce",
     "empty": "Žádné odpovídající záznamy.",
     "checkout": "Odhlásit",
-    "checkedOut": "Odhlášen",
+    "checkedOut": "check-out",
     "meldezettel": "Vyžadován Meldezettel",
     "badges": {
       "at-register-entry": {
@@ -110,7 +129,14 @@
         "overdue": "Hlášení po lhůtě",
         "done": "Nahlášeno"
       }
-    }
+    },
+    "guestDetails": "Detail hosta",
+    "issuingState": "Stát vydání",
+    "arrivedAtTime": "Čas příjezdu",
+    "registeredAt": "Zaregistrováno",
+    "checkedOutAt": "Odhlášeno",
+    "checksumOverride": "Potvrzeno navzdory chybnému kontrolnímu součtu",
+    "editEntry": "Upravit záznam"
   },
   "print": {
     "title": "Tiskový list",
@@ -147,11 +173,38 @@
     "idub": "IDUB (identifikátor ubytovacího zařízení)",
     "zkratka": "Zkratka",
     "okres": "Okres",
+    "accommodationTypes": "Typy ubytování",
+    "accommodationTypesHint": "Nabízí se jako zaškrtávací volby u nových rezervací. Odebrání typu existující rezervace nemění.",
+    "accommodationTypeAdd": "Přidat",
+    "accommodationTypePlaceholder": "Nový typ…",
+    "accommodationTypeRemove": "Odebrat {type}",
+    "accommodationSuggestions": {
+      "tent": "Stan",
+      "caravan": "Karavan",
+      "van": "Obytná dodávka",
+      "cottage": "Chatka",
+      "car": "Auto"
+    },
     "secrets": "Přihlašovací údaje úřadů",
     "secretsHint": "Přihlašovací údaje pocházejí z proměnných prostředí a nikdy se neukládají do databáze.",
     "secretPresent": "nastaveno",
     "secretMissing": "nenastaveno",
-    "save": "Uložit nastavení"
+    "save": "Uložit nastavení",
+    "apiKeys": "API klíče",
+    "apiKeysHint": "Externí systémy (např. váš web) mohou přes API vytvářet rezervace. Klíč se zobrazí pouze jednou — bezpečně si ho uložte.",
+    "apiKeyName": "Název klíče",
+    "apiKeyCreate": "Vytvořit klíč",
+    "apiKeyCreatedOnce": "Zkopírujte si API klíč nyní — znovu se nezobrazí.",
+    "apiKeyCopy": "Kopírovat",
+    "apiKeyCopied": "Zkopírováno",
+    "apiKeyRevoke": "Zneplatnit",
+    "apiKeyRevokeConfirm": "Opravdu zneplatnit?",
+    "apiKeyRevoked": "zneplatněn",
+    "apiKeysEmpty": "Zatím žádné API klíče.",
+    "apiKeyCreatedAt": "vytvořen {date}",
+    "apiKeyLastUsed": "naposledy použit {date}",
+    "apiKeyNeverUsed": "nepoužit",
+    "apiDocsLink": "Dokumentace API ↗"
   },
   "export": {
     "title": "Exporty",
@@ -166,6 +219,9 @@
   },
   "tasks": {
     "title": "Úkoly",
+    "search": "Hledat",
+    "kindAll": "Všechny typy",
+    "filter": "Filtrovat",
     "task": "Úkol",
     "kind": "Typ",
     "created": "Vytvořeno",
@@ -174,16 +230,38 @@
     "resolve": "Označit jako vyřešené",
     "resolvedBadge": "Vyřešeno",
     "recentlyResolved": "Nedávno vyřešené",
-    "empty": "Žádné otevřené úkoly — vše je v pořádku."
+    "empty": "Žádné otevřené úkoly — vše je v pořádku.",
+    "taskDetails": "Detail úkolu",
+    "status": "Stav",
+    "statuses": {
+      "open": "Otevřený",
+      "resolved": "Vyřešený"
+    },
+    "resolvedAt": "Vyřešeno",
+    "resolvedBy": "Vyřešil(a)",
+    "relatedEntity": "Související záznam",
+    "noDetail": "Žádné další podrobnosti."
   },
   "emails": {
+    "precheckinLink": {
+      "subject": "Odbavte se online před příjezdem do {tenantName}",
+      "cta": "Odbavit se online",
+      "body": "Dobrý den,\n\nváš pobyt v {tenantName} (rezervace {bookingLabel}) začíná {arrivalDate}. Ušetřete čas na recepci a odbavte se online už teď:\n{link}\n\nOdkaz platí pouze pro vaši rezervaci a vyprší na konci pobytu. Pokud přestane fungovat, požádejte kemp o nový.\n\n— {tenantName} via CampReg"
+    },
     "czEscalation": {
       "subject": "Hlášení Ubyport je splatné zítra: {guestName}",
+      "cta": "Otevřít knihu hostů",
       "body": "Policejní hlášení hosta {guestName} v {tenantName} musí být podáno do konce dne {dueDate} (3. pracovní den po ubytování, z. 326/1999 Sb.).\n\nHlášení dosud nebylo odesláno. Vyřiďte je prosím ještě dnes:\n{registerUrl}\n\n— Automatické hlídání lhůt CampReg"
     },
     "atMissingRegister": {
       "subject": "Chybí zápis v knize hostů: {bookingLabel}",
+      "cta": "Dokončit check-in",
       "body": "Rezervace {bookingLabel} v {tenantName} přijela {arrivedAt}, ale v knize hostů zatím není žádný zápis. Zákon vyžaduje zápis do 24 hodin od příjezdu — uplynulo již 20 hodin.\n\nDokončete check-in nyní:\n{checkinUrl}\n\n— Automatické hlídání lhůt CampReg"
+    },
+    "teamInvite": {
+      "subject": "Pozvánka do {tenantName} v CampReg",
+      "cta": "Přijmout pozvánku",
+      "body": "Dobrý den,\n\n{inviterEmail} vás pozval(a) do týmu {tenantName} v CampReg s rolí {role}.\n\nPozvánku přijmete zde:\n{link}\n\nOdkaz platí 7 dní. Pokud vypršel, požádejte o novou pozvánku.\n\n— CampReg"
     }
   },
   "documentTypes": {
@@ -198,6 +276,7 @@
     "rates": "Sazbová období",
     "validFrom": "Platné od",
     "validTo": "Platné do",
+    "noEndDate": "bez konce platnosti",
     "amountPerNight": "Za osobu a noc ({currency})",
     "exemptUnderAge": "Osvobozeni do věku",
     "label": "Označení",
@@ -216,14 +295,63 @@
     "amount": "Částka",
     "total": "Celkem",
     "emptyStatement": "V tomto měsíci nejsou žádné pobyty.",
+    "unratedWarning": "{count} osobonocí připadlo na dny bez nastavené sazby a bylo účtováno 0 — zkontrolujte sazbová období.",
+    "rateDetails": "Detail sazby",
+    "entryDetails": "Detail záznamu",
+    "createdAt": "Vytvořeno"
+  },
+  "statistics": {
+    "title": "Statistiky",
+    "show": "Zobrazit",
+    "monthEmpty": "V tomto měsíci nejsou žádné pobyty.",
+    "kpiArrivals": "Přijíždějící skupiny",
+    "kpiArrivingPersons": "Přijíždějící osoby",
+    "kpiNights": "Noci",
+    "kpiPersonNights": "Osobonoci",
+    "kpiAvgPartySize": "Prům. velikost skupiny",
+    "kpiAvgStay": "Prům. délka pobytu (noci)",
+    "kpiTaxTotal": "Poplatek z pobytu ({currency})",
+    "occupancyTitle": "Obsazenost po nocích",
+    "occupancyDate": "Datum",
+    "occupancyPersons": "Osoby",
+    "occupancyPersonsOnSite": "{date}: {count, plural, one {# osoba} few {# osoby} other {# osob}} v areálu",
+    "nationalitiesTitle": "Národnosti",
+    "nationality": "Národnost",
+    "guests": "Hosté",
+    "share": "Podíl",
+    "other": "Ostatní",
+    "nationalityNote": "Pouze registrovaní hosté (držitelé dokladu) — spolucestující se nezapočítávají.",
+    "bookingsTitle": "Rezervace s příjezdem v tomto měsíci",
+    "bookingsExpected": "Očekává se",
+    "bookingsArrived": "Přijeli",
+    "bookingsCancelled": "Zrušeno",
+    "bookingsNote": "Pouze stavy rezervací — zrušené rezervace nejsou odjezdy hostů.",
+    "accommodationTitle": "Typy ubytování",
+    "accommodationType": "Typ",
+    "accommodationBookings": "Rezervace",
+    "accommodationEmpty": "Pro tento měsíc nejsou žádná data o ubytování.",
+    "accommodationNote": "Rezervace mohou mít vybráno více typů, součet podílů proto může přesáhnout 100 %. Zrušené rezervace se nezapočítávají.",
     "unratedWarning": "{count} osobonocí připadlo na dny bez nastavené sazby a bylo účtováno 0 — zkontrolujte sazbová období."
   },
   "bookings": {
     "title": "Rezervace a odkazy pro self-check-in",
     "label": "Rezervace",
+    "reservationNumber": "Číslo rezervace",
+    "autoNumberHint": "Ponechte prázdné pro použití automaticky vygenerovaného čísla rezervace.",
     "arrival": "Příjezd",
     "departure": "Odjezd",
+    "partySize": "Počet hostů",
+    "partySizeHint": "Kolik osob se ve skupině očekává.",
+    "arrivalTime": "Čas příjezdu",
+    "arrivalTimeHint": "Předpokládaný čas příjezdu (místní čas).",
     "create": "Vytvořit rezervaci",
+    "newBooking": "Nová rezervace",
+    "newBookingDescription": "Vytvořte rezervaci a vygenerujte odkaz na self-check-in před příjezdem.",
+    "search": "Hledat",
+    "from": "Příjezd od",
+    "to": "Příjezd do",
+    "filter": "Filtrovat",
+    "statusAll": "Všechny stavy",
     "stay": "Pobyt",
     "status": "Stav",
     "preCheckedIn": "Předem odbaveno",
@@ -234,20 +362,67 @@
       "cancelled": "Zrušeno"
     },
     "guestCounts": "{pending} čeká / {total} celkem",
+    "actions": "Akce",
     "generateLink": "Vytvořit odkaz",
     "rotateLink": "Obnovit odkaz",
     "revokeLink": "Zneplatnit",
     "copy": "Kopírovat",
-    "empty": "Zatím žádné rezervace."
+    "copyLink": "Kopírovat odkaz",
+    "linkCopied": "Odkaz zkopírován do schránky",
+    "linkActive": "Odkaz aktivní",
+    "noLink": "Zatím bez odkazu",
+    "guestName": "Jméno hosta",
+    "guestPhone": "Mobil",
+    "guestEmail": "E-mail hosta",
+    "send": "Odeslat odkaz",
+    "sentAt": "Odesláno {date}",
+    "notSent": "Neodesláno",
+    "cancel": "Zrušit rezervaci",
+    "sendFailed": "E-mail se nepodařilo odeslat — odkaz je stále platný, zkopírujte jej.",
+    "empty": "Zatím žádné rezervace.",
+    "bookingDetails": "Detail rezervace",
+    "source": "Zdroj",
+    "createdAt": "Vytvořeno",
+    "arrivedAt": "Čas příjezdu",
+    "linkSentAt": "Odkaz odeslán",
+    "linkExpires": "Platnost odkazu do",
+    "noGuestsYet": "Zatím žádní předem odbavení hosté.",
+    "edit": "Upravit rezervaci",
+    "checkIn": "Odbavit",
+    "note": "Poznámka",
+    "noteHint": "Interní poznámka pro recepci — hostovi se nikdy nezobrazí.",
+    "accommodationTypes": "Ubytování"
+  },
+  "calendar": {
+    "title": "Kalendář",
+    "previousMonth": "Předchozí měsíc",
+    "nextMonth": "Další měsíc",
+    "today": "Dnes",
+    "statusActive": "Vše aktivní",
+    "occupancy": "{count, plural, one {# rezervace přes noc} few {# rezervace přes noc} other {# rezervací přes noc}}",
+    "more": "{count, plural, one {+# další} few {+# další} other {+# dalších}}",
+    "newBookingOn": "Nová rezervace na {date}",
+    "bookingsOn": "Rezervace dne {date}",
+    "monthEmpty": "V tomto měsíci žádné rezervace"
   },
   "arrivals": {
     "title": "Příjezdy",
+    "search": "Hledat",
+    "from": "Příjezd od",
+    "to": "Příjezd do",
+    "statusAll": "Všechny stavy",
+    "filter": "Filtrovat",
     "confirmArrived": "Potvrdit příjezd",
     "arrived": "Přijeli",
     "registered": "Zapsáno",
     "pendingConfirmation": "Čeká na potvrzení",
     "noPreCheckin": "Zatím žádný self-check-in.",
     "confirmHint": "Zkontrolujte doklady proti předvyplněným údajům a potvrďte — tím se dokončí zápisy v knize hostů.",
+    "viewDetails": "Zobrazit detail",
+    "reservationDetails": "Detail rezervace",
+    "closeDetails": "Zavřít",
+    "guests": "Hosté",
+    "pendingCount": "Čeká: {count}",
     "empty": "Žádné nadcházející rezervace."
   },
   "guestCheckin": {
@@ -270,7 +445,7 @@
     "firstName": "Jméno",
     "birthDate": "Datum narození",
     "gender": "Pohlaví",
-    "nationality": "Státní příslušnost (třípísmenný kód)",
+    "nationality": "Státní příslušnost",
     "documentType": "Druh dokladu",
     "documentNumber": "Číslo dokladu",
     "visaNumber": "Číslo víza (bylo-li uděleno)",
@@ -285,6 +460,7 @@
     "addFamilyMember": "Přidat člena rodiny",
     "removeFamilyMember": "Odebrat",
     "signatureHint": "Podepište se prosím — rakouský zákon vyžaduje podpis hosta v knize.",
+    "back": "Zpět",
     "next": "Pokračovat",
     "submit": "Odeslat check-in",
     "doneMessage": "Děkujeme! Váš check-in byl přijat. Při příjezdu prosím předložte doklad na recepci.",
@@ -304,5 +480,72 @@
       "visa": "Vízum",
       "other": "Jiné"
     }
+  },
+  "signup": {
+    "title": "Registrace kempu",
+    "subtitle": "Vytvořte si účet CampReg a nastavte svůj kemp v jednom kroku.",
+    "haveAccount": "Už máte účet?",
+    "signInInstead": "Přihlásit se",
+    "yourName": "Vaše jméno",
+    "email": "E-mail",
+    "password": "Heslo",
+    "campName": "Název kempu",
+    "slug": "Webová adresa",
+    "slugHint": "Použije se v odkazech CampReg: /{slug}",
+    "country": "Země",
+    "countryPlaceholder": "Vyberte zemi…",
+    "countryAT": "Rakousko",
+    "countryCZ": "Česká republika",
+    "countryHint": "Určuje pravidla domovní knihy a hlášení — později nelze změnit.",
+    "submit": "Vytvořit kemp",
+    "emailTaken": "Účet s tímto e-mailem již existuje — přihlaste se.",
+    "signUpFailed": "Účet se nepodařilo vytvořit",
+    "slugTaken": "Tato adresa je již obsazená"
+  },
+  "team": {
+    "title": "Tým",
+    "members": "Členové",
+    "member": "Člen",
+    "role": "Role",
+    "actions": "Akce",
+    "you": "Vy",
+    "remove": "Odebrat",
+    "invitations": "Pozvánky",
+    "invitationsHint": "Pozvěte zaměstnance e-mailem — odkaz platí 7 dní.",
+    "inviteEmail": "E-mail",
+    "invite": "Odeslat pozvánku",
+    "inviteSent": "Pozvánka odeslána na {email}.",
+    "inviteMailFailed": "E-mail se nepodařilo odeslat — sdílejte tento odkaz ručně:",
+    "alreadyMember": "Tento uživatel už je členem týmu.",
+    "alreadyInvited": "Pro tento e-mail už existuje čekající pozvánka.",
+    "inviteExpires": "platí do {date}",
+    "inviteExpired": "vypršela",
+    "revoke": "Zrušit",
+    "roles": {
+      "owner": "Vlastník",
+      "manager": "Správce",
+      "reception": "Recepce",
+      "readonly": "Pouze čtení"
+    },
+    "memberDetails": "Detail člena",
+    "email": "E-mail",
+    "memberSince": "Členem od"
+  },
+  "invite": {
+    "title": "Připojit se k {tenantName}",
+    "subtitle": "Byli jste pozváni jako {role} ({email}).",
+    "invalidTitle": "Neplatná pozvánka",
+    "invalidBody": "Tento odkaz je neplatný nebo vypršel. Požádejte kemp o novou pozvánku.",
+    "accept": "Přijmout pozvánku",
+    "email": "E-mail",
+    "yourName": "Vaše jméno",
+    "password": "Heslo",
+    "createAndAccept": "Vytvořit účet a připojit se",
+    "signInAndAccept": "Přihlásit se a připojit se",
+    "switchToLogin": "Už máte účet? Přihlaste se",
+    "switchToSignup": "Jste tu poprvé? Vytvořte si účet",
+    "signUpFailed": "Účet se nepodařilo vytvořit — možná už existuje? Přihlaste se.",
+    "invalidCredentials": "Neplatný e-mail nebo heslo",
+    "wrongAccount": "Jste přihlášeni jako {current}, ale pozvánka platí pro {invited}. Odhlaste se a otevřete odkaz znovu."
   }
 }

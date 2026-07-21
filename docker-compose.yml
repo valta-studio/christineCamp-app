@@ -1,4 +1,19 @@
 services:
+  marketing:
+    build:
+      context: ./marketing
+      dockerfile: Dockerfile.dev
+    command: pnpm dev --host 0.0.0.0
+    ports:
+      - '${MARKETING_PORT:-4321}:4321'
+    environment:
+      APP_URL: '${MARKETING_APP_URL:-http://localhost:3000}'
+      SITE_URL: '${MARKETING_SITE_URL:-http://localhost:4321}'
+      ASTRO_TELEMETRY_DISABLED: '1'
+    volumes:
+      - ./marketing:/site
+      - marketing_node_modules:/site/node_modules
+
   app:
     build:
       context: .
@@ -125,3 +140,4 @@ volumes:
   redisdata:
   miniodata:
   node_modules:
+  marketing_node_modules:

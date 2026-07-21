@@ -1,4 +1,5 @@
 import { createTranslator } from 'next-intl';
+import { notificationMail } from '@/lib/emails/notification';
 import type { Locale } from '@/i18n/config';
 import type { Mail } from '@/lib/mail';
 import cs from '@/messages/cs.json';
@@ -13,9 +14,7 @@ import en from '@/messages/en.json';
  */
 const MESSAGES = { de, cs, en } as const;
 
-export function localeForCountry(country: 'AT' | 'CZ'): Locale {
-  return country === 'AT' ? 'de' : 'cs';
-}
+export { localeForCountry } from '@/i18n/config';
 
 function translator(locale: Locale) {
   return createTranslator({ locale, messages: MESSAGES[locale], namespace: 'emails' });
@@ -28,10 +27,11 @@ export function czEscalationEmail(args: {
   dueDateISO: string;
   tenantName: string;
   registerUrl: string;
-}): Mail {
+}): Promise<Mail> {
   const t = translator(args.locale);
-  return {
+  return notificationMail({
     to: args.to,
+    locale: args.locale,
     subject: t('czEscalation.subject', { guestName: args.guestName }),
     text: t('czEscalation.body', {
       guestName: args.guestName,
@@ -39,7 +39,8 @@ export function czEscalationEmail(args: {
       tenantName: args.tenantName,
       registerUrl: args.registerUrl,
     }),
-  };
+    cta: { label: t('czEscalation.cta'), href: args.registerUrl },
+  });
 }
 
 export function atMissingRegisterEmail(args: {
@@ -49,10 +50,11 @@ export function atMissingRegisterEmail(args: {
   arrivedAtISO: string;
   tenantName: string;
   checkinUrl: string;
-}): Mail {
+}): Promise<Mail> {
   const t = translator(args.locale);
-  return {
+  return notificationMail({
     to: args.to,
+    locale: args.locale,
     subject: t('atMissingRegister.subject', { bookingLabel: args.bookingLabel }),
     text: t('atMissingRegister.body', {
       bookingLabel: args.bookingLabel,
@@ -60,5 +62,6 @@ export function atMissingRegisterEmail(args: {
       tenantName: args.tenantName,
       checkinUrl: args.checkinUrl,
     }),
-  };
+    cta: { label: t('atMissingRegister.cta'), href: args.checkinUrl },
+  });
 }

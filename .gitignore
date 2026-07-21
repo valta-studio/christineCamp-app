@@ -6,6 +6,10 @@ node_modules/
 out/
 next-env.d.ts
 
+# static builds
+dist/
+.netlify/
+
 # testing
 coverage/
 playwright-report/

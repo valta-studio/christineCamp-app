@@ -1,6 +1,12 @@
 // Task 2.5: pre-arrival link tokens (capability parsing + hashing).
 import { describe, expect, it } from 'vitest';
-import { createCheckinToken, hashCheckinSecret, parseCheckinToken } from '@/lib/checkin-token';
+import {
+  checkinLinkExpiresAt,
+  createCheckinToken,
+  hashCheckinSecret,
+  parseCheckinToken,
+} from '@/lib/checkin-token';
+import { endOfDayInTz } from '@/lib/time';
 
 const TENANT = '11111111-1111-4111-8111-2222222222aa';
 
@@ -39,5 +45,26 @@ describe('checkin tokens', () => {
 
   it('hashing is deterministic (lookup key)', () => {
     expect(hashCheckinSecret('abc')).toBe(hashCheckinSecret('abc'));
+  });
+});
+
+describe('checkinLinkExpiresAt', () => {
+  it('expires at local end of the departure day when known', () => {
+    expect(checkinLinkExpiresAt('2026-07-17', '2026-07-20', 'Europe/Vienna')).toEqual(
+      endOfDayInTz('2026-07-20', 'Europe/Vienna'),
+    );
+  });
+
+  it('falls back to the arrival day for open-ended stays', () => {
+    expect(checkinLinkExpiresAt('2026-07-17', null, 'Europe/Prague')).toEqual(
+      endOfDayInTz('2026-07-17', 'Europe/Prague'),
+    );
+  });
+
+  it('is DST-safe: end of the spring-forward day is still local 23:59:59.999', () => {
+    // 2026-03-29 is the CET→CEST transition (23-hour day) in Europe/Vienna
+    const expiry = checkinLinkExpiresAt('2026-03-29', null, 'Europe/Vienna');
+    // 23:59:59.999 CEST == 21:59:59.999 UTC
+    expect(expiry.toISOString()).toBe('2026-03-29T21:59:59.999Z');
   });
 });

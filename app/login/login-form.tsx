@@ -46,7 +46,7 @@ export function LoginForm() {
           {error}
         </p>
       )}
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" disabled={pending} className="mt-1 w-full">
         {t('signIn')}
       </Button>
     </Form>

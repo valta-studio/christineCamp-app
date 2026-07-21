@@ -1,0 +1,63 @@
+---
+import '../styles/global.css';
+import { content, localePath, locales, type Locale } from '../i18n/content';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = content[locale];
+const canonical = new URL(localePath(locale), Astro.site ?? 'http://localhost:4321');
+const ogImage = new URL('/images/og-card.png', Astro.site ?? canonical);
+const alternates = locales.map((item) => ({
+  locale: item,
+  href: new URL(localePath(item), Astro.site ?? canonical),
+}));
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'CampReg',
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Web',
+  description: copy.meta.description,
+  url: canonical.href,
+  inLanguage: locale,
+};
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{copy.meta.title}</title>
+    <meta name="description" content={copy.meta.description} />
+    <meta name="theme-color" content="#173b2c" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {alternates.map((alternate) => (
+      <link rel="alternate" hreflang={alternate.locale} href={alternate.href} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={new URL('/', Astro.site ?? canonical)} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="CampReg" />
+    <meta property="og:locale" content={locale === 'en' ? 'en_US' : locale === 'de' ? 'de_AT' : 'cs_CZ'} />
+    <meta property="og:title" content={copy.meta.title} />
+    <meta property="og:description" content={copy.meta.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="CampReg — guest operations for campsites" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={copy.meta.title} />
+    <meta name="twitter:description" content={copy.meta.description} />
+    <meta name="twitter:image" content={ogImage} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)}></script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

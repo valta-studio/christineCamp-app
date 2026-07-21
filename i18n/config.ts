@@ -15,3 +15,8 @@ export const LOCALE_NAMES: Record<Locale, string> = {
 export function isLocale(value: string | undefined): value is Locale {
   return LOCALES.includes(value as Locale);
 }
+
+/** Outbound mail follows the tenant country's language (no per-recipient locale yet). */
+export function localeForCountry(country: 'AT' | 'CZ'): Locale {
+  return country === 'AT' ? 'de' : 'cs';
+}

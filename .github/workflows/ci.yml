@@ -6,6 +6,38 @@ on:
   pull_request:
 
 jobs:
+  marketing:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build marketing image
+        run: docker compose build marketing
+
+      - name: Check Astro project
+        run: docker compose run --rm --no-deps marketing pnpm check
+
+      - name: Build static marketing site
+        run: >-
+          docker compose run --rm --no-deps
+          -e APP_URL=https://app.example.test
+          -e SITE_URL=https://campreg.example.test
+          marketing pnpm build
+
+      - name: Smoke-test generated pages
+        run: >-
+          docker compose run --rm --no-deps
+          -e APP_URL=https://app.example.test
+          -e SITE_URL=https://campreg.example.test
+          marketing pnpm test:smoke
+
+      - name: Test responsive marketing site
+        run: >-
+          docker compose run --rm --no-deps
+          -e APP_URL=https://app.example.test
+          -e SITE_URL=https://campreg.example.test
+          marketing pnpm test:e2e
+
   checks:
     runs-on: ubuntu-latest
     steps:

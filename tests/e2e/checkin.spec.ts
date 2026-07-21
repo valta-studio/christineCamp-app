@@ -21,6 +21,30 @@ const VALID_TD3 = buildMrz({
 const CORRUPTED_TD3 = corrupt(VALID_TD3, 1, 9, '9');
 
 test.describe('reception check-in (AT tenant)', () => {
+  test('calendar picker selects and clears an optional date', async ({ page }) => {
+    await signIn(page, 'reception@wachau.demo', /camping-wachau\/checkin/);
+
+    const future = new Date();
+    future.setDate(future.getDate() + 3);
+    const futureISO = `${future.getFullYear()}-${String(future.getMonth() + 1).padStart(
+      2,
+      '0',
+    )}-${String(future.getDate()).padStart(2, '0')}`;
+
+    const departure = page.getByLabel(/departure|abreise/i);
+    await departure.click();
+    const calendar = page.getByRole('dialog');
+    await expect(calendar).toBeVisible();
+    await calendar.locator(`[data-date="${futureISO}"]`).click();
+    await expect(departure).toHaveValue(
+      `${future.getMonth() + 1}/${future.getDate()}/${future.getFullYear()}`,
+    );
+
+    await departure.click();
+    await calendar.getByRole('button', { name: /clear|löschen/i }).click();
+    await expect(departure).toHaveValue('');
+  });
+
   test('TD3 swipe prefills, signature + address complete the check-in', async ({ page }) => {
     await signIn(page, 'reception@wachau.demo', /camping-wachau\/checkin/);
 
@@ -32,7 +56,7 @@ test.describe('reception check-in (AT tenant)', () => {
     // prefill assertions (no typing needed)
     await expect(page.getByLabel(/last name|familienname/i)).toHaveValue('MUSTERMANN');
     await expect(page.getByLabel(/first name|vorname/i)).toHaveValue('ERIKA');
-    await expect(page.getByLabel(/birth|geburt/i)).toHaveValue('1985-03-15');
+    await expect(page.getByLabel(/birth|geburt/i)).toHaveValue('3/15/1985');
     await expect(page.getByLabel(/document number|dokumentnummer/i)).toHaveValue('C01X00T47');
     // Base UI Select trigger shows the selected label ("weiblich" / "Female (weiblich)")
     await expect(page.getByLabel(/gender|geschlecht/i)).toContainText(/weiblich/i);
@@ -90,8 +114,8 @@ test.describe('reception check-in (CZ tenant)', () => {
 
     await page.getByRole('button', { name: /přidat|add family/i }).click();
     await page.getByPlaceholder(/jméno|name/i).fill('MUSTERMANN MAX');
-    const rows = page.locator('input[type="date"]');
-    await rows.last().fill('2015-06-01');
+    const dateInputs = page.getByPlaceholder('1/1/1991');
+    await dateInputs.last().fill('2015-06-01');
 
     await page.getByRole('button', { name: /uložit|save/i }).click();
     await expect(page.getByTestId('checkin-success')).toBeVisible();

@@ -1,7 +1,8 @@
 'use server';
 
 import { randomUUID } from 'crypto';
-import { coTravelers as coTravelersTable, guests } from '@/db/schema';
+import { eq } from 'drizzle-orm';
+import { bookings, coTravelers as coTravelersTable, guests } from '@/db/schema';
 import { getTenantContext } from '@/lib/auth/context';
 import type { FieldError, GuestDraft } from '@/lib/compliance';
 import { engineFor } from '@/lib/compliance';
@@ -103,10 +104,21 @@ export async function checkInGuest(
       action: 'guest.checkin',
       entity: 'guest',
       work: async (tx, data) => {
+        // RLS-scoped lookup: a bookingId from another tenant is simply not found
+        if (data.bookingId) {
+          const [booking] = await tx
+            .select({ id: bookings.id, status: bookings.status })
+            .from(bookings)
+            .where(eq(bookings.id, data.bookingId))
+            .limit(1);
+          if (!booking) throw new Error('booking not found in tenant');
+          if (booking.status === 'cancelled') throw new Error('booking is cancelled');
+        }
         const now = new Date();
         await tx.insert(guests).values({
           id: guestId,
           tenantId: ctx.tenantId,
+          bookingId: data.bookingId ?? null,
           mrzRaw: data.mrzRaw ?? null,
           documentType: data.documentType,
           documentNumber: data.documentNumber,
@@ -144,6 +156,7 @@ export async function checkInGuest(
           result: guestId,
           entityId: guestId,
           after: {
+            bookingId: data.bookingId ?? null,
             documentNumber: data.documentNumber,
             nationality: data.nationality,
             lastName: data.lastName,

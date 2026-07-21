@@ -6,6 +6,7 @@ import { useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { DatePicker } from '@/components/ui/date-picker';
 import {
   Field,
   FieldDescription,
@@ -19,15 +20,26 @@ import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import type { DocumentReadResult } from '@/lib/mrz';
 import { parseMrz } from '@/lib/mrz';
-import { AT_GENDERS } from '@/lib/schemas/checkin';
+import { AT_GENDERS, DOCUMENT_TYPES, documentTypeFromMrz } from '@/lib/schemas/checkin';
 import type { CheckInActionResult } from './actions';
 import { checkInGuest } from './actions';
 import { SignaturePad } from './signature-pad';
+
+export type CheckinPrefill = {
+  bookingId: string;
+  bookingLabel: string;
+  firstName: string;
+  lastName: string;
+  arrivalDate: string;
+  departureDate: string;
+};
 
 type Props = {
   tenantSlug: string;
   country: 'AT' | 'CZ';
   purposeCodes: Array<{ code: string; name: string }>;
+  nationalities: Array<{ code: string; name: string }>;
+  prefill?: CheckinPrefill | null;
 };
 
 type FieldsState = {
@@ -75,11 +87,25 @@ const EMPTY: FieldsState = {
   purposeCode: '',
 };
 
-export function CheckinForm({ tenantSlug, country, purposeCodes }: Props) {
+export function CheckinForm({ tenantSlug, country, purposeCodes, nationalities, prefill }: Props) {
   const t = useTranslations('checkin');
   const tc = useTranslations('common');
+  const td = useTranslations('documentTypes');
   const mrzRef = useRef<HTMLTextAreaElement>(null);
-  const [fields, setFields] = useState<FieldsState>(EMPTY);
+  // After a save the stay dates (and booking link) survive the reset so the
+  // rest of the party can be checked in without retyping them.
+  const baseFields: FieldsState = prefill
+    ? {
+        ...EMPTY,
+        arrivalDate: prefill.arrivalDate || today(),
+        departureDate: prefill.departureDate,
+      }
+    : EMPTY;
+  const [fields, setFields] = useState<FieldsState>(() =>
+    prefill
+      ? { ...baseFields, firstName: prefill.firstName, lastName: prefill.lastName }
+      : baseFields,
+  );
   const [mrzRaw, setMrzRaw] = useState('');
   const [mrzResult, setMrzResult] = useState<DocumentReadResult | null>(null);
   const [mrzError, setMrzError] = useState<string | null>(null);
@@ -108,10 +134,13 @@ export function CheckinForm({ tenantSlug, country, purposeCodes }: Props) {
     setMrzResult(doc);
     setFields((f) => ({
       ...f,
-      documentType: doc.fields.documentType,
+      documentType: documentTypeFromMrz(doc.fields.documentType),
       documentNumber: doc.fields.documentNumber,
       issuingState: doc.fields.issuingState,
-      nationality: doc.fields.nationality,
+      // an MRZ code outside the reference list stays unselected for manual pick
+      nationality: nationalities.some((n) => n.code === doc.fields.nationality)
+        ? doc.fields.nationality
+        : '',
       lastName: doc.fields.primaryIdentifier,
       firstName: doc.fields.secondaryIdentifiers.join(' '),
       birthDate: doc.fields.birthDate.iso ?? f.birthDate,
@@ -130,6 +159,7 @@ export function CheckinForm({ tenantSlug, country, purposeCodes }: Props) {
     setPending(true);
     setResult(null);
     const response = await checkInGuest(tenantSlug, {
+      bookingId: prefill?.bookingId ?? null,
       mrzRaw: mrzRaw.trim() || null,
       documentType: fields.documentType,
       documentNumber: fields.documentNumber,
@@ -158,7 +188,7 @@ export function CheckinForm({ tenantSlug, country, purposeCodes }: Props) {
       return;
     }
     if (response.ok) {
-      setFields(EMPTY);
+      setFields(baseFields);
       setMrzRaw('');
       setMrzResult(null);
       setSignature(null);
@@ -180,10 +210,24 @@ export function CheckinForm({ tenantSlug, country, purposeCodes }: Props) {
 
   const genderItems = AT_GENDERS.map((g) => ({ value: g, label: t(`genders.${g}`) }));
   const purposeItems = purposeCodes.map((p) => ({ value: p.code, label: `${p.code} — ${p.name}` }));
+  const documentTypeItems = DOCUMENT_TYPES.map((d) => ({ value: d, label: td(d) }));
+  const nationalityItems = nationalities.map((n) => ({
+    value: n.code,
+    label: `${n.code} — ${n.name}`,
+  }));
 
   return (
-    <Form onFormSubmit={submit} errors={serverErrors} className="flex max-w-3xl flex-col gap-4">
-      <Field name="mrzRaw">
+    <Form onFormSubmit={submit} errors={serverErrors} className="flex max-w-4xl flex-col gap-5">
+      {prefill && (
+        <p
+          data-testid="checkin-booking-banner"
+          className="rounded-xl border border-camp-200 bg-camp-50 px-4 py-3 text-sm font-medium text-camp-800"
+        >
+          {t('forBooking', { label: prefill.bookingLabel })}
+        </p>
+      )}
+
+      <Field name="mrzRaw" className="form-panel">
         <FieldLabel className="font-medium">{t('mrzLabel')}</FieldLabel>
         <Textarea
           ref={mrzRef}
@@ -199,50 +243,80 @@ export function CheckinForm({ tenantSlug, country, purposeCodes }: Props) {
       </Field>
 
       {mrzError && (
-        <p role="alert" className="rounded bg-amber-50 px-3 py-2 text-sm text-amber-800">
+        <p
+          role="alert"
+          className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+        >
           {t('mrzUnreadable')}: {mrzError}
         </p>
       )}
       {failedChecks.length > 0 && (
-        <p role="alert" data-testid="checksum-warning" className="rounded bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p
+          role="alert"
+          data-testid="checksum-warning"
+          className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700"
+        >
           {t('checksumWarning')} ({failedChecks.map(([name]) => name).join(', ')})
         </p>
       )}
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+      <div className="form-panel grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
         <Field name="lastName">
           <FieldLabel>{t('lastName')}</FieldLabel>
-          <Input required value={fields.lastName} onChange={(e) => set('lastName', e.target.value)} />
+          <Input
+            required
+            value={fields.lastName}
+            onChange={(e) => set('lastName', e.target.value)}
+          />
           <FieldError />
         </Field>
         <Field name="firstName">
           <FieldLabel>{t('firstName')}</FieldLabel>
-          <Input required value={fields.firstName} onChange={(e) => set('firstName', e.target.value)} />
+          <Input
+            required
+            value={fields.firstName}
+            onChange={(e) => set('firstName', e.target.value)}
+          />
           <FieldError />
         </Field>
         <Field name="birthDate">
           <FieldLabel>{t('birthDate')}</FieldLabel>
-          <Input required type="date" value={fields.birthDate} onChange={(e) => set('birthDate', e.target.value)} />
+          <DatePicker
+            required
+            max={today()}
+            value={fields.birthDate}
+            onValueChange={(value) => set('birthDate', value)}
+          />
           <FieldError />
         </Field>
         <Field name="documentType">
           <FieldLabel>{t('documentType')}</FieldLabel>
-          <Input required value={fields.documentType} onChange={(e) => set('documentType', e.target.value)} />
+          <Select
+            required
+            items={documentTypeItems}
+            placeholder={tc('select')}
+            value={fields.documentType || null}
+            onValueChange={(v) => set('documentType', v ?? '')}
+          />
           <FieldError />
         </Field>
         <Field name="documentNumber">
           <FieldLabel>{t('documentNumber')}</FieldLabel>
-          <Input required value={fields.documentNumber} onChange={(e) => set('documentNumber', e.target.value)} />
+          <Input
+            required
+            value={fields.documentNumber}
+            onChange={(e) => set('documentNumber', e.target.value)}
+          />
           <FieldError />
         </Field>
         <Field name="nationality">
           <FieldLabel>{t('nationality')}</FieldLabel>
-          <Input
+          <Select
             required
-            minLength={3}
-            maxLength={3}
-            value={fields.nationality}
-            onChange={(e) => set('nationality', e.target.value.toUpperCase())}
+            items={nationalityItems}
+            placeholder={tc('select')}
+            value={fields.nationality || null}
+            onValueChange={(v) => set('nationality', v ?? '')}
           />
           <FieldError />
         </Field>
@@ -263,7 +337,10 @@ export function CheckinForm({ tenantSlug, country, purposeCodes }: Props) {
           <>
             <Field name="visaNumber">
               <FieldLabel>{t('visaNumber')}</FieldLabel>
-              <Input value={fields.visaNumber} onChange={(e) => set('visaNumber', e.target.value)} />
+              <Input
+                value={fields.visaNumber}
+                onChange={(e) => set('visaNumber', e.target.value)}
+              />
             </Field>
             <Field name="purposeCode">
               <FieldLabel>{t('purposeCode')}</FieldLabel>
@@ -280,16 +357,24 @@ export function CheckinForm({ tenantSlug, country, purposeCodes }: Props) {
         )}
       </div>
 
-      <Fieldset className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <FieldsetLegend>{t('homeAddress')}</FieldsetLegend>
+      <Fieldset className="form-panel grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4">
+        <FieldsetLegend className="col-span-full">{t('homeAddress')}</FieldsetLegend>
         <Field name="homeAddress.street">
           <FieldLabel>{t('street')}</FieldLabel>
-          <Input required value={fields.addressStreet} onChange={(e) => set('addressStreet', e.target.value)} />
+          <Input
+            required
+            value={fields.addressStreet}
+            onChange={(e) => set('addressStreet', e.target.value)}
+          />
           <FieldError />
         </Field>
         <Field name="homeAddress.city">
           <FieldLabel>{t('city')}</FieldLabel>
-          <Input required value={fields.addressCity} onChange={(e) => set('addressCity', e.target.value)} />
+          <Input
+            required
+            value={fields.addressCity}
+            onChange={(e) => set('addressCity', e.target.value)}
+          />
           <FieldError />
         </Field>
         <Field name="homeAddress.postalCode">
@@ -303,47 +388,62 @@ export function CheckinForm({ tenantSlug, country, purposeCodes }: Props) {
         </Field>
         <Field name="homeAddress.country">
           <FieldLabel>{t('country')}</FieldLabel>
-          <Input required value={fields.addressCountry} onChange={(e) => set('addressCountry', e.target.value)} />
+          <Input
+            required
+            value={fields.addressCountry}
+            onChange={(e) => set('addressCountry', e.target.value)}
+          />
           <FieldError />
         </Field>
       </Fieldset>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="form-panel grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field name="arrivalDate">
           <FieldLabel>{t('arrivalDate')}</FieldLabel>
-          <Input required type="date" value={fields.arrivalDate} onChange={(e) => set('arrivalDate', e.target.value)} />
+          <DatePicker
+            required
+            value={fields.arrivalDate}
+            onValueChange={(value) => set('arrivalDate', value)}
+          />
           <FieldError />
         </Field>
         <Field name="departureDate">
           <FieldLabel>{t('departureDate')}</FieldLabel>
-          <Input
+          <DatePicker
             required={country === 'CZ'}
-            type="date"
+            min={fields.arrivalDate || undefined}
             value={fields.departureDate}
-            onChange={(e) => set('departureDate', e.target.value)}
+            onValueChange={(value) => set('departureDate', value)}
           />
           <FieldError />
         </Field>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <span className="text-sm font-medium">{t('coTravelers')}</span>
+      <div className="form-panel flex flex-col gap-3">
+        <span className="text-xs font-semibold uppercase tracking-wide text-neutral-600">
+          {t('coTravelers')}
+        </span>
         {coTravelers.map((c, i) => (
-          <div key={i} className="flex gap-2">
+          <div key={i} className="flex flex-wrap gap-2 sm:flex-nowrap">
             <Input
               placeholder={t('coTravelerName')}
               value={c.name}
               onChange={(e) =>
-                setCoTravelers((list) => list.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))
+                setCoTravelers((list) =>
+                  list.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)),
+                )
               }
               className="flex-1"
             />
-            <Input
-              type="date"
+            <DatePicker
+              max={today()}
               value={c.birthDate}
-              onChange={(e) =>
-                setCoTravelers((list) => list.map((x, j) => (j === i ? { ...x, birthDate: e.target.value } : x)))
+              onValueChange={(value) =>
+                setCoTravelers((list) =>
+                  list.map((x, j) => (j === i ? { ...x, birthDate: value } : x)),
+                )
               }
+              wrapperClassName="w-full shrink-0 sm:w-44"
             />
             <Button
               type="button"
@@ -368,8 +468,10 @@ export function CheckinForm({ tenantSlug, country, purposeCodes }: Props) {
       </div>
 
       {country === 'AT' && (
-        <div className="flex flex-col gap-1">
-          <span className="text-sm font-medium">{t('signature')}</span>
+        <div className="form-panel flex flex-col gap-2">
+          <span className="text-xs font-semibold uppercase tracking-wide text-neutral-600">
+            {t('signature')}
+          </span>
           <SignaturePad onChange={setSignature} />
         </div>
       )}
@@ -379,7 +481,10 @@ export function CheckinForm({ tenantSlug, country, purposeCodes }: Props) {
           data-testid="confirm-checksum"
           className="flex items-center gap-2 rounded border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800"
         >
-          <Checkbox checked={confirmChecksum} onCheckedChange={(checked) => setConfirmChecksum(checked)} />
+          <Checkbox
+            checked={confirmChecksum}
+            onCheckedChange={(checked) => setConfirmChecksum(checked)}
+          />
           {t('confirmChecksum')}
         </label>
       )}
@@ -388,7 +493,7 @@ export function CheckinForm({ tenantSlug, country, purposeCodes }: Props) {
         <div
           role="alert"
           data-testid="checkin-errors"
-          className="rounded bg-red-50 px-3 py-2 text-sm text-red-700"
+          className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700"
         >
           <p>{result.message}</p>
           {result.fieldErrors && (
@@ -401,7 +506,10 @@ export function CheckinForm({ tenantSlug, country, purposeCodes }: Props) {
         </div>
       )}
       {result && !result.ok && result.code === 'checksum-failed' && (
-        <p role="alert" className="rounded bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p
+          role="alert"
+          className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700"
+        >
           {t('checksumBlocked')}
         </p>
       )}
@@ -409,13 +517,13 @@ export function CheckinForm({ tenantSlug, country, purposeCodes }: Props) {
         <p
           data-testid="checkin-success"
           data-guest-id={result.guestId}
-          className="rounded bg-green-50 px-3 py-2 text-sm text-green-800"
+          className="rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800"
         >
           {t('saved')}
         </p>
       )}
 
-      <Button type="submit" disabled={pending} className="self-start px-4 text-base">
+      <Button type="submit" disabled={pending} className="self-start px-6 text-base">
         {t('save')}
       </Button>
     </Form>

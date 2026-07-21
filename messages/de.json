@@ -5,10 +5,20 @@
   "common": {
     "save": "Speichern",
     "cancel": "Abbrechen",
+    "close": "Schließen",
     "loading": "Wird geladen…",
     "error": "Etwas ist schiefgelaufen",
     "language": "Sprache",
     "select": "Bitte wählen…",
+    "clearFilter": "Filter entfernen",
+    "clearFilters": "Alle Filter entfernen",
+    "noDeparture": "keine Abreise",
+    "pagination": {
+      "label": "Seitennavigation",
+      "previous": "Vorherige Seite",
+      "next": "Nächste Seite",
+      "pageOf": "Seite {page} von {pages}"
+    },
     "datePicker": {
       "open": "Kalender öffnen",
       "calendar": "Datum auswählen",
@@ -17,8 +27,11 @@
       "month": "Monat",
       "year": "Jahr",
       "today": "Heute",
-      "clear": "Löschen"
-    }
+      "clear": "Löschen",
+      "placeholder": "1.1.1991"
+    },
+    "viewDetails": "Details anzeigen",
+    "edit": "Bearbeiten"
   },
   "auth": {
     "title": "Bei CampReg anmelden",
@@ -27,7 +40,9 @@
     "signIn": "Anmelden",
     "signOut": "Abmelden",
     "invalidCredentials": "Ungültige E-Mail oder Passwort",
-    "noMemberships": "Ihr Konto hat noch keine Campingplatz-Mitgliedschaften."
+    "noMemberships": "Ihr Konto hat noch keine Campingplatz-Mitgliedschaften.",
+    "noAccount": "Noch kein Konto?",
+    "createAccount": "Campingplatz registrieren"
   },
   "nav": {
     "register": "Gästeverzeichnis",
@@ -37,10 +52,14 @@
     "tasks": "Aufgaben",
     "tax": "Ortstaxe",
     "bookings": "Buchungen",
-    "arrivals": "Anreisen"
+    "calendar": "Kalender",
+    "arrivals": "Anreisen",
+    "team": "Team",
+    "statistics": "Statistik"
   },
   "checkin": {
     "title": "Gäste-Check-in",
+    "forBooking": "Check-in für Buchung {label} — Name und Aufenthaltsdaten sind vorausgefüllt.",
     "mrzLabel": "Dokument-MRZ",
     "mrzPlaceholder": "Dokument durchziehen oder MRZ-Zeilen hier einfügen",
     "mrzHint": "Kartenleser tippen automatisch hier — das Feld ist fokussiert.",
@@ -110,7 +129,14 @@
         "overdue": "Meldung überfällig",
         "done": "Gemeldet"
       }
-    }
+    },
+    "guestDetails": "Gastdetails",
+    "issuingState": "Ausstellender Staat",
+    "arrivedAtTime": "Angekommen am",
+    "registeredAt": "Registriert am",
+    "checkedOutAt": "Abgemeldet am",
+    "checksumOverride": "Trotz fehlerhafter Prüfziffer bestätigt",
+    "editEntry": "Eintrag bearbeiten"
   },
   "print": {
     "title": "Druckblatt",
@@ -147,11 +173,38 @@
     "idub": "IDUB (Ubyport-Unterkunftskennung)",
     "zkratka": "Zkratka (Kürzel)",
     "okres": "Okres (Bezirk)",
+    "accommodationTypes": "Unterkunftsarten",
+    "accommodationTypesHint": "Werden bei neuen Buchungen als Auswahl angeboten. Das Entfernen einer Art ändert bestehende Buchungen nicht.",
+    "accommodationTypeAdd": "Hinzufügen",
+    "accommodationTypePlaceholder": "Neue Art…",
+    "accommodationTypeRemove": "{type} entfernen",
+    "accommodationSuggestions": {
+      "tent": "Zelt",
+      "caravan": "Wohnwagen",
+      "van": "Kastenwagen",
+      "cottage": "Hütte",
+      "car": "Auto"
+    },
     "secrets": "Behörden-Zugangsdaten",
     "secretsHint": "Zugangsdaten kommen aus Umgebungs-Secrets und werden nie in der Datenbank gespeichert.",
     "secretPresent": "konfiguriert",
     "secretMissing": "nicht konfiguriert",
-    "save": "Einstellungen speichern"
+    "save": "Einstellungen speichern",
+    "apiKeys": "API-Schlüssel",
+    "apiKeysHint": "Externe Systeme (z. B. Ihre Website) können über die API Reservierungen anlegen. Der Schlüssel wird nur einmal angezeigt — sicher aufbewahren.",
+    "apiKeyName": "Schlüsselname",
+    "apiKeyCreate": "Schlüssel erstellen",
+    "apiKeyCreatedOnce": "Kopieren Sie den API-Schlüssel jetzt — er wird nicht erneut angezeigt.",
+    "apiKeyCopy": "Kopieren",
+    "apiKeyCopied": "Kopiert",
+    "apiKeyRevoke": "Widerrufen",
+    "apiKeyRevokeConfirm": "Wirklich widerrufen?",
+    "apiKeyRevoked": "widerrufen",
+    "apiKeysEmpty": "Noch keine API-Schlüssel.",
+    "apiKeyCreatedAt": "erstellt {date}",
+    "apiKeyLastUsed": "zuletzt verwendet {date}",
+    "apiKeyNeverUsed": "nie verwendet",
+    "apiDocsLink": "API-Dokumentation ↗"
   },
   "export": {
     "title": "Exporte",
@@ -166,6 +219,9 @@
   },
   "tasks": {
     "title": "Aufgaben",
+    "search": "Suche",
+    "kindAll": "Alle Typen",
+    "filter": "Filtern",
     "task": "Aufgabe",
     "kind": "Typ",
     "created": "Erstellt",
@@ -174,16 +230,38 @@
     "resolve": "Als erledigt markieren",
     "resolvedBadge": "Erledigt",
     "recentlyResolved": "Kürzlich erledigt",
-    "empty": "Keine offenen Aufgaben — alles im grünen Bereich."
+    "empty": "Keine offenen Aufgaben — alles im grünen Bereich.",
+    "taskDetails": "Aufgabendetails",
+    "status": "Status",
+    "statuses": {
+      "open": "Offen",
+      "resolved": "Erledigt"
+    },
+    "resolvedAt": "Erledigt am",
+    "resolvedBy": "Erledigt von",
+    "relatedEntity": "Zugehöriger Datensatz",
+    "noDetail": "Keine weiteren Details."
   },
   "emails": {
+    "precheckinLink": {
+      "subject": "Online einchecken vor Ihrer Anreise bei {tenantName}",
+      "cta": "Online einchecken",
+      "body": "Guten Tag,\n\nIhr Aufenthalt bei {tenantName} (Buchung {bookingLabel}) beginnt am {arrivalDate}. Sparen Sie Zeit an der Rezeption und checken Sie jetzt online ein:\n{link}\n\nDer Link gilt nur für Ihre Buchung und läuft am Ende Ihres Aufenthalts ab. Falls er nicht mehr funktioniert, fragen Sie bitte den Campingplatz nach einem neuen.\n\n— {tenantName} via CampReg"
+    },
     "czEscalation": {
       "subject": "Ubyport-Meldung morgen fällig: {guestName}",
+      "cta": "Register öffnen",
       "body": "Die polizeiliche Meldung für Gast {guestName} in {tenantName} ist bis Ende {dueDate} fällig (3. Arbeitstag nach Ankunft, z. 326/1999 Sb.).\n\nDie Meldung wurde noch nicht übermittelt. Bitte heute erledigen:\n{registerUrl}\n\n— CampReg automatische Fristenüberwachung"
     },
     "atMissingRegister": {
       "subject": "Gästeverzeichnis-Eintrag fehlt: {bookingLabel}",
+      "cta": "Check-in abschließen",
       "body": "Buchung {bookingLabel} in {tenantName} ist am {arrivedAt} angekommen, aber es existiert noch kein Eintrag im Gästeverzeichnis. Das Meldegesetz verlangt den Eintrag binnen 24 Stunden nach Ankunft — 20 Stunden sind bereits vergangen.\n\nCheck-in jetzt abschließen:\n{checkinUrl}\n\n— CampReg automatische Fristenüberwachung"
+    },
+    "teamInvite": {
+      "subject": "Einladung zu {tenantName} bei CampReg",
+      "cta": "Einladung annehmen",
+      "body": "Guten Tag,\n\n{inviterEmail} hat Sie eingeladen, dem Team von {tenantName} bei CampReg mit der Rolle {role} beizutreten.\n\nNehmen Sie die Einladung hier an:\n{link}\n\nDer Link ist 7 Tage gültig. Falls er abgelaufen ist, bitten Sie um eine neue Einladung.\n\n— CampReg"
     }
   },
   "documentTypes": {
@@ -198,6 +276,7 @@
     "rates": "Tarifzeiträume",
     "validFrom": "Gültig ab",
     "validTo": "Gültig bis",
+    "noEndDate": "kein Enddatum",
     "amountPerNight": "Pro Personennacht ({currency})",
     "exemptUnderAge": "Befreit unter Alter",
     "label": "Bezeichnung",
@@ -216,14 +295,63 @@
     "amount": "Betrag",
     "total": "Summe",
     "emptyStatement": "Keine Aufenthalte in diesem Monat.",
+    "unratedWarning": "{count} Personennacht/-nächte fielen auf Tage ohne hinterlegten Tarif und wurden mit 0 berechnet — Tarifzeiträume prüfen.",
+    "rateDetails": "Details zum Satz",
+    "entryDetails": "Details zum Eintrag",
+    "createdAt": "Erstellt"
+  },
+  "statistics": {
+    "title": "Statistik",
+    "show": "Anzeigen",
+    "monthEmpty": "Keine Aufenthalte in diesem Monat.",
+    "kpiArrivals": "Anreisende Parteien",
+    "kpiArrivingPersons": "Anreisende Personen",
+    "kpiNights": "Nächte",
+    "kpiPersonNights": "Personennächte",
+    "kpiAvgPartySize": "Ø Gruppengröße",
+    "kpiAvgStay": "Ø Aufenthalt (Nächte)",
+    "kpiTaxTotal": "Ortstaxe ({currency})",
+    "occupancyTitle": "Belegung pro Nacht",
+    "occupancyDate": "Datum",
+    "occupancyPersons": "Personen",
+    "occupancyPersonsOnSite": "{date}: {count, plural, one {# Person} other {# Personen}} vor Ort",
+    "nationalitiesTitle": "Nationalitäten",
+    "nationality": "Nationalität",
+    "guests": "Gäste",
+    "share": "Anteil",
+    "other": "Sonstige",
+    "nationalityNote": "Nur registrierte Gäste (Dokumentinhaber) — Mitreisende werden nicht gezählt.",
+    "bookingsTitle": "Buchungen mit Anreise in diesem Monat",
+    "bookingsExpected": "Erwartet",
+    "bookingsArrived": "Angereist",
+    "bookingsCancelled": "Storniert",
+    "bookingsNote": "Nur Buchungsstatus — stornierte Buchungen sind keine Abreisen.",
+    "accommodationTitle": "Unterkunftsarten",
+    "accommodationType": "Art",
+    "accommodationBookings": "Buchungen",
+    "accommodationEmpty": "Keine Unterkunftsdaten für diesen Monat.",
+    "accommodationNote": "Buchungen können mehrere Arten auswählen, daher können die Anteile zusammen über 100 % liegen. Stornierte Buchungen sind ausgenommen.",
     "unratedWarning": "{count} Personennacht/-nächte fielen auf Tage ohne hinterlegten Tarif und wurden mit 0 berechnet — Tarifzeiträume prüfen."
   },
   "bookings": {
     "title": "Buchungen & Pre-Arrival-Links",
     "label": "Buchung",
+    "reservationNumber": "Reservierungsnr.",
+    "autoNumberHint": "Leer lassen, um die automatisch erzeugte Reservierungsnummer zu verwenden.",
     "arrival": "Anreise",
     "departure": "Abreise",
+    "partySize": "Anzahl der Gäste",
+    "partySizeHint": "Wie viele Personen in der Gruppe erwartet werden.",
+    "arrivalTime": "Ankunftszeit",
+    "arrivalTimeHint": "Voraussichtliche Ankunftszeit (Ortszeit).",
     "create": "Buchung anlegen",
+    "newBooking": "Neue Buchung",
+    "newBookingDescription": "Buchung anlegen und einen Pre-Arrival-Self-Check-in-Link erzeugen.",
+    "search": "Suche",
+    "from": "Anreise von",
+    "to": "Anreise bis",
+    "filter": "Filtern",
+    "statusAll": "Alle Status",
     "stay": "Aufenthalt",
     "status": "Status",
     "preCheckedIn": "Vorab eingecheckt",
@@ -234,20 +362,67 @@
       "cancelled": "Storniert"
     },
     "guestCounts": "{pending} offen / {total} gesamt",
+    "actions": "Aktionen",
     "generateLink": "Link erzeugen",
     "rotateLink": "Link erneuern",
     "revokeLink": "Widerrufen",
     "copy": "Kopieren",
-    "empty": "Noch keine Buchungen."
+    "copyLink": "Link kopieren",
+    "linkCopied": "Link in die Zwischenablage kopiert",
+    "linkActive": "Link aktiv",
+    "noLink": "Noch kein Link",
+    "guestName": "Gastname",
+    "guestPhone": "Handynummer",
+    "guestEmail": "Gast-E-Mail",
+    "send": "Link senden",
+    "sentAt": "Gesendet {date}",
+    "notSent": "Nicht gesendet",
+    "cancel": "Buchung stornieren",
+    "sendFailed": "E-Mail konnte nicht gesendet werden — der Link ist weiterhin gültig, bitte kopieren.",
+    "empty": "Noch keine Buchungen.",
+    "bookingDetails": "Buchungsdetails",
+    "source": "Quelle",
+    "createdAt": "Erstellt",
+    "arrivedAt": "Angekommen am",
+    "linkSentAt": "Link gesendet",
+    "linkExpires": "Link läuft ab",
+    "noGuestsYet": "Noch keine vorab eingecheckten Gäste.",
+    "edit": "Buchung bearbeiten",
+    "checkIn": "Einchecken",
+    "note": "Notiz",
+    "noteHint": "Interne Notiz für die Rezeption — wird dem Gast nie angezeigt.",
+    "accommodationTypes": "Unterkunft"
+  },
+  "calendar": {
+    "title": "Kalender",
+    "previousMonth": "Vorheriger Monat",
+    "nextMonth": "Nächster Monat",
+    "today": "Heute",
+    "statusActive": "Alle aktiven",
+    "occupancy": "{count, plural, one {# Buchung über Nacht} other {# Buchungen über Nacht}}",
+    "more": "+{count} weitere",
+    "newBookingOn": "Neue Buchung am {date}",
+    "bookingsOn": "Buchungen am {date}",
+    "monthEmpty": "Keine Buchungen in diesem Monat"
   },
   "arrivals": {
     "title": "Anreisen",
+    "search": "Suche",
+    "from": "Anreise von",
+    "to": "Anreise bis",
+    "statusAll": "Alle Status",
+    "filter": "Filtern",
     "confirmArrived": "Anreise bestätigen",
     "arrived": "Angereist",
     "registered": "Eingetragen",
     "pendingConfirmation": "Bestätigung ausstehend",
     "noPreCheckin": "Noch kein Self-Check-in eingegangen.",
     "confirmHint": "Dokumente mit den vorausgefüllten Daten abgleichen und bestätigen — damit werden die Verzeichniseinträge abgeschlossen.",
+    "viewDetails": "Details anzeigen",
+    "reservationDetails": "Buchungsdetails",
+    "closeDetails": "Schließen",
+    "guests": "Gäste",
+    "pendingCount": "{count} ausstehend",
     "empty": "Keine anstehenden Buchungen."
   },
   "guestCheckin": {
@@ -270,7 +445,7 @@
     "firstName": "Vorname",
     "birthDate": "Geburtsdatum",
     "gender": "Geschlecht",
-    "nationality": "Staatsangehörigkeit (3-Buchstaben-Code)",
+    "nationality": "Staatsangehörigkeit",
     "documentType": "Dokumentart",
     "documentNumber": "Dokumentnummer",
     "visaNumber": "Visumnummer (falls erteilt)",
@@ -285,6 +460,7 @@
     "addFamilyMember": "Familienmitglied hinzufügen",
     "removeFamilyMember": "Entfernen",
     "signatureHint": "Bitte unterschreiben — das Meldegesetz verlangt die Unterschrift des Gastes.",
+    "back": "Zurück",
     "next": "Weiter",
     "submit": "Check-in absenden",
     "doneMessage": "Vielen Dank! Ihr Check-in ist eingegangen. Bitte zeigen Sie Ihr Dokument bei der Anreise an der Rezeption.",
@@ -304,5 +480,72 @@
       "visa": "Visum",
       "other": "Sonstiges"
     }
+  },
+  "signup": {
+    "title": "Campingplatz registrieren",
+    "subtitle": "Erstellen Sie Ihr CampReg-Konto und richten Sie Ihren Campingplatz in einem Schritt ein.",
+    "haveAccount": "Bereits ein Konto?",
+    "signInInstead": "Anmelden",
+    "yourName": "Ihr Name",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "campName": "Name des Campingplatzes",
+    "slug": "Webadresse",
+    "slugHint": "Wird in Ihren CampReg-Links verwendet: /{slug}",
+    "country": "Land",
+    "countryPlaceholder": "Land auswählen…",
+    "countryAT": "Österreich",
+    "countryCZ": "Tschechien",
+    "countryHint": "Bestimmt Gästeverzeichnis- und Meldevorschriften — kann später nicht geändert werden.",
+    "submit": "Campingplatz erstellen",
+    "emailTaken": "Ein Konto mit dieser E-Mail existiert bereits — melden Sie sich stattdessen an.",
+    "signUpFailed": "Konto konnte nicht erstellt werden",
+    "slugTaken": "Diese Adresse ist bereits vergeben"
+  },
+  "team": {
+    "title": "Team",
+    "members": "Mitglieder",
+    "member": "Mitglied",
+    "role": "Rolle",
+    "actions": "Aktionen",
+    "you": "Sie",
+    "remove": "Entfernen",
+    "invitations": "Einladungen",
+    "invitationsHint": "Laden Sie Mitarbeiter per E-Mail ein — der Link ist 7 Tage gültig.",
+    "inviteEmail": "E-Mail",
+    "invite": "Einladung senden",
+    "inviteSent": "Einladung an {email} gesendet.",
+    "inviteMailFailed": "Die E-Mail konnte nicht gesendet werden — teilen Sie diesen Link manuell:",
+    "alreadyMember": "Diese Person ist bereits Teammitglied.",
+    "alreadyInvited": "Für diese E-Mail existiert bereits eine offene Einladung.",
+    "inviteExpires": "gültig bis {date}",
+    "inviteExpired": "abgelaufen",
+    "revoke": "Zurückziehen",
+    "roles": {
+      "owner": "Inhaber",
+      "manager": "Verwaltung",
+      "reception": "Rezeption",
+      "readonly": "Nur Lesen"
+    },
+    "memberDetails": "Mitgliedsdetails",
+    "email": "E-Mail",
+    "memberSince": "Mitglied seit"
+  },
+  "invite": {
+    "title": "Team von {tenantName} beitreten",
+    "subtitle": "Sie wurden als {role} eingeladen ({email}).",
+    "invalidTitle": "Einladung ungültig",
+    "invalidBody": "Dieser Einladungslink ist ungültig oder abgelaufen. Bitten Sie den Campingplatz um eine neue Einladung.",
+    "accept": "Einladung annehmen",
+    "email": "E-Mail",
+    "yourName": "Ihr Name",
+    "password": "Passwort",
+    "createAndAccept": "Konto erstellen & beitreten",
+    "signInAndAccept": "Anmelden & beitreten",
+    "switchToLogin": "Bereits ein Konto? Anmelden",
+    "switchToSignup": "Neu hier? Konto erstellen",
+    "signUpFailed": "Konto konnte nicht erstellt werden — vielleicht existiert es bereits? Melden Sie sich stattdessen an.",
+    "invalidCredentials": "Ungültige E-Mail oder Passwort",
+    "wrongAccount": "Sie sind als {current} angemeldet, diese Einladung gilt jedoch für {invited}. Melden Sie sich ab und öffnen Sie den Link erneut."
   }
 }

@@ -7,20 +7,23 @@ import { cn } from './cn';
 type WithClassName<P> = Omit<P, 'className'> & { className?: string };
 
 export function Field({ className, ...props }: WithClassName<BaseField.Root.Props>) {
-  return <BaseField.Root className={cn('flex flex-col gap-1 text-sm', className)} {...props} />;
+  return <BaseField.Root className={cn('flex flex-col gap-1.5 text-sm', className)} {...props} />;
 }
 
 export function FieldLabel({ className, ...props }: WithClassName<BaseField.Label.Props>) {
-  return <BaseField.Label className={className} {...props} />;
+  return (
+    <BaseField.Label
+      className={cn('text-xs font-semibold uppercase tracking-wide text-neutral-600', className)}
+      {...props}
+    />
+  );
 }
 
 export function FieldDescription({
   className,
   ...props
 }: WithClassName<BaseField.Description.Props>) {
-  return (
-    <BaseField.Description className={cn('text-xs text-neutral-500', className)} {...props} />
-  );
+  return <BaseField.Description className={cn('text-xs text-neutral-500', className)} {...props} />;
 }
 
 export function FieldError({ className, ...props }: WithClassName<BaseField.Error.Props>) {
@@ -33,6 +36,12 @@ export function Fieldset({ className, ...props }: WithClassName<BaseFieldset.Roo
 
 export function FieldsetLegend({ className, ...props }: WithClassName<BaseFieldset.Legend.Props>) {
   return (
-    <BaseFieldset.Legend className={cn('mb-1 text-sm font-medium', className)} {...props} />
+    <BaseFieldset.Legend
+      className={cn(
+        'mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-600',
+        className,
+      )}
+      {...props}
+    />
   );
 }

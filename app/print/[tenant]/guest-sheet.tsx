@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import type { coTravelers, guests } from '@/db/schema';
+import { documentTypeLabel } from '@/lib/schemas/checkin';
 
 type Guest = typeof guests.$inferSelect;
 type CoTraveler = typeof coTravelers.$inferSelect;
@@ -53,6 +54,7 @@ export async function GuestSheet({
   signatureDataUrl: string | null;
 }) {
   const t = await getTranslations('print');
+  const tDoc = await getTranslations('documentTypes');
 
   return (
     <section
@@ -74,7 +76,10 @@ export async function GuestSheet({
         {country === 'AT' ? (
           <>
             <Field label={t('gender')} value={guest.gender} />
-            <Field label={t('documentType')} value={guest.documentType} />
+            <Field
+              label={t('documentType')}
+              value={tDoc(documentTypeLabel(guest.documentType))}
+            />
             <Field label={t('documentNumber')} value={guest.documentNumber} />
           </>
         ) : (

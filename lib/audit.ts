@@ -3,7 +3,9 @@ import type { TenantTx } from '@/db/with-tenant';
 
 export type AuditEntry = {
   tenantId: string;
-  actorUserId: string;
+  // exactly one actor: a session user, or an API key for external integrations
+  actorUserId: string | null;
+  actorApiKeyId?: string | null;
   action: string;
   entity: string;
   entityId: string;

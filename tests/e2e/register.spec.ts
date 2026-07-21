@@ -10,7 +10,14 @@ import { signIn } from './helpers';
 const TENANT_AT_ID = '11111111-1111-4111-8111-2222222222aa';
 const TENANT_CZ_ID = '11111111-1111-4111-8111-2222222222cc';
 
-const FIXTURE_NAMES = ['E2E-OVERDUE', 'E2E-REGISTERED', 'E2E-CZ-OVERDUE', 'E2E-CZ-REPORTED'];
+const FIXTURE_NAMES = [
+  'E2E-OVERDUE',
+  'E2E-REGISTERED',
+  'E2E-CZ-OVERDUE',
+  'E2E-CZ-REPORTED',
+  // left behind by the edit test below
+  'E2E-CZ-EDITED',
+];
 
 function hoursAgo(h: number): Date {
   return new Date(Date.now() - h * 3_600_000);
@@ -136,11 +143,97 @@ test('CZ register shows police-report badges and search filters', async ({ page 
   await expect(page.getByTestId('register-row')).toHaveCount(1);
 });
 
+test('guest details modal fetches the whitelisted record on open', async ({ page }) => {
+  await signIn(page, 'manager@wachau.demo', /camping-wachau\/register/);
+
+  const row = page.getByTestId('register-row').filter({ hasText: 'E2E-OVERDUE' });
+  await row.getByTestId('guest-details-trigger').click();
+
+  const modal = page.getByTestId('guest-details-modal');
+  await expect(modal).toBeVisible();
+  // fetched via the getGuestDetails server action (fields beyond the table DTO)
+  await expect(modal).toContainText('E2EAT001');
+  await expect(modal).toContainText('DEU');
+  // document type renders the translated title, not the raw stored code ('P')
+  await expect(modal).toContainText(/Passport|Reisepass|Cestovní pas/);
+
+  await modal.getByRole('button', { name: /close|schließen|zavřít/i }).last().click();
+  await expect(modal).not.toBeVisible();
+});
+
+test('editing a register entry re-validates compliance and is audited', async ({ page }) => {
+  await signIn(page, 'manager@vltava.demo', /kemp-vltava\/register/);
+
+  const row = page.getByTestId('register-row').filter({ hasText: 'E2E-CZ-OVERDUE' });
+  await row.getByTestId('register-actions').click();
+  await page.getByTestId('edit-guest').click();
+
+  const modal = page.getByTestId('guest-edit-modal');
+  await expect(modal).toBeVisible();
+  await expect(modal.getByTestId('edit-lastName')).toHaveValue('E2E-CZ-OVERDUE');
+
+  // the fixture is statutorily incomplete — the edit must supply every
+  // CZ-required field (engine.validate) before the correction saves
+  await modal.getByTestId('edit-documentType').click();
+  await page.getByRole('option', { name: /pas|passport/i }).first().click();
+  await modal.getByTestId('edit-purposeCode').click();
+  await page.getByRole('option').first().click();
+  await modal.getByTestId('edit-street').fill('Musterweg 1');
+  await modal.getByTestId('edit-city').fill('Berlin');
+  await modal.getByTestId('edit-addressCountry').fill('Deutschland');
+  await modal.getByTestId('edit-departureDate').fill(dateISO(0));
+  await modal.getByTestId('edit-lastName').fill('E2E-CZ-EDITED');
+  await modal.getByTestId('save-guest').click();
+
+  await expect(modal).not.toBeVisible();
+  await expect(
+    page.getByTestId('register-row').filter({ hasText: 'E2E-CZ-EDITED' }),
+  ).toBeVisible();
+
+  // audited (Hard Rule 7)
+  const client = postgres(process.env.MIGRATE_DATABASE_URL!, { max: 1 });
+  const rows = await client`
+    select 1 from audit_log where action = 'guest.update' and tenant_id = ${TENANT_CZ_ID}`;
+  expect(rows.length).toBeGreaterThan(0);
+  await client.end();
+});
+
+test('editing an AT register entry without a stored signature still saves', async ({ page }) => {
+  await signIn(page, 'manager@wachau.demo', /camping-wachau\/register/);
+
+  const row = page.getByTestId('register-row').filter({ hasText: 'E2E-REGISTERED' });
+  await row.getByTestId('register-actions').click();
+  await page.getByTestId('edit-guest').click();
+
+  const modal = page.getByTestId('guest-edit-modal');
+  await expect(modal).toBeVisible();
+  await expect(modal.getByTestId('edit-lastName')).toHaveValue('E2E-REGISTERED');
+
+  // This AT fixture has no signatureObjectKey. A register-entry correction can
+  // never capture one (that's a check-in step), so a missing signature must not
+  // block editing the other fields. Supply the remaining AT-required fields.
+  await modal.getByTestId('edit-documentType').click();
+  await page.getByRole('option', { name: /pas|passport|reisepass/i }).first().click();
+  await modal.getByTestId('edit-gender').click();
+  await page.getByRole('option').first().click();
+  await modal.getByTestId('edit-street').fill('Musterweg 1');
+  await modal.getByTestId('edit-city').fill('Wien');
+  await modal.getByTestId('edit-postalCode').fill('1010');
+  await modal.getByTestId('edit-addressCountry').fill('Österreich');
+  await modal.getByTestId('save-guest').click();
+
+  // Saved: the modal closes and no compliance error surfaces. Before the fix the
+  // save failed with a signatureObjectKey error and the modal stayed open.
+  await expect(modal).not.toBeVisible();
+  await expect(page.getByTestId('edit-guest-errors')).toHaveCount(0);
+});
+
 test('checkout records the actual departure and is audited', async ({ page }) => {
   await signIn(page, 'manager@wachau.demo', /camping-wachau\/register/);
 
   const row = page.getByTestId('register-row').filter({ hasText: 'E2E-REGISTERED' });
-  await row.getByTestId('checkout-button').click();
+  await row.getByTestId('register-actions').click();
+  await page.getByTestId('checkout-button').click();
   await expect(row.getByText(/checked out|ausgecheckt|odhlášen/i)).toBeVisible();
 
   // audited (Hard Rule 7)

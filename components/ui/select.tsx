@@ -19,6 +19,7 @@ type SelectProps = {
   className?: string;
   id?: string;
   'aria-label'?: string;
+  'data-testid'?: string;
 };
 
 export function Select({
@@ -33,6 +34,7 @@ export function Select({
   className,
   id,
   'aria-label': ariaLabel,
+  'data-testid': testId,
 }: SelectProps) {
   return (
     <BaseSelect.Root
@@ -47,8 +49,9 @@ export function Select({
       <BaseSelect.Trigger
         id={id}
         aria-label={ariaLabel}
+        data-testid={testId}
         className={cn(
-          'flex items-center justify-between gap-2 rounded border border-neutral-300 bg-white px-2 py-1.5 text-left disabled:opacity-50 data-[invalid]:border-red-400',
+          'flex min-h-10 items-center justify-between gap-2 rounded-xl border border-neutral-200 bg-white px-3 py-2 text-left shadow-sm shadow-black/[0.02] transition hover:border-neutral-300 focus:border-camp-500 focus:ring-3 focus:ring-camp-100 disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:opacity-60 data-[invalid]:border-red-400',
           className,
         )}
       >
@@ -60,13 +63,17 @@ export function Select({
         </BaseSelect.Icon>
       </BaseSelect.Trigger>
       <BaseSelect.Portal>
-        <BaseSelect.Positioner className="z-50 outline-none" sideOffset={4} alignItemWithTrigger={false}>
-          <BaseSelect.Popup className="max-h-[var(--available-height)] overflow-y-auto rounded-md border border-neutral-200 bg-white py-1 text-sm shadow-lg outline-none">
+        <BaseSelect.Positioner
+          className="z-50 outline-none"
+          sideOffset={4}
+          alignItemWithTrigger={false}
+        >
+          <BaseSelect.Popup className="max-h-[var(--available-height)] overflow-y-auto rounded-xl border border-neutral-200 bg-white p-1.5 text-sm shadow-xl shadow-camp-950/10 outline-none">
             {items.map((item) => (
               <BaseSelect.Item
                 key={item.value}
                 value={item.value}
-                className="grid cursor-default grid-cols-[1rem_1fr] items-center gap-1.5 px-2 py-1.5 outline-none select-none data-[highlighted]:bg-neutral-100"
+                className="grid cursor-default grid-cols-[1rem_1fr] items-center gap-1.5 rounded-lg px-2.5 py-2 outline-none select-none data-[highlighted]:bg-camp-50 data-[highlighted]:text-camp-900"
               >
                 <BaseSelect.ItemIndicator className="col-start-1 flex">
                   <Check aria-hidden className="size-3.5" />

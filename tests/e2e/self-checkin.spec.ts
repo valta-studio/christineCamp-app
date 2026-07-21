@@ -25,13 +25,17 @@ test('pre-arrival link → guest wizard → reception arrivals confirm → regis
   // 1) reception creates the booking and generates the pre-arrival link
   await signIn(page, 'reception@wachau.demo', /camping-wachau\/checkin/);
   await page.goto('/camping-wachau/bookings');
+  await page.getByTestId('new-booking').click();
   await page.getByTestId('booking-label').fill(bookingLabel);
   await page.getByTestId('booking-arrival').fill('2026-07-17');
   await page.getByTestId('booking-departure').fill('2026-07-20');
   await page.getByTestId('create-booking').click();
 
   const row = page.getByTestId('booking-row').filter({ hasText: bookingLabel });
-  await row.getByTestId('generate-link').click();
+  // the booking was assigned an auto-generated reservation number
+  await expect(row).toContainText(/R-\d{5}/);
+  await row.getByTestId('booking-actions').click();
+  await page.getByTestId('generate-link').click();
   const link = await row.getByTestId('checkin-link').innerText();
   expect(link).toMatch(/\/c\/[0-9a-f]{32}\./);
 
@@ -50,12 +54,20 @@ test('pre-arrival link → guest wizard → reception arrivals confirm → regis
   // scan prefilled the details step
   await expect(page.getByTestId('f-lastName')).toHaveValue('SELFCHECK');
   await expect(page.getByTestId('f-firstName')).toHaveValue('GRETA');
-  await expect(page.getByTestId('f-birthDate')).toHaveValue('1990-05-05');
+  await expect(page.getByTestId('f-birthDate')).toHaveValue('5/5/1990');
   await expect(page.getByTestId('f-documentNumber')).toHaveValue('X7654321');
-  await expect(page.getByTestId('f-nationality')).toHaveValue('DEU');
+  await expect(page.getByTestId('f-nationality')).toContainText('DEU');
+
+  // The localized value is the input's real value, so focusing it never draws a
+  // second string over the top (the old transparent-input overlay regression).
+  const birthDate = page.getByTestId('f-birthDate');
+  await expect(birthDate).toHaveValue('5/5/1990');
+  await birthDate.focus();
+  await expect(birthDate).toHaveValue('5/5/1990');
 
   // AT-required remainder: gender, address, departure
-  await page.getByTestId('f-gender').selectOption('weiblich');
+  await page.getByTestId('f-gender').click();
+  await page.getByRole('option', { name: 'weiblich' }).click();
   await page.getByTestId('f-street').fill('Musterweg 1');
   await page.getByTestId('f-city').fill('Berlin');
   await page.getByTestId('f-postal').fill('10115');
@@ -90,7 +102,11 @@ test('pre-arrival link → guest wizard → reception arrivals confirm → regis
 
   // 4) the register entry is complete (registered_at set → AT badge 'done')
   await page.goto('/camping-wachau/register?q=SELFCHECK');
-  const registerRow = page.getByTestId('register-row').filter({ hasText: 'SELFCHECK, GRETA' });
+  // newest entry first — earlier runs of this spec leave rows in the dev DB
+  const registerRow = page
+    .getByTestId('register-row')
+    .filter({ hasText: 'SELFCHECK, GRETA' })
+    .first();
   await expect(registerRow.getByTestId('badge-at-register-entry')).toHaveAttribute(
     'data-status',
     'done',
@@ -99,6 +115,67 @@ test('pre-arrival link → guest wizard → reception arrivals confirm → regis
 
 test('an invalid or revoked token shows the neutral page', async ({ page }) => {
   await page.goto(`/c/${'a'.repeat(32)}.this-secret-does-not-exist`);
+  await expect(page.getByTestId('invalid-link')).toBeVisible();
+  await expect(page.getByTestId('self-checkin-wizard')).toHaveCount(0);
+});
+
+const MAILPIT = process.env.MAILPIT_API ?? 'http://mailpit:8025';
+
+test('send link by email → guest opens it; cancelling kills the link', async ({ page }) => {
+  const bookingLabel = `E2E send-link ${Date.now()}`;
+  const guestEmail = `guest-${Date.now()}@example.com`;
+
+  await fetch(`${MAILPIT}/api/v1/messages`, { method: 'DELETE' });
+
+  // reception creates a booking with a guest email and sends the link
+  await signIn(page, 'reception@wachau.demo', /camping-wachau\/checkin/);
+  await page.goto('/camping-wachau/bookings');
+  await page.getByTestId('new-booking').click();
+  await page.getByTestId('booking-label').fill(bookingLabel);
+  await page.getByTestId('booking-arrival').fill('2026-07-17');
+  await page.getByTestId('booking-departure').fill('2026-07-20');
+  await page.locator('input[name="guestEmail"]').fill(guestEmail);
+  await page.getByTestId('create-booking').click();
+
+  const row = page.getByTestId('booking-row').filter({ hasText: bookingLabel });
+  await expect(row).toContainText(guestEmail);
+  await row.getByTestId('booking-actions').click();
+  await page.getByTestId('send-checkin-link').click();
+  await expect(row).toContainText(/Sent|Gesendet|Odesláno/);
+
+  // the mail landed in mailpit, in the tenant language (AT → de), with the link
+  let mail: { To: { Address: string }[]; Subject: string; Text: string } | null = null;
+  for (let i = 0; i < 50 && !mail; i++) {
+    const list = (await (await fetch(`${MAILPIT}/api/v1/messages`)).json()) as {
+      messages: { ID: string; To: { Address: string }[] }[];
+    };
+    const id = list.messages.find((m) => m.To[0]?.Address === guestEmail)?.ID;
+    if (id) {
+      mail = await (await fetch(`${MAILPIT}/api/v1/message/${id}`)).json();
+    } else {
+      await new Promise((r) => setTimeout(r, 100));
+    }
+  }
+  if (!mail) throw new Error('pre-check-in mail never arrived in mailpit');
+  expect(mail.Subject).toContain('Anreise');
+  const link = mail.Text.match(/http:\/\/[^\s]+\/c\/[0-9a-f]{32}\.[A-Za-z0-9_-]+/)?.[0];
+  expect(link).toBeTruthy();
+
+  // the guest can open the emailed link without a session
+  await page.context().clearCookies();
+  await page.goto(link!);
+  await expect(page.getByTestId('self-checkin-wizard')).toBeVisible();
+
+  // cancelling the booking revokes the link
+  await signIn(page, 'reception@wachau.demo', /camping-wachau\/checkin/);
+  await page.goto('/camping-wachau/bookings');
+  const rowAgain = page.getByTestId('booking-row').filter({ hasText: bookingLabel });
+  await rowAgain.getByTestId('booking-actions').click();
+  await page.getByTestId('cancel-booking').click();
+  await expect(rowAgain).toContainText(/Cancelled|Storniert|Zrušeno/);
+
+  await page.context().clearCookies();
+  await page.goto(link!);
   await expect(page.getByTestId('invalid-link')).toBeVisible();
   await expect(page.getByTestId('self-checkin-wizard')).toHaveCount(0);
 });

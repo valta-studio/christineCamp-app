@@ -45,6 +45,30 @@ test.describe('tenant settings (1.9)', () => {
     await expect(page.getByLabel(/gemeinde/i)).toHaveValue('Dürnstein');
   });
 
+  test('owner edits accommodation types and they persist', async ({ page }) => {
+    await signIn(page, 'owner@wachau.demo', /camping-wachau\/register/);
+    await page.goto('/camping-wachau/settings');
+
+    // seeded list renders as chips
+    await expect(
+      page.getByTestId('accommodation-type-chip').filter({ hasText: 'Zelt' }),
+    ).toBeVisible();
+
+    await page.getByTestId('accommodation-type-input').fill('Baumhaus');
+    await page.getByTestId('accommodation-type-add').click();
+    await page.getByRole('button', { name: /save settings|einstellungen speichern/i }).click();
+    await expect(page.getByTestId('settings-saved')).toBeVisible();
+
+    await page.reload();
+    const chip = page.getByTestId('accommodation-type-chip').filter({ hasText: 'Baumhaus' });
+    await expect(chip).toBeVisible();
+
+    // restore the seeded list so other specs keep their expected checkboxes
+    await chip.getByRole('button', { name: /remove|entfernen/i }).click();
+    await page.getByRole('button', { name: /save settings|einstellungen speichern/i }).click();
+    await expect(page.getByTestId('settings-saved')).toBeVisible();
+  });
+
   test('UNL export gating reflects IDUB presence', async ({ page }) => {
     await clearCzIdub();
     await signIn(page, 'owner@vltava.demo', /kemp-vltava\/register/);

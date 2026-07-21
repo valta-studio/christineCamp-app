@@ -6,6 +6,7 @@
  * exposes usable links.
  */
 import { createHash, randomBytes } from 'node:crypto';
+import { endOfDayInTz } from '@/lib/time';
 
 const UUID_HEX = /^[0-9a-f]{32}$/;
 const SECRET = /^[A-Za-z0-9_-]{20,64}$/;
@@ -23,6 +24,15 @@ export function createCheckinToken(tenantId: string): CheckinToken {
 
 export function hashCheckinSecret(secret: string): string {
   return createHash('sha256').update(secret).digest('hex');
+}
+
+/** Link dies at local end of the last stay day (departure if known, else arrival). */
+export function checkinLinkExpiresAt(
+  arrivalDate: string,
+  departureDate: string | null,
+  timezone: string,
+): Date {
+  return endOfDayInTz(departureDate ?? arrivalDate, timezone);
 }
 
 /** Parses and normalizes a token from the URL; null for anything malformed. */

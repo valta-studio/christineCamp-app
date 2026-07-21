@@ -119,6 +119,10 @@ storage are part of the stack we run.
   `deadlines()` (24h late / report-due / overdue / reported), checkout action
   (records actual departure).
   AC: e2e over seeded data shows correct badges for on-time, due, and overdue fixtures.
+  - [x] **1.6b Edit register entries + bookings**  ✅ 2026-07-20 — dialog edits for guests
+    (compliance re-validated via engine, Meldezettel flag recomputed, co-travelers replaced,
+    full before/after audit diff; MRZ/signature/timestamps untouched) and bookings
+    (label/dates/guest contact, active link expiry follows new stay dates); e2e both.
 
 - [x] **1.7 Printable AT Gästeblatt + CZ sheet**  ✅ 2026-07-16 — A4 print routes single+range, inlined signature, print-media e2e + pdf smoke
   Print-optimized route per guest + "print all in range"; includes signature image.
@@ -170,7 +174,7 @@ download UNL + CSV — on the Hetzner deployment.
   Alert owner/manager when a booking arrived but no register entry exists at T+20h.
   AC: fake-clock test; email snapshot (mailpit in dev).
 
-- [x] **2.5 Guest self-check-in** (`/(guest)/c/[token]`)  ✅ 2026-07-17 — hashed capability tokens (tenant-scoped, shown once), mobile wizard behind DocumentScanner interface (mock MRZ impl; no image path by design), bookings+links dashboard page, reception arrivals board with Arrived→registered_at; full-journey e2e green
+- [x] **2.5 Guest self-check-in** (`/(guest)/c/[token]`)  ✅ 2026-07-17 — hashed capability tokens (tenant-scoped, shown once), mobile wizard behind DocumentScanner interface (mock MRZ impl; no image path by design), bookings+links dashboard page, reception arrivals board with Arrived→registered_at; full-journey e2e green; + bookings.guest_email with send-link-by-mail (tenant-language, mailpit e2e), token expiry (end of last stay day, tenant tz), cancel-booking action revoking the link, cross-tenant token-replay RLS test
   Tokenized pre-arrival link per booking; mobile-first wizard: scan document
   (commercial SDK behind `DocumentScanner` interface), confirm fields, family
   members, signature (AT), submit → reception "Arrived" confirmation sets
@@ -188,6 +192,17 @@ download UNL + CSV — on the Hetzner deployment.
   register entry), write deletion certificate to audit log.
   AC: time-travel test deletes exactly the eligible rows, nothing else.
 
+- [x] **2.8 Tenant self-registration + team management**  ✅ 2026-07-17 — public /signup (account + org/tenant/owner in one RLS-bootstrapped tx, slug from unique index), /[tenant]/team roster with role changes/removal (last-owner + owner-altitude guards), email invitations as hashed capability links (7-day TTL, /invite/[token] accept with signup/login), all audited; RLS: tenants_insert_self admits only the declared context, invitations isolation-tested
+  Self-serve onboarding: register a campsite (new org + tenant + owner membership),
+  invite staff by email with role, accept via tokenized link.
+  AC: RLS proves bootstrap cannot touch existing tenants; invite/accept e2e journey works.
+
+- [x] **2.9 Statistics page** (unplanned addition)  ✅ 2026-07-21 — month-scoped `/[tenant]/statistics` (all roles): KPI tiles (arrivals, nights, person-nights, averages, tax total), server-rendered SVG occupancy-per-night chart, nationality top-8 breakdown (registered guests only — co-travelers carry no nationality), booking status mix; pure `lib/stats/monthly.ts` reuses the tax clamping so stats reconcile with the statement by construction; unit + e2e smoke tests
+
+- [x] **2.10 Accommodation types** (unplanned addition)  ✅ 2026-07-21 — per-tenant configurable list (tent, caravan, …) as chips editor in settings (`tenants.settings.accommodationTypes` jsonb, no migration), multi-select checkboxes on new/edit booking (`bookings.accommodation_types text[]`, migration 0012), shown in booking details, monthly breakdown table on statistics via pure `lib/stats/accommodation.ts`; seeded defaults for demo tenants; unit + e2e coverage
+
+- [x] **2.11 Reservation calendar** (unplanned addition)  ✅ 2026-07-21 — `/[tenant]/calendar` month grid (Monday-first, adjacent-month padding): bookings as lane-assigned bars spanning arrival→departure (open-ended clamped to grid, "+N more" overflow popover), per-day party-count occupancy pills, status filter pills, day click → prefilled NewBookingDialog, chip click → BookingDetailsDialog (both made controllable, no schema change); mobile agenda list < lg; pure `lib/calendar/month-grid.ts` (+ `addDaysToDateISO`/`mondayIndexOfDateISO` in lib/time) with 20 unit tests; e2e chips/prefill/month-nav
+
 **Milestone M2: hands-off compliance.** CZ reports go out automatically with
 archived receipts; owners only handle exceptions.
 
@@ -197,6 +212,8 @@ archived receipts; owners only handle exceptions.
 
 - [ ] **3.1 feratel Meldeclient adapter** ⛔ needs 0.9 (AT municipal transmission; adapter interface `MunicipalReporter`)
 - [ ] **3.2 Booking channel webhooks** (Booking.com / PMS import → bookings + pre-check-in links)
+- [x] **3.2a Public API + tenant API keys** (external systems create reservations)
+  _Done: `api_keys` table (sha256 at rest, plaintext shown once, revocable) + settings UI; `POST /api/v1/bookings` Bearer-authenticated, reuses booking pipeline via `mutateAsApiActor` (audit rows carry `actor_api_key_id`); rate limiting deferred (429 reserved). OpenAPI 3.1 spec generated from the zod schemas (`lib/api-docs.ts`) at `/api/v1/openapi.json`, self-hosted Swagger UI at `/api/v1/docs`, linked from Settings._
 - [ ] **3.3 Payments** (Stripe: tourist tax collection in self-check-in; SaaS subscription billing)
 - [ ] **3.4 i18n completion** (de/cs/en across guest + dashboard surfaces)
   _Partial: language switcher (cookie mutation via Server Action + `LocaleSwitcher`) live on login/dashboard/reception; message-key parity test added. Guest surface pending._

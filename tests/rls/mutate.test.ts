@@ -3,10 +3,10 @@
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { auditLog, tenants } from '@/db/schema';
+import { apiKeys, auditLog, tenants } from '@/db/schema';
 import { withTenant } from '@/db/with-tenant';
 import type { TenantContext } from '@/lib/auth/context';
-import { mutateWithContext } from '@/lib/mutate';
+import { mutateAsApiActor, mutateWithContext } from '@/lib/mutate';
 import { adminDb, closeAdmin, migrateTestDb, resetBaseFixtures, TENANT_A, USER_A } from './helpers';
 
 const ctxA: TenantContext = {
@@ -102,5 +102,77 @@ describe('mutateWithContext', () => {
       tx.select().from(auditLog).where(eq(auditLog.action, 'tenant.rename-fail')),
     );
     expect(audits).toHaveLength(0);
+  });
+});
+
+describe('mutateAsApiActor', () => {
+  it('writes an audit row attributed to the API key, not a user', async () => {
+    const [key] = await adminDb
+      .insert(apiKeys)
+      .values({
+        tenantId: TENANT_A,
+        name: 'Mutate test key',
+        secretHash: 'mutate-test-hash',
+        keyPrefix: 'mutate-t',
+        createdByUserId: USER_A,
+      })
+      .returning({ id: apiKeys.id });
+
+    const result = await mutateAsApiActor(
+      { tenantId: TENANT_A, apiKeyId: key!.id },
+      {
+        schema: renameSpec.schema,
+        action: 'tenant.rename-api',
+        entity: 'tenant',
+        work: (tx, input) => renameSpec.work(tx, input),
+      },
+      { name: 'Tenant A via API' },
+    );
+    expect(result.ok).toBe(true);
+
+    const rows = await withTenant(TENANT_A, (tx) =>
+      tx.select().from(auditLog).where(eq(auditLog.action, 'tenant.rename-api')),
+    );
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.actorUserId).toBeNull();
+    expect(rows[0]?.actorApiKeyId).toBe(key!.id);
+  });
+
+  it('rejects invalid input before touching the database', async () => {
+    const result = await mutateAsApiActor(
+      { tenantId: TENANT_A, apiKeyId: '00000000-0000-4000-8000-0000000000ff' },
+      {
+        schema: renameSpec.schema,
+        action: 'tenant.rename-api',
+        entity: 'tenant',
+        work: (tx, input) => renameSpec.work(tx, input),
+      },
+      { name: '' },
+    );
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error.code).toBe('validation');
+  });
+
+  it('the actor CHECK constraint rejects an audit row with no actor at all', async () => {
+    let caught: unknown;
+    try {
+      await withTenant(TENANT_A, (tx) =>
+        tx.insert(auditLog).values({
+          tenantId: TENANT_A,
+          actorUserId: null,
+          actorApiKeyId: null,
+          action: 'no.actor',
+          entity: 'tenant',
+          entityId: TENANT_A,
+          diff: {},
+        }),
+      );
+    } catch (e) {
+      caught = e;
+    }
+    expect(caught).toBeDefined();
+    const messages: string[] = [];
+    for (let e = caught; e instanceof Error; e = e.cause) messages.push(e.message);
+    expect(messages.join(' | ')).toMatch(/audit_log_actor_present/);
   });
 });

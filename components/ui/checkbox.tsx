@@ -11,7 +11,7 @@ export function Checkbox({
   return (
     <BaseCheckbox.Root
       className={cn(
-        'flex size-4 shrink-0 items-center justify-center rounded border border-neutral-400 bg-white data-[checked]:border-neutral-900 data-[checked]:bg-neutral-900',
+        'flex size-5 shrink-0 items-center justify-center rounded-md border border-neutral-300 bg-white shadow-sm transition data-[checked]:border-camp-700 data-[checked]:bg-camp-700',
         className,
       )}
       {...props}

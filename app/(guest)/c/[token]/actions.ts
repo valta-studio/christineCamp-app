@@ -41,20 +41,28 @@ export async function submitSelfCheckin(rawInput: unknown): Promise<SelfCheckInR
 
   const booking = await withTenant(token.tenantId, async (tx) => {
     const [row] = await tx
-      .select({ id: bookings.id, arrivalDate: bookings.arrivalDate, status: bookings.status })
+      .select({
+        id: bookings.id,
+        arrivalDate: bookings.arrivalDate,
+        status: bookings.status,
+        expiresAt: bookings.checkinTokenExpiresAt,
+        country: tenants.country,
+        timezone: tenants.timezone,
+      })
       .from(bookings)
+      .innerJoin(tenants, eq(tenants.id, bookings.tenantId))
       .where(eq(bookings.checkinTokenHash, token.secretHash));
     return row ?? null;
   });
-  if (!booking || booking.status === 'cancelled') {
+  // expired looks exactly like invalid — never hint that a booking exists
+  if (
+    !booking ||
+    booking.status === 'cancelled' ||
+    (booking.expiresAt !== null && booking.expiresAt < new Date())
+  ) {
     return { ok: false, code: 'invalid-token', message: 'Invalid check-in link' };
   }
-
-  const [tenant] = await (await import('@/db/client')).db
-    .select({ country: tenants.country, timezone: tenants.timezone })
-    .from(tenants)
-    .where(eq(tenants.id, token.tenantId));
-  if (!tenant) return { ok: false, code: 'invalid-token', message: 'Invalid check-in link' };
+  const tenant = { country: booking.country, timezone: booking.timezone };
 
   // Hard Rule 3: re-validate client-extracted MRZ server-side. A guest cannot
   // confirm past a failed checksum (that stays a trained-staff decision) —

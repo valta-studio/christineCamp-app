@@ -21,7 +21,7 @@ export function ResolveButton({ tenantSlug, taskId }: { tenantSlug: string; task
             if (!result.ok) setError(result.error.message);
           })
         }
-        className="rounded border border-neutral-300 px-2 py-1 text-xs hover:bg-neutral-100 disabled:opacity-50"
+        className="min-h-8 rounded-lg border border-camp-200 bg-camp-50 px-2.5 py-1 text-xs font-semibold text-camp-800 transition hover:border-camp-300 hover:bg-camp-100 disabled:opacity-50"
       >
         {t('resolve')}
       </button>

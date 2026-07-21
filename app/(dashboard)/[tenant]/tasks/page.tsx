@@ -1,98 +1,160 @@
-import { desc, eq } from 'drizzle-orm';
+import { and, asc, count, desc, eq, ilike } from 'drizzle-orm';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { Button } from '@/components/ui/button';
+import { Field } from '@/components/ui/field';
+import { ClearAllFilters, FilterLabel } from '@/components/ui/filter-clear';
+import { Input } from '@/components/ui/input';
+import { TablePagination } from '@/components/ui/pagination';
+import { Select } from '@/components/ui/select';
 import { opsTasks } from '@/db/schema';
 import { withTenant } from '@/db/with-tenant';
 import { getTenantContext } from '@/lib/auth/context';
 import { roleAtLeast } from '@/lib/auth/roles';
-import { ResolveButton } from './resolve-button';
+import { paginate } from '@/lib/pagination';
+import type { OpsTaskRow } from './tasks-table';
+import { TasksTable } from './tasks-table';
 
-export default async function TasksPage({ params }: { params: Promise<{ tenant: string }> }) {
+type SearchParams = Promise<{ q?: string; kind?: string; page?: string; resolvedPage?: string }>;
+
+const RESOLVED_PAGE_SIZE = 20;
+
+export default async function TasksPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ tenant: string }>;
+  searchParams: SearchParams;
+}) {
   const { tenant } = await params;
   const ctx = await getTenantContext(tenant);
   if (!ctx) notFound();
 
+  const { q, kind, page, resolvedPage } = await searchParams;
   const t = await getTranslations('tasks');
+  const basePath = `/${tenant}/tasks`;
+  const kindActive = Boolean(kind) && kind !== 'all';
+  const filterParams = { q, kind: kindActive ? kind : undefined };
 
-  const [open, recentlyResolved] = await withTenant(ctx.tenantId, async (tx) => [
-    await tx
-      .select()
-      .from(opsTasks)
-      .where(eq(opsTasks.status, 'open'))
-      .orderBy(desc(opsTasks.createdAt)),
-    await tx
-      .select()
-      .from(opsTasks)
-      .where(eq(opsTasks.status, 'resolved'))
-      .orderBy(desc(opsTasks.resolvedAt))
-      .limit(20),
-  ]);
+  const { open, openSlice, recentlyResolved, resolvedSlice, kinds } = await withTenant(
+    ctx.tenantId,
+    async (tx) => {
+      const conditions = [
+        q ? ilike(opsTasks.title, `%${q}%`) : undefined,
+        kind && kind !== 'all' ? eq(opsTasks.kind, kind) : undefined,
+      ].filter((c) => c !== undefined);
+      const openWhere = and(eq(opsTasks.status, 'open'), ...conditions);
+      const resolvedWhere = and(eq(opsTasks.status, 'resolved'), ...conditions);
+
+      const [openCount] = await tx
+        .select({ total: count() })
+        .from(opsTasks)
+        .where(openWhere);
+      const [resolvedCount] = await tx
+        .select({ total: count() })
+        .from(opsTasks)
+        .where(resolvedWhere);
+      const openSlice = paginate(page, openCount?.total ?? 0);
+      const resolvedSlice = paginate(resolvedPage, resolvedCount?.total ?? 0, RESOLVED_PAGE_SIZE);
+
+      return {
+        openSlice,
+        resolvedSlice,
+        open: await tx
+          .select()
+          .from(opsTasks)
+          .where(openWhere)
+          .orderBy(desc(opsTasks.createdAt))
+          .limit(openSlice.pageSize)
+          .offset(openSlice.offset),
+        recentlyResolved: await tx
+          .select()
+          .from(opsTasks)
+          .where(resolvedWhere)
+          .orderBy(desc(opsTasks.resolvedAt))
+          .limit(resolvedSlice.pageSize)
+          .offset(resolvedSlice.offset),
+        kinds: await tx
+          .selectDistinct({ kind: opsTasks.kind })
+          .from(opsTasks)
+          .orderBy(asc(opsTasks.kind)),
+      };
+    },
+  );
 
   const canResolve = roleAtLeast(ctx.role, 'manager');
 
-  const renderRows = (rows: typeof open, resolved: boolean) =>
-    rows.map((task) => (
-      <tr key={task.id} data-testid="ops-task-row" className="border-b border-neutral-200">
-        <td className="py-2 pr-3">
-          <div className="font-medium">{task.title}</div>
-          {Object.keys(task.detail).length > 0 && (
-            <details className="mt-1 text-xs text-neutral-600">
-              <summary className="cursor-pointer">{t('detail')}</summary>
-              <pre className="mt-1 max-w-xl overflow-x-auto rounded bg-neutral-50 p-2">
-                {JSON.stringify(task.detail, null, 2)}
-              </pre>
-            </details>
-          )}
-        </td>
-        <td className="py-2 pr-3">
-          <span className="rounded bg-neutral-100 px-1.5 py-0.5 text-xs">{task.kind}</span>
-        </td>
-        <td className="py-2 pr-3 text-neutral-600">{task.createdAt.toISOString().slice(0, 16).replace('T', ' ')}</td>
-        <td className="py-2 pr-3">
-          {resolved ? (
-            <span className="rounded bg-green-100 px-1.5 py-0.5 text-xs text-green-800">
-              {t('resolvedBadge')}
-            </span>
-          ) : canResolve ? (
-            <ResolveButton tenantSlug={tenant} taskId={task.id} />
-          ) : null}
-        </td>
-      </tr>
-    ));
+  const toRow = (task: (typeof open)[number]): OpsTaskRow => ({
+    id: task.id,
+    title: task.title,
+    detail: task.detail,
+    kind: task.kind,
+    status: task.status,
+    createdAt: task.createdAt,
+    resolvedAt: task.resolvedAt,
+    resolvedBy: task.resolvedBy,
+    entity: task.entity,
+    entityId: task.entityId,
+  });
 
   return (
-    <div>
-      <h1 className="mb-4 text-2xl font-bold">{t('title')}</h1>
+    <div className="space-y-6">
+      <h1 className="page-title">{t('title')}</h1>
 
-      <table className="w-full border-collapse text-sm">
-        <thead>
-          <tr className="border-b border-neutral-300 text-left">
-            <th className="py-2 pr-3">{t('task')}</th>
-            <th className="py-2 pr-3">{t('kind')}</th>
-            <th className="py-2 pr-3">{t('created')}</th>
-            <th className="py-2 pr-3">{t('actions')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {renderRows(open, false)}
-          {open.length === 0 && (
-            <tr>
-              <td colSpan={4} className="py-6 text-center text-neutral-500">
-                {t('empty')}
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
+      <form method="get" className="form-panel flex flex-wrap items-end gap-3 text-sm">
+        <Field name="q" className="min-w-52 flex-1">
+          <FilterLabel basePath={basePath} params={filterParams} clear="q" active={Boolean(q)}>
+            {t('search')}
+          </FilterLabel>
+          <Input key={q ?? ''} defaultValue={q ?? ''} />
+        </Field>
+        <Field className="min-w-44">
+          <FilterLabel basePath={basePath} params={filterParams} clear="kind" active={kindActive}>
+            {t('kind')}
+          </FilterLabel>
+          <Select
+            key={kindActive ? kind : 'all'}
+            name="kind"
+            defaultValue={kind && kinds.some((k) => k.kind === kind) ? kind : 'all'}
+            aria-label={t('kind')}
+            items={[
+              { value: 'all', label: t('kindAll') },
+              ...kinds.map((k) => ({ value: k.kind, label: k.kind })),
+            ]}
+          />
+        </Field>
+        <Button type="submit">{t('filter')}</Button>
+        <ClearAllFilters basePath={basePath} active={Boolean(q) || kindActive} />
+      </form>
+
+      <TasksTable rows={open.map(toRow)} tenantSlug={tenant} canResolve={canResolve} />
+      <TablePagination
+        basePath={basePath}
+        params={{
+          ...filterParams,
+          resolvedPage: resolvedSlice.page > 1 ? String(resolvedSlice.page) : undefined,
+        }}
+        slice={openSlice}
+      />
 
       {recentlyResolved.length > 0 && (
         <>
-          <h2 className="mb-2 mt-8 text-lg font-semibold text-neutral-700">
-            {t('recentlyResolved')}
-          </h2>
-          <table className="w-full border-collapse text-sm">
-            <tbody>{renderRows(recentlyResolved, true)}</tbody>
-          </table>
+          <h2 className="section-title mb-3 mt-10 text-neutral-700">{t('recentlyResolved')}</h2>
+          <TasksTable
+            rows={recentlyResolved.map(toRow)}
+            tenantSlug={tenant}
+            canResolve={canResolve}
+            resolved
+          />
+          <TablePagination
+            basePath={basePath}
+            params={{
+              ...filterParams,
+              page: openSlice.page > 1 ? String(openSlice.page) : undefined,
+            }}
+            pageParam="resolvedPage"
+            slice={resolvedSlice}
+          />
         </>
       )}
     </div>

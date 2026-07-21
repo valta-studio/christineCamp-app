@@ -1,5 +1,6 @@
 // Task 1.3 AC: every guest-domain table passes the standard isolation spec.
-import { afterAll, beforeAll, describe, it } from 'vitest';
+import { eq } from 'drizzle-orm';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   bookings,
   coTravelers,
@@ -8,6 +9,8 @@ import {
   retentionJobs,
   taxRecords,
 } from '@/db/schema';
+import { withTenant } from '@/db/with-tenant';
+import { hashCheckinSecret } from '@/lib/checkin-token';
 import {
   adminDb,
   assertTenantIsolation,
@@ -120,5 +123,29 @@ describe('guest-domain tenant isolation', () => {
       entity_id: tenantId === TENANT_A ? GUEST_A : GUEST_B,
       delete_after: '2033-01-01',
     }));
+  });
+
+  // Task 2.5: the guest route resolves pre-arrival tokens by hash inside the
+  // tenant context embedded in the token — a token replayed under another
+  // tenant's context must find nothing, with only the standard policy.
+  it('checkin token hash lookup cannot cross tenants', async () => {
+    const hash = hashCheckinSecret('rls-replay-spec-secret');
+    await adminDb.insert(bookings).values({
+      tenantId: TENANT_B,
+      label: 'Token replay fixture',
+      arrivalDate: '2026-07-03',
+      checkinTokenHash: hash,
+    });
+
+    const lookup = (tenantId: string) =>
+      withTenant(tenantId, (tx) =>
+        tx
+          .select({ id: bookings.id })
+          .from(bookings)
+          .where(eq(bookings.checkinTokenHash, hash)),
+      );
+
+    expect(await lookup(TENANT_A)).toHaveLength(0);
+    expect(await lookup(TENANT_B)).toHaveLength(1);
   });
 });

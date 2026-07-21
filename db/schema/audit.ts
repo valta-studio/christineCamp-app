@@ -1,6 +1,17 @@
 import { sql } from 'drizzle-orm';
-import { bigserial, index, jsonb, pgPolicy, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import {
+  bigserial,
+  check,
+  index,
+  jsonb,
+  pgPolicy,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from 'drizzle-orm/pg-core';
 import { appRole, tenantGuc } from '../rls';
+import { apiKeys } from './api-keys';
 import { tenants } from './tenants';
 
 export const auditLog = pgTable(
@@ -10,7 +21,9 @@ export const auditLog = pgTable(
     tenantId: uuid('tenant_id')
       .notNull()
       .references(() => tenants.id),
-    actorUserId: text('actor_user_id').notNull(),
+    // exactly one actor: a session user, or an API key for external integrations
+    actorUserId: text('actor_user_id'),
+    actorApiKeyId: uuid('actor_api_key_id').references(() => apiKeys.id),
     action: text('action').notNull(),
     entity: text('entity').notNull(),
     entityId: text('entity_id').notNull(),
@@ -19,6 +32,10 @@ export const auditLog = pgTable(
   },
   (t) => [
     index('audit_log_tenant_entity_idx').on(t.tenantId, t.entity, t.entityId),
+    check(
+      'audit_log_actor_present',
+      sql`${t.actorUserId} is not null or ${t.actorApiKeyId} is not null`,
+    ),
     // Append-only through the app role: INSERT + SELECT policies exist,
     // UPDATE/DELETE have none → denied (Hard Rule 7).
     pgPolicy('audit_log_select', {
