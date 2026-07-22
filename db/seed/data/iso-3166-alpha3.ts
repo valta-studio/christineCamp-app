@@ -32,4 +32,64 @@ export const ALPHA3_TO_ALPHA2: Record<string, string> = {
   VEN: 'VE', VNM: 'VN', YEM: 'YE', ZMB: 'ZM', ZWE: 'ZW',
   // common territories / special cases on travel documents
   HKG: 'HK', MAC: 'MO', TWN: 'TW', PSE: 'PS', XKX: 'XK',
+  // Kosovo passports carry RKS in the MRZ (XKX is the World-Bank-style code)
+  RKS: 'XK',
+};
+
+/**
+ * ICAO 9303 special nationality codes that exist only in the MRZ code space —
+ * no ISO region, so their localized names are maintained here instead of via
+ * Intl.DisplayNames. Doc 9303 Part 3: XXA/XXB/XXC/XXX + the UK-specific
+ * traveller categories. CZ law requires registering stateless persons and
+ * refugees like any other foreign guest, so these must be selectable.
+ */
+export const SPECIAL_NATIONALITIES: Record<
+  string,
+  { nameEn: string; nameDe: string; nameCs: string }
+> = {
+  XXA: {
+    nameEn: 'Stateless person',
+    nameDe: 'Staatenlos',
+    nameCs: 'Osoba bez státní příslušnosti',
+  },
+  XXB: {
+    nameEn: 'Refugee (1951 Convention)',
+    nameDe: 'Flüchtling (Konvention von 1951)',
+    nameCs: 'Uprchlík (Úmluva z roku 1951)',
+  },
+  XXC: {
+    nameEn: 'Refugee (other)',
+    nameDe: 'Flüchtling (sonstige)',
+    nameCs: 'Uprchlík (ostatní)',
+  },
+  XXX: {
+    nameEn: 'Unspecified nationality',
+    nameDe: 'Ungeklärte Staatsangehörigkeit',
+    nameCs: 'Neurčená státní příslušnost',
+  },
+  GBD: {
+    nameEn: 'British Overseas Territories Citizen',
+    nameDe: 'Bürger der Britischen Überseegebiete',
+    nameCs: 'Občan britských zámořských území',
+  },
+  GBN: {
+    nameEn: 'British National (Overseas)',
+    nameDe: 'Britischer Staatsangehöriger (Übersee)',
+    nameCs: 'Britský státní příslušník (zámoří)',
+  },
+  GBO: {
+    nameEn: 'British Overseas Citizen',
+    nameDe: 'Britischer Übersee-Bürger',
+    nameCs: 'Britský zámořský občan',
+  },
+  GBP: {
+    nameEn: 'British Protected Person',
+    nameDe: 'Britischer Schutzbefohlener',
+    nameCs: 'Britská chráněná osoba',
+  },
+  GBS: {
+    nameEn: 'British Subject',
+    nameDe: 'Britischer Untertan',
+    nameCs: 'Britský poddaný',
+  },
 };

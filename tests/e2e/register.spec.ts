@@ -48,7 +48,8 @@ test.beforeAll(async () => {
     birthDate: '1990-01-01',
   };
 
-  // AT: arrived 30h ago, register entry never completed → overdue
+  // AT: pre-arrival self-check-in (registered_at null) → no statutory clock
+  // yet; the register shows "awaiting arrival" instead of a false overdue
   await db.insert(schema.guests).values({
     ...base,
     tenantId: TENANT_AT_ID,
@@ -106,14 +107,14 @@ test.beforeAll(async () => {
   await client.end();
 });
 
-test('AT register shows overdue and registered badges', async ({ page }) => {
+test('AT register shows pending-arrival and registered badges', async ({ page }) => {
   await signIn(page, 'manager@wachau.demo', /camping-wachau\/register/);
 
-  const overdueRow = page.getByTestId('register-row').filter({ hasText: 'E2E-OVERDUE' });
-  await expect(overdueRow.getByTestId('badge-at-register-entry')).toHaveAttribute(
-    'data-status',
-    'overdue',
-  );
+  // unregistered = pre-arrival: no 24h clock (it starts at the real arrival),
+  // so no deadline badge — the entry is marked as awaiting arrival instead
+  const pendingRow = page.getByTestId('register-row').filter({ hasText: 'E2E-OVERDUE' });
+  await expect(pendingRow.getByTestId('badge-pending-arrival')).toBeVisible();
+  await expect(pendingRow.getByTestId('badge-at-register-entry')).toHaveCount(0);
 
   const doneRow = page.getByTestId('register-row').filter({ hasText: 'E2E-REGISTERED' });
   await expect(doneRow.getByTestId('badge-at-register-entry')).toHaveAttribute(

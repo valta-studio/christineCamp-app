@@ -8,10 +8,11 @@
  * scans (one submission pipeline per (tenant, guest, stay), one escalation
  * email per stay).
  */
-import { eq } from 'drizzle-orm';
+import { eq, isNotNull } from 'drizzle-orm';
 import { guests, policeReports, tenants } from '@/db/schema';
 import { withTenant } from '@/db/with-tenant';
 import { czEngine, czEscalationDateISO } from '@/lib/compliance';
+import { getCzHolidays } from '@/db/reference';
 import { createOpsTask } from '@/lib/ops-tasks';
 import { toDateISO } from '@/lib/time';
 import type { CzEscalationJob, JobMeta, ReportSubmitJob } from '../queues';
@@ -84,7 +85,11 @@ async function unreportedStates(tenantId: string): Promise<CzGuestReportState[]>
         reportStatus: policeReports.status,
       })
       .from(guests)
-      .leftJoin(policeReports, eq(policeReports.guestId, guests.id));
+      .leftJoin(policeReports, eq(policeReports.guestId, guests.id))
+      // §101: the reporting duty arises only after the guest is accommodated.
+      // Pre-arrival self-check-ins stay registered_at = null until reception
+      // confirms arrival — never dispatch those (the booking may be cancelled).
+      .where(isNotNull(guests.registeredAt));
 
     const byGuest = new Map<string, CzGuestReportState>();
     for (const row of rows) {
@@ -108,10 +113,19 @@ export async function scanCzTenants(now: Date = new Date()): Promise<void> {
     .select({ id: tenants.id, timezone: tenants.timezone })
     .from(tenants)
     .where(eq(tenants.country, 'CZ'));
+  if (czTenants.length === 0) return;
+
+  // seeded holiday calendar drives the working-day deadline math; the
+  // engine's built-in constant is only a fallback (it ends at 2030)
+  const holidays = await getCzHolidays();
 
   for (const tenant of czTenants) {
     const states = await unreportedStates(tenant.id);
-    const plan = planCzDispatch(states, { now, timezone: tenant.timezone });
+    const plan = planCzDispatch(states, {
+      now,
+      timezone: tenant.timezone,
+      holidays: holidays.size > 0 ? holidays : undefined,
+    });
 
     for (const s of plan.submit) {
       const payload: ReportSubmitJob = {

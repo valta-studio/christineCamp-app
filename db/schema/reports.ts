@@ -12,7 +12,9 @@ import { tenantIsolationPolicy } from '../rls';
 import { guests } from './guests';
 import { tenants } from './tenants';
 
-export const reportMethodEnum = pgEnum('report_method', ['ws', 'unl']);
+// 'manual': the operator reported through the official Ubyport portal
+// themselves (fallback while the WS client is blocked on task 0.8/2.2)
+export const reportMethodEnum = pgEnum('report_method', ['ws', 'unl', 'manual']);
 export const reportStatusEnum = pgEnum('report_status', [
   'pending',
   'exported',

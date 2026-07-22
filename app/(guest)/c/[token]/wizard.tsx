@@ -149,7 +149,10 @@ export function SelfCheckinWizard({
       if (result.ok) {
         setStep('done');
       } else {
-        setError(result.message);
+        // known codes get localized copy; the raw server message (English,
+        // developer-facing) is only the fallback for unexpected codes
+        const known = ['invalid-token', 'mrz-rejected', 'compliance', 'duplicate-guest'];
+        setError(known.includes(result.code) ? t(`errors.${result.code}`) : result.message);
         setFieldErrors(result.fieldErrors ?? []);
         if (result.code === 'compliance') setStep('details');
       }

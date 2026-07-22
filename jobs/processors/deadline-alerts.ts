@@ -7,7 +7,8 @@
  * one-shot alert email to the tenant's owners/managers.
  */
 import { and, eq, isNotNull } from 'drizzle-orm';
-import { bookings, guests, policeReports, tenants } from '@/db/schema';
+import { bookings, guests, policeReports, sentAlerts, tenants } from '@/db/schema';
+import type { TenantTx } from '@/db/with-tenant';
 import { withTenant } from '@/db/with-tenant';
 import { atRegisterAlertAt } from '@/lib/compliance';
 import { sendMail } from '@/lib/mail';
@@ -84,6 +85,26 @@ function appBaseUrl(): string {
   return process.env.APP_BASE_URL ?? process.env.BETTER_AUTH_URL ?? 'http://localhost:3000';
 }
 
+/**
+ * Durable one-shot guard: BullMQ job ids stop deduplicating once
+ * removeOnComplete evicts the completed job, so the scans re-enqueue the same
+ * alert every eviction cycle. The sent_alerts ledger is the source of truth.
+ */
+async function alertAlreadySent(tx: TenantTx, kind: string, entityId: string): Promise<boolean> {
+  const [row] = await tx
+    .select({ id: sentAlerts.id })
+    .from(sentAlerts)
+    .where(and(eq(sentAlerts.kind, kind), eq(sentAlerts.entityId, entityId)))
+    .limit(1);
+  return row !== undefined;
+}
+
+async function recordAlertSent(tenantId: string, kind: string, entityId: string): Promise<void> {
+  await withTenant(tenantId, (tx) =>
+    tx.insert(sentAlerts).values({ tenantId, kind, entityId }).onConflictDoNothing(),
+  );
+}
+
 async function tenantInfo(tenantId: string) {
   const { db } = await import('@/db/client');
   const [tenant] = await db
@@ -97,6 +118,9 @@ async function tenantInfo(tenantId: string) {
 export async function processAtMissingRegister(data: AtMissingRegisterJob): Promise<void> {
   const tenant = await tenantInfo(data.tenantId);
   const mail = await withTenant(data.tenantId, async (tx) => {
+    // one alert per arrived booking, durable across BullMQ job eviction
+    if (await alertAlreadySent(tx, 'at-missing-register', data.bookingId)) return null;
+
     const [booking] = await tx
       .select({ label: bookings.label, arrivedAt: bookings.arrivedAt })
       .from(bookings)
@@ -121,12 +145,18 @@ export async function processAtMissingRegister(data: AtMissingRegisterJob): Prom
       checkinUrl: `${appBaseUrl()}/${tenant.slug}/checkin`,
     });
   });
-  if (mail) await sendMail(mail);
+  if (mail) {
+    await sendMail(mail);
+    await recordAlertSent(data.tenantId, 'at-missing-register', data.bookingId);
+  }
 }
 
 export async function processCzEscalation(data: CzEscalationJob): Promise<void> {
   const tenant = await tenantInfo(data.tenantId);
   const mail = await withTenant(data.tenantId, async (tx) => {
+    // one escalation email per stay, durable across BullMQ job eviction
+    if (await alertAlreadySent(tx, 'cz-escalation', data.guestId)) return null;
+
     const [guest] = await tx
       .select({ firstName: guests.firstName, lastName: guests.lastName })
       .from(guests)
@@ -150,5 +180,8 @@ export async function processCzEscalation(data: CzEscalationJob): Promise<void> 
       registerUrl: `${appBaseUrl()}/${tenant.slug}/register`,
     });
   });
-  if (mail) await sendMail(mail);
+  if (mail) {
+    await sendMail(mail);
+    await recordAlertSent(data.tenantId, 'cz-escalation', data.guestId);
+  }
 }

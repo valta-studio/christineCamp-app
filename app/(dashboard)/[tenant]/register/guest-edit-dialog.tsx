@@ -22,6 +22,8 @@ import {
 } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
+import type { GuestDraft } from '@/lib/compliance';
+import { engineFor } from '@/lib/compliance';
 import { AT_GENDERS, DOCUMENT_TYPES, documentTypeLabel } from '@/lib/schemas/checkin';
 import type { GuestUpdateActionResult } from './actions';
 import { getGuestDetails, updateGuest } from './actions';
@@ -54,6 +56,7 @@ export function GuestEditDialog({
   guestId,
   guestName,
   country,
+  timezone,
   purposeCodes,
   nationalities,
 }: {
@@ -63,6 +66,7 @@ export function GuestEditDialog({
   guestId: string;
   guestName: string;
   country: 'AT' | 'CZ';
+  timezone: string;
   purposeCodes: Array<{ code: string; name: string }>;
   nationalities: Array<{ code: string; name: string }>;
 }) {
@@ -80,6 +84,31 @@ export function GuestEditDialog({
   function set<K extends keyof FieldsState>(key: K, value: string) {
     setFields((f) => (f ? { ...f, [key]: value } : f));
   }
+
+  // Statutory requiredness comes from the compliance engine (Hard Rule 4) —
+  // e.g. CZE nationals at a CZ tenant are exempt from the police-report
+  // fields (purpose of stay, departure date), so the form must not force them.
+  const requiredFields = useMemo(() => {
+    if (!fields) return new Set<string>();
+    const draft: GuestDraft = {
+      nationality: fields.nationality,
+      documentType: fields.documentType,
+      documentNumber: fields.documentNumber,
+      firstName: fields.firstName,
+      lastName: fields.lastName,
+      birthDate: fields.birthDate,
+      gender: null,
+      homeAddress: {},
+      arrivalDate: fields.arrivalDate,
+      departureDate: fields.departureDate || null,
+    };
+    return new Set(
+      engineFor(country)
+        .requiredFields(draft, { timezone })
+        .filter((f) => f.required)
+        .map((f) => f.field),
+    );
+  }, [country, timezone, fields]);
 
   // Fetch fresh on every open — an edit may have been saved in between. Open
   // state is owned by the parent (the row's actions menu triggers it), so the
@@ -283,7 +312,7 @@ export function GuestEditDialog({
                     <Field name="purposeCode">
                       <FieldLabel>{tCheckin('purposeCode')}</FieldLabel>
                       <Select
-                        required
+                        required={requiredFields.has('purposeCode')}
                         data-testid="edit-purposeCode"
                         items={purposeItems}
                         placeholder={tCommon('select')}
@@ -323,7 +352,7 @@ export function GuestEditDialog({
                 <Field name="homeAddress.postalCode">
                   <FieldLabel>{tCheckin('postalCode')}</FieldLabel>
                   <Input
-                    required={country === 'AT'}
+                    required={requiredFields.has('homeAddress.postalCode')}
                     data-testid="edit-postalCode"
                     value={fields.addressPostalCode}
                     onChange={(e) => set('addressPostalCode', e.target.value)}
@@ -355,7 +384,7 @@ export function GuestEditDialog({
                 <Field name="departureDate">
                   <FieldLabel>{tCheckin('departureDate')}</FieldLabel>
                   <DatePicker
-                    required={country === 'CZ'}
+                    required={requiredFields.has('departureDate')}
                     data-testid="edit-departureDate"
                     min={fields.arrivalDate || undefined}
                     value={fields.departureDate}

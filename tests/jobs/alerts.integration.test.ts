@@ -27,6 +27,7 @@ import {
 const MAILPIT = process.env.MAILPIT_API ?? 'http://mailpit:8025';
 
 const CZ_GUEST = '00000000-0000-4000-8000-0000000000c1';
+const CZ_PREARRIVAL_GUEST = '00000000-0000-4000-8000-0000000000c2';
 const AT_BOOKING = '00000000-0000-4000-8000-0000000000d1';
 
 // Arrival Fri 2026-07-17 → escalation Tue 21, due Wed 22 (no holidays in range).
@@ -60,7 +61,8 @@ beforeAll(async () => {
     deadlineAlertsQueue.obliterate({ force: true }),
   ]);
 
-  // CZ tenant (B): unreported German guest
+  // CZ tenant (B): unreported German guest, accommodated (registered) on
+  // arrival — the dispatcher must never pick up unregistered pre-arrival rows
   await adminDb.insert(guests).values({
     id: CZ_GUEST,
     tenantId: TENANT_B,
@@ -71,6 +73,21 @@ beforeAll(async () => {
     firstName: 'Dieter',
     birthDate: '1980-01-01',
     arrivalDate: CZ_ARRIVAL,
+    registeredAt: new Date('2026-07-17T10:00:00Z'),
+  });
+  // CZ tenant (B): pre-arrival self-check-in (registered_at null) — §101 duty
+  // only arises after accommodation, so the scan must never dispatch this one
+  await adminDb.insert(guests).values({
+    id: CZ_PREARRIVAL_GUEST,
+    tenantId: TENANT_B,
+    documentType: 'P',
+    documentNumber: 'C654321',
+    nationality: 'DEU',
+    lastName: 'Vorab',
+    firstName: 'Greta',
+    birthDate: '1985-02-02',
+    arrivalDate: CZ_ARRIVAL,
+    registeredAt: null,
   });
 
   // AT tenant (A): booking arrived 21h ago, no register entry
@@ -107,6 +124,12 @@ describe('CZ report dispatcher scan (fake clock)', () => {
       `cz-escalation_${TENANT_B}_${CZ_GUEST}_${CZ_ARRIVAL}`,
     );
     expect(escalation).toBeUndefined();
+
+    // never a submission for a guest who has not been accommodated yet
+    const prearrival = await reportDispatchQueue.getJob(
+      `submit_${TENANT_B}_${CZ_PREARRIVAL_GUEST}_${CZ_ARRIVAL}`,
+    );
+    expect(prearrival).toBeUndefined();
   });
 
   it('enqueues exactly one escalation once T-1 working day is reached', async () => {

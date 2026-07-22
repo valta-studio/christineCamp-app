@@ -18,6 +18,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import type { GuestDraft } from '@/lib/compliance';
+import { engineFor } from '@/lib/compliance';
 import type { DocumentReadResult } from '@/lib/mrz';
 import { parseMrz } from '@/lib/mrz';
 import { AT_GENDERS, DOCUMENT_TYPES, documentTypeFromMrz } from '@/lib/schemas/checkin';
@@ -37,6 +39,7 @@ export type CheckinPrefill = {
 type Props = {
   tenantSlug: string;
   country: 'AT' | 'CZ';
+  timezone: string;
   purposeCodes: Array<{ code: string; name: string }>;
   nationalities: Array<{ code: string; name: string }>;
   prefill?: CheckinPrefill | null;
@@ -87,7 +90,14 @@ const EMPTY: FieldsState = {
   purposeCode: '',
 };
 
-export function CheckinForm({ tenantSlug, country, purposeCodes, nationalities, prefill }: Props) {
+export function CheckinForm({
+  tenantSlug,
+  country,
+  timezone,
+  purposeCodes,
+  nationalities,
+  prefill,
+}: Props) {
   const t = useTranslations('checkin');
   const tc = useTranslations('common');
   const td = useTranslations('documentTypes');
@@ -207,6 +217,30 @@ export function CheckinForm({ tenantSlug, country, purposeCodes, nationalities, 
     if (!result || result.ok || !result.fieldErrors) return undefined;
     return Object.fromEntries(result.fieldErrors.map((fe) => [fe.field, fe.message]));
   }, [result]);
+
+  // Statutory requiredness comes from the compliance engine (Hard Rule 4) —
+  // e.g. CZE nationals at a CZ tenant are exempt from the police-report
+  // fields (purpose of stay, departure date), so the form must not force them.
+  const requiredFields = useMemo(() => {
+    const draft: GuestDraft = {
+      nationality: fields.nationality,
+      documentType: fields.documentType,
+      documentNumber: fields.documentNumber,
+      firstName: fields.firstName,
+      lastName: fields.lastName,
+      birthDate: fields.birthDate,
+      gender: null,
+      homeAddress: {},
+      arrivalDate: fields.arrivalDate,
+      departureDate: fields.departureDate || null,
+    };
+    return new Set(
+      engineFor(country)
+        .requiredFields(draft, { timezone })
+        .filter((f) => f.required)
+        .map((f) => f.field),
+    );
+  }, [country, timezone, fields]);
 
   const genderItems = AT_GENDERS.map((g) => ({ value: g, label: t(`genders.${g}`) }));
   const purposeItems = purposeCodes.map((p) => ({ value: p.code, label: `${p.code} — ${p.name}` }));
@@ -345,7 +379,7 @@ export function CheckinForm({ tenantSlug, country, purposeCodes, nationalities, 
             <Field name="purposeCode">
               <FieldLabel>{t('purposeCode')}</FieldLabel>
               <Select
-                required
+                required={requiredFields.has('purposeCode')}
                 items={purposeItems}
                 placeholder={tc('select')}
                 value={fields.purposeCode || null}
@@ -380,7 +414,7 @@ export function CheckinForm({ tenantSlug, country, purposeCodes, nationalities, 
         <Field name="homeAddress.postalCode">
           <FieldLabel>{t('postalCode')}</FieldLabel>
           <Input
-            required={country === 'AT'}
+            required={requiredFields.has('homeAddress.postalCode')}
             value={fields.addressPostalCode}
             onChange={(e) => set('addressPostalCode', e.target.value)}
           />
@@ -410,7 +444,7 @@ export function CheckinForm({ tenantSlug, country, purposeCodes, nationalities, 
         <Field name="departureDate">
           <FieldLabel>{t('departureDate')}</FieldLabel>
           <DatePicker
-            required={country === 'CZ'}
+            required={requiredFields.has('departureDate')}
             min={fields.arrivalDate || undefined}
             value={fields.departureDate}
             onValueChange={(value) => set('departureDate', value)}

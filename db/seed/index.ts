@@ -4,7 +4,7 @@ import postgres from 'postgres';
 import { auth } from '@/lib/auth/auth';
 import * as schema from '../schema';
 import { CZ_HOLIDAYS } from './data/cz-holidays';
-import { ALPHA3_TO_ALPHA2 } from './data/iso-3166-alpha3';
+import { ALPHA3_TO_ALPHA2, SPECIAL_NATIONALITIES } from './data/iso-3166-alpha3';
 
 // Idempotent demo/reference seed (task 0.6). Runs as the migrator role — the
 // trusted fixture path deliberately bypasses RLS. Demo users are created via
@@ -98,12 +98,16 @@ async function main() {
     de: new Intl.DisplayNames(['de'], { type: 'region' }),
     cs: new Intl.DisplayNames(['cs'], { type: 'region' }),
   };
-  const nationalityRows = Object.entries(ALPHA3_TO_ALPHA2).map(([alpha3, alpha2]) => ({
-    code: alpha3,
-    nameEn: displayNames.en.of(alpha2) ?? alpha3,
-    nameDe: displayNames.de.of(alpha2) ?? alpha3,
-    nameCs: displayNames.cs.of(alpha2) ?? alpha3,
-  }));
+  const nationalityRows = [
+    ...Object.entries(ALPHA3_TO_ALPHA2).map(([alpha3, alpha2]) => ({
+      code: alpha3,
+      nameEn: displayNames.en.of(alpha2) ?? alpha3,
+      nameDe: displayNames.de.of(alpha2) ?? alpha3,
+      nameCs: displayNames.cs.of(alpha2) ?? alpha3,
+    })),
+    // ICAO MRZ-only codes (stateless, refugee, …) — no ISO region behind them
+    ...Object.entries(SPECIAL_NATIONALITIES).map(([code, names]) => ({ code, ...names })),
+  ];
   for (const row of nationalityRows) {
     await db
       .insert(schema.nationalities)

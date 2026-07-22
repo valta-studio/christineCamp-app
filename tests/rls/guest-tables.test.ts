@@ -7,6 +7,7 @@ import {
   guests,
   policeReports,
   retentionJobs,
+  sentAlerts,
   taxRecords,
 } from '@/db/schema';
 import { withTenant } from '@/db/with-tenant';
@@ -61,6 +62,11 @@ beforeAll(async () => {
       entity: 'guest',
       entityId: guestId,
       deleteAfter: '2033-07-01',
+    });
+    await adminDb.insert(sentAlerts).values({
+      tenantId,
+      kind: 'at-missing-register',
+      entityId: guestId,
     });
   }
 });
@@ -122,6 +128,14 @@ describe('guest-domain tenant isolation', () => {
       entity: 'guest',
       entity_id: tenantId === TENANT_A ? GUEST_A : GUEST_B,
       delete_after: '2033-01-01',
+    }));
+  });
+
+  it('sent_alerts', async () => {
+    await assertTenantIsolation({ tableName: 'sent_alerts' }, (tenantId) => ({
+      tenant_id: tenantId,
+      kind: 'cz-escalation',
+      entity_id: tenantId === TENANT_A ? GUEST_A : GUEST_B,
     }));
   });
 

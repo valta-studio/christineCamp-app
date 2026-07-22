@@ -24,6 +24,8 @@ export type RegisterRow = {
   departureDate: string | null;
   actualDepartureDate: string | null;
   checkedOut: boolean;
+  /** Pre-arrival self-check-in: no statutory clocks until reception confirms. */
+  pendingArrival: boolean;
   deadlines: Deadline[];
 };
 
@@ -121,6 +123,14 @@ export function RegisterTable({
         header: t('status'),
         cell: ({ row }) => (
           <span className="flex flex-wrap gap-1">
+            {row.original.pendingArrival && (
+              <span
+                data-testid="badge-pending-arrival"
+                className="status-pill bg-sky-100 text-sky-800 ring-1 ring-inset ring-sky-200"
+              >
+                {t('badges.pendingArrival')}
+              </span>
+            )}
             {row.original.deadlines.map((d) => (
               <span
                 key={d.kind}

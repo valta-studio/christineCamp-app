@@ -1,4 +1,4 @@
-import { and, asc, inArray, lt, sql } from 'drizzle-orm';
+import { and, asc, inArray, isNotNull, lt, sql } from 'drizzle-orm';
 import { coTravelers, guests, taxRates } from '@/db/schema';
 import type { TenantTx } from '@/db/with-tenant';
 import type { TaxRatePeriod } from './engine';
@@ -31,6 +31,9 @@ export async function loadStatementInputs(
     .from(guests)
     .where(
       and(
+        // only completed register entries: a pre-arrival self-check-in whose
+        // booking never arrived (registered_at null) is not a taxable stay
+        isNotNull(guests.registeredAt),
         lt(guests.arrivalDate, endExclusiveISO),
         // effective departure after month start, or still open-ended
         sql`(coalesce(${guests.actualDepartureDate}, ${guests.departureDate}) > ${startISO}

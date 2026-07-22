@@ -128,7 +128,8 @@
         "due-soon": "Report due",
         "overdue": "Report overdue",
         "done": "Reported"
-      }
+      },
+      "pendingArrival": "Awaiting arrival"
     },
     "guestDetails": "Guest details",
     "issuingState": "Issuing state",
@@ -479,6 +480,12 @@
       "residence_permit": "Residence permit",
       "visa": "Visa",
       "other": "Other"
+    },
+    "errors": {
+      "invalid-token": "This check-in link is not valid or has expired. Please contact the campsite reception.",
+      "mrz-rejected": "The document could not be verified — please enter the details manually.",
+      "compliance": "Some required details are missing or invalid — please check the highlighted fields.",
+      "duplicate-guest": "This guest has already been checked in for this booking."
     }
   },
   "signup": {

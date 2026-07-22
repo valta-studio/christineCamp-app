@@ -128,7 +128,8 @@
         "due-soon": "Hlášení k odeslání",
         "overdue": "Hlášení po lhůtě",
         "done": "Nahlášeno"
-      }
+      },
+      "pendingArrival": "Čeká na příjezd"
     },
     "guestDetails": "Detail hosta",
     "issuingState": "Stát vydání",
@@ -479,6 +480,12 @@
       "residence_permit": "Povolení k pobytu",
       "visa": "Vízum",
       "other": "Jiné"
+    },
+    "errors": {
+      "invalid-token": "Tento odkaz pro check-in není platný nebo vypršel. Obraťte se prosím na recepci kempu.",
+      "mrz-rejected": "Doklad se nepodařilo ověřit — zadejte prosím údaje ručně.",
+      "compliance": "Některé povinné údaje chybí nebo jsou neplatné — zkontrolujte prosím označená pole.",
+      "duplicate-guest": "Tento host je již pro tuto rezervaci odbaven."
     }
   },
   "signup": {

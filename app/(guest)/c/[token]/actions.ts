@@ -1,8 +1,9 @@
 'use server';
 
 import { randomUUID } from 'node:crypto';
-import { eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { bookings, coTravelers as coTravelersTable, guests, tenants } from '@/db/schema';
+import type { TenantTx } from '@/db/with-tenant';
 import { withTenant } from '@/db/with-tenant';
 import { audit } from '@/lib/audit';
 import { parseCheckinToken } from '@/lib/checkin-token';
@@ -10,7 +11,7 @@ import type { FieldError, GuestDraft } from '@/lib/compliance';
 import { engineFor } from '@/lib/compliance';
 import { parseMrz } from '@/lib/mrz';
 import { SelfCheckInSchema } from '@/lib/schemas/self-checkin';
-import { putSignature, signatureObjectKey } from '@/lib/storage/s3';
+import { deleteSignature, putSignature, signatureObjectKey } from '@/lib/storage/s3';
 
 /** Audit actor for records created by the guest through a pre-arrival link. */
 const GUEST_ACTOR = 'guest:self-checkin';
@@ -110,6 +111,31 @@ export async function submitSelfCheckin(rawInput: unknown): Promise<SelfCheckInR
     };
   }
 
+  // Duplicate guard: the link stays valid until the end of the stay, so a
+  // re-opened wizard (or a flaky-connection double-submit) can resubmit the
+  // same person. Same document number on the same booking = already checked
+  // in; the "check in another" flow is for further guests with their own
+  // documents.
+  const alreadyCheckedIn = async (tx: TenantTx) => {
+    const [existing] = await tx
+      .select({ id: guests.id })
+      .from(guests)
+      .where(
+        and(
+          eq(guests.bookingId, booking.id),
+          sql`lower(${guests.documentNumber}) = lower(${input.documentNumber})`,
+        ),
+      )
+      .limit(1);
+    return existing !== undefined;
+  };
+  const duplicateResult: SelfCheckInResult = {
+    ok: false,
+    code: 'duplicate-guest',
+    message: 'This guest has already been checked in for this booking',
+  };
+  if (await withTenant(token.tenantId, alreadyCheckedIn)) return duplicateResult;
+
   const guestId = randomUUID();
 
   // Object-storage I/O stays OUTSIDE withTenant (no pooled tx across S3 I/O).
@@ -124,7 +150,10 @@ export async function submitSelfCheckin(rawInput: unknown): Promise<SelfCheckInR
     .requiredFields(draft, { timezone: tenant.timezone })
     .some((f) => f.reason === 'meldezettel-required');
 
-  await withTenant(token.tenantId, async (tx) => {
+  const inserted = await withTenant(token.tenantId, async (tx) => {
+    // re-check inside the transaction — two parallel submits can both pass
+    // the pre-check above
+    if (await alreadyCheckedIn(tx)) return false;
     await tx.insert(guests).values({
       id: guestId,
       tenantId: token.tenantId,
@@ -178,7 +207,14 @@ export async function submitSelfCheckin(rawInput: unknown): Promise<SelfCheckInR
         signature: { from: null, to: signatureKey !== null },
       },
     });
+    return true;
   });
+
+  if (!inserted) {
+    // lost the race after uploading — don't leave the orphaned signature behind
+    if (signatureKey) await deleteSignature(signatureKey);
+    return duplicateResult;
+  }
 
   return { ok: true };
 }

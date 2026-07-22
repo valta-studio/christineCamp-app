@@ -2,7 +2,7 @@ import { and, count, desc, eq, gte, ilike, lte, or } from 'drizzle-orm';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { getNationalities, getPurposeCodes } from '@/db/reference';
+import { getCzHolidays, getNationalities, getPurposeCodes } from '@/db/reference';
 import { Button } from '@/components/ui/button';
 import { DatePicker } from '@/components/ui/date-picker';
 import { Field } from '@/components/ui/field';
@@ -46,6 +46,9 @@ export default async function RegisterPage({
     ctx.country === 'CZ'
       ? (await getPurposeCodes()).map((p) => ({ code: p.code, name: p.nameEn }))
       : [];
+  // seeded holiday calendar for the CZ working-day deadline clock
+  const czHolidaySet = ctx.country === 'CZ' ? await getCzHolidays() : undefined;
+  const holidays = czHolidaySet && czHolidaySet.size > 0 ? czHolidaySet : undefined;
   const nationalities = (await getNationalities()).map((n) => ({
     code: n.code,
     name: locale === 'de' ? n.nameDe : locale === 'cs' ? n.nameCs : n.nameEn,
@@ -95,16 +98,23 @@ export default async function RegisterPage({
     departureDate: guest.departureDate,
     actualDepartureDate: guest.actualDepartureDate,
     checkedOut: guest.checkedOutAt !== null,
-    deadlines: engine.deadlines(
-      {
-        arrivalAt: guest.arrivalAt,
-        registeredAt: guest.registeredAt,
-        reportedAt,
-        nationality: guest.nationality,
-        arrivalDate: guest.arrivalDate,
-      },
-      { timezone: ctx.timezone, now },
-    ),
+    // Pre-arrival self-check-ins (registered_at null) have no running clocks:
+    // arrival_at is only the wizard-submission instant, and the statutory
+    // duties (AT 24h entry, CZ police report) start at the real arrival.
+    pendingArrival: guest.registeredAt === null,
+    deadlines:
+      guest.registeredAt === null
+        ? []
+        : engine.deadlines(
+            {
+              arrivalAt: guest.arrivalAt,
+              registeredAt: guest.registeredAt,
+              reportedAt,
+              nationality: guest.nationality,
+              arrivalDate: guest.arrivalDate,
+            },
+            { timezone: ctx.timezone, now, holidays },
+          ),
   }));
 
   return (

@@ -4,8 +4,8 @@ import { and, eq, isNull } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { bookings, guests } from '@/db/schema';
+import { audit } from '@/lib/audit';
 import { mutate } from '@/lib/mutate';
-import { toDateISO } from '@/lib/time';
 
 const MarkArrivedSchema = z.object({ bookingId: z.string().uuid() });
 
@@ -32,18 +32,38 @@ export async function markArrived(tenantSlug: string, rawInput: unknown) {
         if (booking.status === 'cancelled') throw new Error('booking is cancelled');
 
         const now = new Date();
-        const todayISO = toDateISO(now, ctx.timezone);
 
         await tx
           .update(bookings)
           .set({ status: 'arrived', arrivedAt: now })
           .where(eq(bookings.id, input.bookingId));
 
+        // arrival_date (the guest-declared statutory stay start) is preserved:
+        // silently restamping it with the confirm-click date would shift the
+        // CZ working-day deadline (e.g. a confirmation just after midnight).
+        // Corrections go through the audited guest edit dialog instead.
         const registered = await tx
           .update(guests)
-          .set({ arrivalAt: now, arrivalDate: todayISO, registeredAt: now, updatedAt: now })
+          .set({ arrivalAt: now, registeredAt: now, updatedAt: now })
           .where(and(eq(guests.bookingId, input.bookingId), isNull(guests.registeredAt)))
           .returning({ id: guests.id });
+
+        // Hard Rule 7: each completed register entry is a guest-record
+        // mutation and gets its own audit row (the pipeline's audit row
+        // covers only the booking status change).
+        for (const g of registered) {
+          await audit(tx, {
+            tenantId: ctx.tenantId,
+            actorUserId: ctx.userId,
+            action: 'guest.registered',
+            entity: 'guest',
+            entityId: g.id,
+            diff: {
+              registeredAt: { from: null, to: now.toISOString() },
+              arrivalAt: { from: null, to: now.toISOString() },
+            },
+          });
+        }
 
         return {
           result: registered.map((g) => g.id),

@@ -128,7 +128,8 @@
         "due-soon": "Meldung fällig",
         "overdue": "Meldung überfällig",
         "done": "Gemeldet"
-      }
+      },
+      "pendingArrival": "Anreise ausstehend"
     },
     "guestDetails": "Gastdetails",
     "issuingState": "Ausstellender Staat",
@@ -479,6 +480,12 @@
       "residence_permit": "Aufenthaltstitel",
       "visa": "Visum",
       "other": "Sonstiges"
+    },
+    "errors": {
+      "invalid-token": "Dieser Check-in-Link ist ungültig oder abgelaufen. Bitte wenden Sie sich an die Rezeption.",
+      "mrz-rejected": "Das Dokument konnte nicht geprüft werden — bitte geben Sie die Daten manuell ein.",
+      "compliance": "Einige Pflichtangaben fehlen oder sind ungültig — bitte prüfen Sie die markierten Felder.",
+      "duplicate-guest": "Dieser Gast ist für diese Buchung bereits eingecheckt."
     }
   },
   "signup": {

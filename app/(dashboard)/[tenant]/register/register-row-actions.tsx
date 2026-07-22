@@ -106,6 +106,7 @@ export function RegisterRowActions({
         guestId={guestId}
         guestName={guestName}
         country={country}
+        timezone={timezone}
         purposeCodes={purposeCodes}
         nationalities={nationalities}
       />

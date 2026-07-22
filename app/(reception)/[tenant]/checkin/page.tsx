@@ -74,6 +74,7 @@ export default async function CheckinPage({
       <CheckinForm
         tenantSlug={tenant}
         country={ctx.country}
+        timezone={ctx.timezone}
         purposeCodes={purposeCodes.map((p) => ({ code: p.code, name: p.nameEn }))}
         nationalities={nationalities}
         prefill={prefill}

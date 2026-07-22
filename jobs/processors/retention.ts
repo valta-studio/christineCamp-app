@@ -141,34 +141,33 @@ export async function processRetentionDelete(
     .where(eq(tenants.id, data.tenantId));
   if (!tenant) throw new Error(`tenant ${data.tenantId} not found`);
 
-  // Signature image first: if object storage fails the job retries and the DB
-  // row survives; the reverse order could leave orphaned PII in the bucket.
-  const signatureKey = await withTenant(data.tenantId, async (tx) => {
-    const [guest] = await tx
-      .select({ signatureObjectKey: guests.signatureObjectKey })
-      .from(guests)
-      .where(eq(guests.id, data.guestId));
-    return guest?.signatureObjectKey ?? null;
-  });
-  if (signatureKey) await deleteSignature(signatureKey);
-
   await withTenant(data.tenantId, async (tx) => {
     const [guest] = await tx
       .select({
         arrivalDate: guests.arrivalDate,
         departureDate: guests.departureDate,
         actualDepartureDate: guests.actualDepartureDate,
+        signatureObjectKey: guests.signatureObjectKey,
       })
       .from(guests)
       .where(eq(guests.id, data.guestId));
     if (!guest) return; // already deleted (job retry / duplicate)
 
-    // re-verify at delete time — never trust a stale scan
+    // re-verify at delete time — never trust a stale scan. This MUST precede
+    // any destruction: stay dates may have moved the retention date into the
+    // future since scheduling, and the guest (incl. the statutory AT
+    // signature) must then survive untouched.
     const engine = engineFor(tenant.country);
     const lastEntry = lastEntryDateISO(guest);
     const deleteAfter = engine.retentionDate(lastEntry);
     const todayISO = toDateISO(now, tenant.timezone);
     if (todayISO <= deleteAfter) return;
+
+    // Signature image before the row deletes: if object storage fails, the
+    // transaction rolls back, the DB row survives and the job retries — no
+    // orphaned PII in the bucket, no half-deleted register entry.
+    const signatureKey = guest.signatureObjectKey;
+    if (signatureKey) await deleteSignature(signatureKey);
 
     const deletedTax = await tx
       .delete(taxRecords)
