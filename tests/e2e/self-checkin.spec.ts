@@ -5,6 +5,15 @@ import { drawSignature, signIn } from './helpers';
 // Task 2.5 AC: e2e with the scan SDK mocked (mock DocumentScanner = MRZ text);
 // fields land pre-filled on the reception screen; images never uploaded.
 
+function dateISO(daysFromToday: number): string {
+  return new Date(Date.now() + daysFromToday * 86_400_000).toISOString().slice(0, 10);
+}
+
+// relative stay dates: the check-in link expires at the end of the last stay
+// day, so hardcoded dates would rot the moment they pass
+const ARRIVAL = dateISO(0);
+const DEPARTURE = dateISO(3);
+
 const GUEST_MRZ = buildMrz({
   format: 'TD3',
   issuingState: 'DEU',
@@ -27,8 +36,8 @@ test('pre-arrival link → guest wizard → reception arrivals confirm → regis
   await page.goto('/camping-wachau/bookings');
   await page.getByTestId('new-booking').click();
   await page.getByTestId('booking-label').fill(bookingLabel);
-  await page.getByTestId('booking-arrival').fill('2026-07-17');
-  await page.getByTestId('booking-departure').fill('2026-07-20');
+  await page.getByTestId('booking-arrival').fill(ARRIVAL);
+  await page.getByTestId('booking-departure').fill(DEPARTURE);
   await page.getByTestId('create-booking').click();
 
   const row = page.getByTestId('booking-row').filter({ hasText: bookingLabel });
@@ -65,14 +74,15 @@ test('pre-arrival link → guest wizard → reception arrivals confirm → regis
   await birthDate.focus();
   await expect(birthDate).toHaveValue('5/5/1990');
 
-  // AT-required remainder: gender, address, departure
+  // AT-required remainder: gender, address, departure. The guest page follows
+  // the browser locale (en in Playwright), so option labels are English here.
   await page.getByTestId('f-gender').click();
-  await page.getByRole('option', { name: 'weiblich' }).click();
+  await page.getByRole('option', { name: 'Female' }).click();
   await page.getByTestId('f-street').fill('Musterweg 1');
   await page.getByTestId('f-city').fill('Berlin');
   await page.getByTestId('f-postal').fill('10115');
   await page.getByTestId('f-addressCountry').fill('Deutschland');
-  await page.getByTestId('f-departureDate').fill('2026-07-20');
+  await page.getByTestId('f-departureDate').fill(DEPARTURE);
   await page.getByTestId('to-family').click();
 
   // family member row
@@ -132,8 +142,8 @@ test('send link by email → guest opens it; cancelling kills the link', async (
   await page.goto('/camping-wachau/bookings');
   await page.getByTestId('new-booking').click();
   await page.getByTestId('booking-label').fill(bookingLabel);
-  await page.getByTestId('booking-arrival').fill('2026-07-17');
-  await page.getByTestId('booking-departure').fill('2026-07-20');
+  await page.getByTestId('booking-arrival').fill(ARRIVAL);
+  await page.getByTestId('booking-departure').fill(DEPARTURE);
   await page.locator('input[name="guestEmail"]').fill(guestEmail);
   await page.getByTestId('create-booking').click();
 

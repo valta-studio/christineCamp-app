@@ -135,7 +135,8 @@ test('AT print sheet shows all mandatory fields and the inlined signature', asyn
   for (const value of values) {
     await expect(page.locator('dd').filter({ hasText: value }).first()).toBeVisible();
   }
-  await expect(page.locator('dd', { hasText: /^P$/ })).toBeVisible(); // document type
+  // document type renders as the translated label, not the raw MRZ code
+  await expect(page.locator('dd', { hasText: /^Passport$/ })).toBeVisible();
 
   // co-traveler row: name + DOB
   await expect(page.getByText('E2E-PRINT-KID')).toBeVisible();
