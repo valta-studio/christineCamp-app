@@ -1,15 +1,30 @@
 import { expect, test } from '@playwright/test';
 import postgres from 'postgres';
+import { buildMonthGrid } from '@/lib/calendar/month-grid';
 import { signIn } from './helpers';
 
 // A fixed future month keeps chips deterministic regardless of the run date.
 const MONTH = '2027-05';
 
-// Leftovers from earlier runs stack onto the same dates and would push this
-// run's chip into the "+N more" overflow — clear them first.
+// Any stay overlapping the visible grid competes for the same lanes (MAX_LANES)
+// and can bury this run's chip in the "+N more" overflow. Two sources stack up:
+// this spec's own calendar-chip leftovers, and — less obviously — open-ended
+// bookings (departure_date null) other specs leave behind (e.g. filters.spec's
+// E2E-FILTER-*), which render as stays spanning EVERY future month, so the
+// fixed month is never clean on its own. Clear our leftovers outright, and
+// bound any test booking that starts before the grid but reaches into it so the
+// month opens with empty lanes. (departure_date only — arrival/status are
+// untouched, and those specs recreate their fixtures anyway.)
 test.beforeAll(async () => {
   const client = postgres(process.env.MIGRATE_DATABASE_URL!, { max: 1 });
+  const grid = buildMonthGrid(MONTH);
   await client`delete from bookings where label like 'E2E calendar-chip %'`;
+  await client`
+    update bookings
+    set departure_date = arrival_date
+    where label like 'E2E%'
+      and arrival_date < ${grid.gridStartISO}
+      and (departure_date is null or departure_date >= ${grid.gridStartISO})`;
   await client.end();
 });
 
