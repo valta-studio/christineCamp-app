@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  marketing:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build marketing image
+        run: docker compose build marketing
+
+      - name: Check Astro project
+        run: docker compose run --rm --no-deps marketing pnpm check
+
+      - name: Build static marketing site
+        run: >-
+          docker compose run --rm --no-deps
+          -e APP_URL=https://app.example.test
+          -e SITE_URL=https://campreg.example.test
+          marketing pnpm build
+
+      - name: Smoke-test generated pages
+        run: >-
+          docker compose run --rm --no-deps
+          -e APP_URL=https://app.example.test
+          -e SITE_URL=https://campreg.example.test
+          marketing pnpm test:smoke
+
+      - name: Test responsive marketing site
+        run: >-
+          docker compose run --rm --no-deps
+          -e APP_URL=https://app.example.test
+          -e SITE_URL=https://campreg.example.test
+          marketing pnpm test:e2e
+
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare env
+        run: cp .env.example .env
+
+      - name: Build app image
+        run: docker compose build app
+
+      - name: Start backing services
+        run: docker compose up -d postgres redis minio minio-init
+
+      - name: Lint
+        run: docker compose run --rm --no-deps app pnpm lint
+
+      - name: Typecheck
+        run: docker compose run --rm --no-deps app pnpm typecheck
+
+      - name: Unit tests
+        run: docker compose run --rm --no-deps app pnpm test
+
+      - name: Migrate
+        run: docker compose run --rm migrate
+
+      - name: RLS tests
+        run: docker compose run --rm --no-deps app pnpm test:rls
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare env
+        run: cp .env.example .env
+
+      - name: Start full stack
+        run: docker compose up -d --build
+
+      - name: Migrate + seed
+        run: |
+          docker compose run --rm migrate
+          docker compose exec -T app pnpm db:seed
+
+      - name: E2E tests
+        run: docker compose exec -T app pnpm test:e2e
+
+      - name: Dump logs on failure
+        if: failure()
+        run: docker compose logs

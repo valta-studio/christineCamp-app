@@ -1,0 +1,64 @@
+---
+interface Props {
+  label?: string;
+  compact?: boolean;
+}
+
+const { label = 'CampReg', compact = false } = Astro.props;
+---
+
+<span class:list={['brand', { compact }]}>
+  <span class="mark" aria-hidden="true">
+    <svg viewBox="0 0 32 32" fill="none">
+      <circle cx="23.5" cy="8.5" r="3" fill="#f5d98d"></circle>
+      <path
+        d="M5.5 24.5 14.2 9l5.2 9.2 2.1-3.7 5 10H5.5Z"
+        fill="currentColor"
+        fill-opacity=".2"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linejoin="round"></path>
+      <path d="m10.8 24.5 3.4-6.1 3.4 6.1" stroke="currentColor" stroke-width="1.7"></path>
+    </svg>
+  </span>
+  <span class="wordmark">{label}</span>
+</span>
+
+<style>
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.72rem;
+    color: var(--camp-950);
+    font-family: var(--font-display);
+    font-size: 1.18rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+
+  .mark {
+    display: grid;
+    width: 2.5rem;
+    height: 2.5rem;
+    place-items: center;
+    border-radius: 0.78rem;
+    background: var(--camp-800);
+    color: white;
+    box-shadow: 0 6px 18px rgb(13 30 23 / 18%);
+  }
+
+  .mark svg {
+    width: 1.78rem;
+    height: 1.78rem;
+  }
+
+  .compact .mark {
+    width: 2.2rem;
+    height: 2.2rem;
+  }
+
+  .compact .mark svg {
+    width: 1.58rem;
+    height: 1.58rem;
+  }
+</style>

@@ -1,0 +1,128 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: Georgia, 'Times New Roman', serif;
+
+  --color-camp-50: #f1f7f3;
+  --color-camp-100: #dcece1;
+  --color-camp-200: #b9dac4;
+  --color-camp-300: #8fc1a1;
+  --color-camp-400: #5d9f78;
+  --color-camp-500: #397d58;
+  --color-camp-600: #286345;
+  --color-camp-700: #214f39;
+  --color-camp-800: #1d4031;
+  --color-camp-900: #193529;
+  --color-camp-950: #0d1e17;
+}
+
+body {
+  @apply bg-[#f5f6f1] text-neutral-900 antialiased;
+  min-height: 100vh;
+  background-image:
+    radial-gradient(circle at 8% 0%, rgb(220 236 225 / 55%), transparent 25rem),
+    radial-gradient(circle at 92% 4%, rgb(250 240 215 / 50%), transparent 22rem);
+  background-attachment: fixed;
+}
+
+::selection {
+  background: #b9dac4;
+  color: #0d1e17;
+}
+
+button,
+a,
+input,
+textarea,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a,
+input,
+textarea,
+select,
+[tabindex] {
+  @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-camp-600;
+}
+
+/* Layered so plain Tailwind utilities (incl. responsive variants) can override
+   these helpers — unlayered rules would silently win over every utility. */
+@layer components {
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+/* Row title inside responsive tables: bold sans in the desktop grid,
+   display type on the phone card layout. */
+.card-title {
+  @apply font-semibold text-neutral-950 max-lg:font-display max-lg:text-lg max-lg:leading-tight max-lg:tracking-tight;
+}
+
+.page-title {
+  @apply font-display text-3xl font-semibold leading-tight text-neutral-950 md:text-[2rem];
+}
+
+.section-title {
+  @apply font-display text-xl font-semibold text-neutral-900;
+}
+
+.surface-card {
+  @apply rounded-2xl border border-black/[0.07] bg-white/90 shadow-[0_1px_2px_rgba(20,50,38,0.04),0_10px_28px_rgba(20,50,38,0.05)];
+}
+
+.form-panel {
+  @apply rounded-2xl border border-black/[0.07] bg-white/90 p-4 shadow-[0_1px_2px_rgba(20,50,38,0.04),0_10px_28px_rgba(20,50,38,0.05)] md:p-5;
+}
+
+.table-panel {
+  @apply overflow-hidden rounded-2xl border border-black/[0.07] bg-white/90 shadow-[0_1px_2px_rgba(20,50,38,0.04),0_10px_28px_rgba(20,50,38,0.04)];
+}
+
+.data-table-header-row {
+  @apply border-b border-neutral-200 bg-neutral-50/80 text-left;
+}
+
+.data-table-header-cell {
+  @apply px-3 py-2.5 text-[0.68rem] font-bold uppercase tracking-[0.09em] text-neutral-500;
+}
+
+.data-table-row {
+  @apply border-b border-neutral-100 transition-colors last:border-0 hover:bg-camp-50/45;
+}
+
+.data-table-cell {
+  @apply px-3 py-2.5 align-middle text-[0.8125rem];
+}
+
+.data-table-empty {
+  @apply px-3 py-10 text-center text-sm text-neutral-500;
+}
+
+.status-pill {
+  @apply inline-flex items-center rounded-full px-2 py-0.5 text-[0.68rem] font-semibold;
+}
+
+.icon-button {
+  @apply inline-flex size-8 items-center justify-center rounded-lg border border-neutral-200 bg-white text-neutral-500 shadow-sm transition hover:border-camp-200 hover:bg-camp-50 hover:text-camp-800 disabled:opacity-50 data-popup-open:border-camp-200 data-popup-open:bg-camp-50 data-popup-open:text-camp-800;
+}
+
+.menu-popup {
+  @apply min-w-48 origin-[var(--transform-origin)] rounded-xl border border-black/[0.07] bg-white p-1 text-sm text-neutral-900 shadow-[0_1px_2px_rgba(20,50,38,0.06),0_12px_32px_rgba(20,50,38,0.14)] transition-[transform,opacity] duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 data-starting-style:scale-95;
+}
+
+.menu-item {
+  @apply flex w-full cursor-default items-center gap-2.5 rounded-lg px-2.5 py-2 text-left font-medium text-neutral-700 outline-none select-none data-highlighted:bg-camp-50 data-highlighted:text-camp-900 data-disabled:pointer-events-none data-disabled:opacity-40;
+}
+
+.menu-item-danger {
+  @apply text-red-600 data-highlighted:bg-red-50 data-highlighted:text-red-700;
+}
+
+.menu-separator {
+  @apply my-1 h-px bg-neutral-100;
+}
+}

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+  <title id="title">CampReg guest register</title>
+  <desc id="desc">A fictional guest register with on-time and registered statuses.</desc>
+  <rect width="1200" height="760" fill="#f6f7f2"/>
+  <rect width="1200" height="92" fill="#fff"/>
+  <path d="M0 91.5h1200" stroke="#dfe5df"/>
+  <rect x="42" y="24" width="44" height="44" rx="13" fill="#173b2c"/>
+  <circle cx="72" cy="34" r="3.5" fill="#f5d98d"/>
+  <path d="m51 58 9-18 7 13 3-5 7 10H51Z" fill="#fff" fill-opacity=".16" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
+  <text x="101" y="44" fill="#172019" font-family="Georgia, serif" font-size="18" font-weight="700">Riverside Camp</text>
+  <text x="101" y="61" fill="#8a928c" font-family="Arial, sans-serif" font-size="8" font-weight="700" letter-spacing="2">CAMPREG</text>
+  <g fill="#5e6761" font-family="Arial, sans-serif" font-size="12">
+    <text x="42" y="87" fill="#173b2c" font-weight="700">Guest register</text><text x="143" y="87">Check-in</text><text x="216" y="87">Bookings</text><text x="289" y="87">Arrivals</text><text x="356" y="87">Tasks</text><text x="411" y="87">Tourist tax</text><text x="498" y="87">Statistics</text>
+  </g>
+  <rect x="38" y="76" width="96" height="16" rx="8" fill="#eff6f1"/>
+
+  <text x="54" y="159" fill="#172019" font-family="Georgia, serif" font-size="30" font-weight="700">Guest register</text>
+  <rect x="54" y="190" width="1092" height="92" rx="18" fill="#fff" stroke="#e0e4e0"/>
+  <g fill="#687169" font-family="Arial, sans-serif" font-size="9" font-weight="700" letter-spacing=".6"><text x="76" y="217">SEARCH</text><text x="462" y="217">ARRIVAL FROM</text><text x="674" y="217">ARRIVAL TO</text></g>
+  <rect x="76" y="230" width="360" height="34" rx="9" fill="#fff" stroke="#dce1dd"/>
+  <text x="90" y="251" fill="#a0a7a1" font-family="Arial, sans-serif" font-size="11">Search guests…</text>
+  <rect x="462" y="230" width="188" height="34" rx="9" fill="#fff" stroke="#dce1dd"/><rect x="674" y="230" width="188" height="34" rx="9" fill="#fff" stroke="#dce1dd"/>
+  <text x="478" y="251" fill="#a0a7a1" font-family="Arial, sans-serif" font-size="11">dd / mm / yyyy</text><text x="690" y="251" fill="#a0a7a1" font-family="Arial, sans-serif" font-size="11">dd / mm / yyyy</text>
+  <rect x="882" y="230" width="78" height="34" rx="9" fill="#173b2c"/><text x="906" y="251" fill="#fff" font-family="Arial, sans-serif" font-size="11" font-weight="700">Filter</text>
+
+  <rect x="54" y="311" width="1092" height="376" rx="18" fill="#fff" stroke="#e0e4e0"/>
+  <path d="M54 356h1092M54 421h1092M54 486h1092M54 551h1092M54 616h1092" stroke="#edf0ed"/>
+  <g fill="#788079" font-family="Arial, sans-serif" font-size="9" font-weight="700" letter-spacing=".7"><text x="76" y="339">GUEST</text><text x="357" y="339">DOCUMENT</text><text x="570" y="339">NATIONALITY</text><text x="715" y="339">STAY</text><text x="930" y="339">STATUS</text></g>
+  <g font-family="Arial, sans-serif" font-size="12">
+    <g transform="translate(0 0)"><text x="76" y="384" fill="#172019" font-weight="700">NOVÁKOVÁ, ANNA</text><text x="76" y="402" fill="#286345" font-size="10" font-weight="700">View details</text><text x="357" y="389" fill="#4f5952">Passport · PX000214</text><text x="570" y="389" fill="#4f5952">CZE</text><text x="715" y="389" fill="#4f5952">12 Aug → 16 Aug</text><rect x="930" y="371" width="92" height="23" rx="12" fill="#d9f7e8"/><text x="946" y="387" fill="#11734c" font-size="10" font-weight="700">Registered</text></g>
+    <g transform="translate(0 65)"><text x="76" y="384" fill="#172019" font-weight="700">BERGER, LUKAS</text><text x="76" y="402" fill="#286345" font-size="10" font-weight="700">View details</text><text x="357" y="389" fill="#4f5952">ID card · IA004830</text><text x="570" y="389" fill="#4f5952">AUT</text><text x="715" y="389" fill="#4f5952">13 Aug → 20 Aug</text><rect x="930" y="371" width="96" height="23" rx="12" fill="#f0f2f0"/><text x="946" y="387" fill="#465048" font-size="10" font-weight="700">Entry on time</text></g>
+    <g transform="translate(0 130)"><text x="76" y="384" fill="#172019" font-weight="700">KELLER, MIA</text><text x="76" y="402" fill="#286345" font-size="10" font-weight="700">View details</text><text x="357" y="389" fill="#4f5952">Passport · CU009172</text><text x="570" y="389" fill="#4f5952">DEU</text><text x="715" y="389" fill="#4f5952">14 Aug → 18 Aug</text><rect x="930" y="371" width="92" height="23" rx="12" fill="#d9f7e8"/><text x="946" y="387" fill="#11734c" font-size="10" font-weight="700">Registered</text></g>
+    <g transform="translate(0 195)"><text x="76" y="384" fill="#172019" font-weight="700">SVOBODA, DAVID</text><text x="76" y="402" fill="#286345" font-size="10" font-weight="700">View details</text><text x="357" y="389" fill="#4f5952">ID card · IC006541</text><text x="570" y="389" fill="#4f5952">CZE</text><text x="715" y="389" fill="#4f5952">15 Aug → 17 Aug</text><rect x="930" y="371" width="92" height="23" rx="12" fill="#d9f7e8"/><text x="946" y="387" fill="#11734c" font-size="10" font-weight="700">Registered</text></g>
+    <g transform="translate(0 260)"><text x="76" y="384" fill="#172019" font-weight="700">FISCHER, EMMA</text><text x="76" y="402" fill="#286345" font-size="10" font-weight="700">View details</text><text x="357" y="389" fill="#4f5952">Passport · PD001325</text><text x="570" y="389" fill="#4f5952">DEU</text><text x="715" y="389" fill="#4f5952">15 Aug → 22 Aug</text><rect x="930" y="371" width="96" height="23" rx="12" fill="#f0f2f0"/><text x="946" y="387" fill="#465048" font-size="10" font-weight="700">Entry on time</text></g>
+  </g>
+</svg>

@@ -1,0 +1,276 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CampMark from './CampMark.astro';
+import { content, localeNames, localePath, locales, type Locale } from '../i18n/content';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = content[locale];
+const appOrigin = import.meta.env.APP_URL ?? 'http://localhost:3000';
+const signupUrl = new URL('/signup', appOrigin).href;
+const loginUrl = new URL('/login', appOrigin).href;
+const year = new Date().getUTCFullYear();
+---
+
+<BaseLayout locale={locale}>
+  <a class="skip-link" href="#main">{copy.nav.product}</a>
+
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="logo-link" href={localePath(locale)} aria-label="CampReg home">
+        <CampMark />
+      </a>
+
+      <nav class="desktop-nav" aria-label={copy.nav.menu}>
+        <a href="#product">{copy.nav.product}</a>
+        <a href="#workflow">{copy.nav.workflow}</a>
+        <a href="#countries">{copy.nav.countries}</a>
+        <a href="#trust">{copy.nav.trust}</a>
+      </nav>
+
+      <div class="header-actions">
+        <details class="language-menu">
+          <summary aria-label={copy.nav.language}>
+            <span>{locale.toUpperCase()}</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"></path></svg>
+          </summary>
+          <div class="language-popover">
+            {locales.map((item) => (
+              <a href={localePath(item)} lang={item} aria-current={item === locale ? 'page' : undefined}>
+                {localeNames[item]}
+              </a>
+            ))}
+          </div>
+        </details>
+        <a class="text-link desktop-action" href={loginUrl}>{copy.nav.signIn}</a>
+        <a class="button button-small desktop-action" href={signupUrl}>{copy.nav.register}</a>
+
+        <details class="mobile-menu">
+          <summary aria-label={copy.nav.menu}>
+            <span></span><span></span><span></span>
+          </summary>
+          <nav aria-label={copy.nav.menu}>
+            <a href="#product">{copy.nav.product}</a>
+            <a href="#workflow">{copy.nav.workflow}</a>
+            <a href="#countries">{copy.nav.countries}</a>
+            <a href="#trust">{copy.nav.trust}</a>
+            <a href={loginUrl}>{copy.nav.signIn}</a>
+            <a class="button" href={signupUrl}>{copy.nav.register}</a>
+          </nav>
+        </details>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero section-pad">
+      <div class="hero-orbit orbit-one" aria-hidden="true"></div>
+      <div class="hero-orbit orbit-two" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy reveal">
+          <p class="eyebrow"><span></span>{copy.hero.eyebrow}</p>
+          <h1>{copy.hero.title}</h1>
+          <p class="hero-body">{copy.hero.body}</p>
+          <div class="hero-actions">
+            <a class="button" href={signupUrl}>{copy.hero.primary}</a>
+            <a class="button button-quiet" href="#workflow">
+              {copy.hero.secondary}
+              <span aria-hidden="true">↓</span>
+            </a>
+          </div>
+          <ul class="proof-list" aria-label="CampReg highlights">
+            {copy.hero.proof.map((item) => <li>{item}</li>)}
+          </ul>
+        </div>
+
+        <div class="hero-visual reveal reveal-late">
+          <div class="sun" aria-hidden="true"></div>
+          <div class="mountain-lines" aria-hidden="true">
+            <svg viewBox="0 0 420 190" fill="none">
+              <path d="M0 181 104 62l61 68 56-86 111 137H0Z"></path>
+              <path d="m140 181 80-98 82 98"></path>
+              <path d="M0 181h420"></path>
+            </svg>
+          </div>
+          <picture class="product-shot hero-shot">
+            <source srcset="/images/bookings-preview.webp" type="image/webp" />
+            <img src="/images/bookings-preview.svg" alt={copy.hero.imageAlt} width="1440" height="900" />
+          </picture>
+          <div class="floating-note note-arrivals" aria-hidden="true">
+            <span class="status-dot"></span>
+            <strong>8</strong>
+            <span>{locale === 'de' ? 'Anreisen heute' : locale === 'cs' ? 'dnešní příjezdy' : 'arrivals today'}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="outcomes" aria-label="Benefits">
+      <div class="container outcome-grid">
+        {copy.outcomes.map((outcome) => (
+          <div class="outcome">
+            <strong>{outcome.value}</strong>
+            <span>{outcome.label}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="section-pad product-section" id="product">
+      <div class="container">
+        <div class="section-heading centered">
+          <p class="eyebrow"><span></span>{copy.product.eyebrow}</p>
+          <h2>{copy.product.title}</h2>
+          <p>{copy.product.body}</p>
+        </div>
+        <div class="feature-grid">
+          {copy.product.features.map((feature, index) => (
+            <article class:list={['feature-card', { featured: index === 0 || index === 3 }]}>
+              <span class="feature-number">{feature.number}</span>
+              <h3>{feature.title}</h3>
+              <p>{feature.body}</p>
+              <small>{feature.accent}</small>
+              {index === 0 && (
+                <div class="mini-bookings" aria-hidden="true">
+                  <span><i></i><b>Forest View · 18</b><em>Ready</em></span>
+                  <span><i></i><b>River Pitch · 07</b><em>Expected</em></span>
+                </div>
+              )}
+              {index === 3 && (
+                <div class="mini-chart" aria-hidden="true">
+                  {[42, 58, 51, 76, 88, 70, 94, 83, 64, 71, 55, 46].map((height) => (
+                    <i style={`--height:${height}%`}></i>
+                  ))}
+                </div>
+              )}
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section-pad workflow-section" id="workflow">
+      <div class="container workflow-grid">
+        <div class="workflow-copy">
+          <div class="section-heading">
+            <p class="eyebrow light"><span></span>{copy.workflow.eyebrow}</p>
+            <h2>{copy.workflow.title}</h2>
+          </div>
+          <ol class="workflow-steps">
+            {copy.workflow.steps.map((step) => (
+              <li>
+                <span>{step.number}</span>
+                <div><h3>{step.title}</h3><p>{step.body}</p></div>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div class="workflow-visual">
+          <div class="warm-halo" aria-hidden="true"></div>
+          <picture class="product-shot register-shot">
+            <source srcset="/images/register-preview.webp" type="image/webp" />
+            <img src="/images/register-preview.svg" alt={copy.workflow.imageAlt} width="1200" height="760" loading="lazy" />
+          </picture>
+          <div class="floating-note note-complete" aria-hidden="true">
+            <span class="check">✓</span>
+            <span>{locale === 'de' ? 'Eintrag vollständig' : locale === 'cs' ? 'Záznam je kompletní' : 'Record complete'}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-pad countries-section" id="countries">
+      <div class="container">
+        <div class="section-heading split-heading">
+          <div>
+            <p class="eyebrow"><span></span>{copy.countries.eyebrow}</p>
+            <h2>{copy.countries.title}</h2>
+          </div>
+          <p>{copy.countries.body}</p>
+        </div>
+        <div class="country-grid">
+          {[copy.countries.at, copy.countries.cz].map((country) => (
+            <article class="country-card">
+              <div class="country-topline">
+                <span>{country.label}</span>
+                <strong>{country.name}</strong>
+              </div>
+              <h3>{country.title}</h3>
+              <ul>
+                {country.points.map((point) => <li><span aria-hidden="true">✓</span>{point}</li>)}
+              </ul>
+            </article>
+          ))}
+        </div>
+        <p class="country-note">{copy.countries.note}</p>
+      </div>
+    </section>
+
+    <section class="section-pad trust-section" id="trust">
+      <div class="container trust-grid">
+        <div class="trust-intro">
+          <p class="eyebrow"><span></span>{copy.trust.eyebrow}</p>
+          <h2>{copy.trust.title}</h2>
+          <p>{copy.trust.body}</p>
+          <div class="lock-illustration" aria-hidden="true">
+            <svg viewBox="0 0 180 170" fill="none">
+              <circle cx="90" cy="85" r="78"></circle>
+              <circle cx="90" cy="85" r="56"></circle>
+              <rect x="56" y="73" width="68" height="55" rx="15"></rect>
+              <path d="M71 73V58c0-12 8-22 19-22s19 10 19 22v15M90 94v14"></path>
+            </svg>
+          </div>
+        </div>
+        <div class="trust-list">
+          {copy.trust.items.map((item, index) => (
+            <article>
+              <span>0{index + 1}</span>
+              <div><h3>{item.title}</h3><p>{item.body}</p></div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section-pad final-cta">
+      <div class="container cta-panel">
+        <div class="cta-art" aria-hidden="true">
+          <div class="cta-sun"></div>
+          <svg viewBox="0 0 450 180" fill="none">
+            <path d="M0 170 98 65l62 67 52-83 109 121H0Z"></path>
+            <path d="m157 170 55-70 57 70"></path>
+            <path d="M0 170h450"></path>
+          </svg>
+        </div>
+        <div class="cta-copy">
+          <p class="eyebrow light"><span></span>{copy.cta.eyebrow}</p>
+          <h2>{copy.cta.title}</h2>
+          <p>{copy.cta.body}</p>
+          <div class="hero-actions">
+            <a class="button button-light" href={signupUrl}>{copy.cta.primary}</a>
+            <a class="text-link light-link" href={loginUrl}>{copy.cta.secondary} <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <CampMark compact />
+        <p>{copy.footer.tagline}</p>
+      </div>
+      <div class="footer-languages" aria-label={copy.nav.language}>
+        {locales.map((item) => (
+          <a href={localePath(item)} lang={item} aria-current={item === locale ? 'page' : undefined}>{localeNames[item]}</a>
+        ))}
+      </div>
+      <a class="top-link" href="#top">{copy.footer.top} ↑</a>
+    </div>
+    <div class="container footer-bottom">© {year} {copy.footer.copyright}</div>
+  </footer>
+</BaseLayout>

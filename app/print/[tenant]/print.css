@@ -1,0 +1,17 @@
+/* Statutory print sheets are A4 with a fixed margin regardless of browser defaults. */
+@page {
+  size: A4;
+  margin: 12mm;
+}
+
+/* Borders/section rules must survive the browser's "save ink" default. */
+.print-sheet {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+@media print {
+  body {
+    background: white;
+  }
+}

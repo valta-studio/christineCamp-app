@@ -1,0 +1,24 @@
+FROM node:22-slim
+
+WORKDIR /site
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends ca-certificates \
+  && rm -rf /var/lib/apt/lists/* \
+  && corepack enable \
+  && corepack prepare pnpm@9.15.9 --activate
+
+COPY package.json pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile \
+  && cp pnpm-lock.yaml node_modules/.lockfile-snapshot
+
+RUN pnpm exec playwright install --with-deps chromium
+
+COPY docker-entrypoint.sh /usr/local/bin/marketing-entrypoint
+RUN chmod +x /usr/local/bin/marketing-entrypoint
+
+COPY . .
+
+EXPOSE 4321
+ENTRYPOINT ["marketing-entrypoint"]
+CMD ["pnpm", "dev", "--host", "0.0.0.0"]
