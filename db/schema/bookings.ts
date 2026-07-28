@@ -28,9 +28,11 @@ export const bookings = pgTable(
     reservationNumber: text('reservation_number'),
     arrivalDate: date('arrival_date').notNull(),
     departureDate: date('departure_date'),
-    // expected number of guests in the party at booking time; optional —
-    // walk-ins and phone bookings may leave it unknown
-    partySize: integer('party_size'),
+    // expected party composition at booking time; each count optional —
+    // walk-ins and phone bookings may leave them unknown
+    adults: integer('adults'),
+    children: integer('children'),
+    pets: integer('pets'),
     // expected local time of arrival (time-of-day, no timezone); the tenant
     // timezone applies. Optional — captured as an arrival hint for reception
     arrivalTime: time('arrival_time'),
@@ -43,6 +45,8 @@ export const bookings = pgTable(
     // where the pre-arrival self-check-in link is sent; optional — walk-ins
     // and phone bookings have none
     guestEmail: text('guest_email'),
+    // ISO 3166-1 alpha-3; picks the language of guest-facing mail (default en)
+    guestNationality: text('guest_nationality'),
     // free-form internal note for reception (pitch preferences, arrival hints);
     // never shown to the guest
     note: text('note'),

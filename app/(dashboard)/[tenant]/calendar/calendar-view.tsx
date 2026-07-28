@@ -5,6 +5,7 @@ import { Plus } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { cn } from '@/components/ui/cn';
+import type { SelectOption } from '@/components/ui/select';
 import type { CalendarStay, StaySegment } from '@/lib/calendar/month-grid';
 import { buildMonthGrid, layoutStays, occupancyByDay } from '@/lib/calendar/month-grid';
 import { addDaysToDateISO, eachDateISO, formatDateISO } from '@/lib/time';
@@ -41,6 +42,7 @@ export function CalendarView({
   bookings,
   timezone,
   accommodationTypes,
+  nationalities,
 }: {
   tenantSlug: string;
   month: string;
@@ -48,6 +50,7 @@ export function CalendarView({
   bookings: CalendarBooking[];
   timezone: string;
   accommodationTypes: string[];
+  nationalities: SelectOption[];
 }) {
   const t = useTranslations('calendar');
   const locale = useLocale();
@@ -335,6 +338,7 @@ export function CalendarView({
         key={newBookingDate ?? 'none'}
         tenantSlug={tenantSlug}
         accommodationTypes={accommodationTypes}
+        nationalities={nationalities}
         showTrigger={false}
         open={newBookingDate !== null}
         onOpenChange={(open) => {
@@ -350,6 +354,7 @@ export function CalendarView({
           label={details.label}
           timezone={timezone}
           accommodationTypes={accommodationTypes}
+          nationalities={nationalities}
           showTrigger={false}
           open
           onOpenChange={(open) => {

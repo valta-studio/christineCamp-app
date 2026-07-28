@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { bookings } from '@/db/schema';
 import { withTenant } from '@/db/with-tenant';
+import { accommodationTypeLabel } from '@/lib/accommodation-types';
 import { getTenantContext } from '@/lib/auth/context';
 import { buildAccommodationBreakdown } from '@/lib/stats/accommodation';
 import { buildMonthlyStats, OTHER_NATIONALITY } from '@/lib/stats/monthly';
@@ -28,6 +29,7 @@ export default async function StatisticsPage({
 
   const t = await getTranslations('statistics');
   const tCommon = await getTranslations('common');
+  const tTypes = await getTranslations('settings.accommodationSuggestions');
   const locale = await getLocale();
   const currency = currencyForCountry(ctx.country);
 
@@ -66,8 +68,12 @@ export default async function StatisticsPage({
     return {
       stats: buildMonthlyStats(inputs.stays, inputs.rates, month),
       bookingMix: bookingMix ?? { expected: 0, arrived: 0, cancelled: 0 },
+      // Localize before aggregating so a built-in type stored under two
+      // language labels (e.g. "Zelt" and "Stan") folds into one row.
       accommodation: buildAccommodationBreakdown(
-        accommodationRows.map((r) => r.accommodationTypes),
+        accommodationRows.map((r) =>
+          r.accommodationTypes.map((type) => accommodationTypeLabel(type, tTypes)),
+        ),
       ),
     };
   });

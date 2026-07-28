@@ -1,6 +1,6 @@
 import { and, count, desc, eq, gte, ilike, isNull, lte, or, sql } from 'drizzle-orm';
 import { notFound } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
 import { DatePicker } from '@/components/ui/date-picker';
 import { Field } from '@/components/ui/field';
@@ -11,6 +11,7 @@ import { Select } from '@/components/ui/select';
 import { bookings, guests } from '@/db/schema';
 import { withTenant } from '@/db/with-tenant';
 import { getTenantContext } from '@/lib/auth/context';
+import { nationalityOptions } from '@/lib/nationality-options';
 import { paginate } from '@/lib/pagination';
 import { toDateISO } from '@/lib/time';
 import { NewBookingDialog } from './booking-controls';
@@ -44,6 +45,7 @@ export default async function BookingsPage({
     ? (status as StatusFilter)
     : 'all';
   const t = await getTranslations('bookings');
+  const nationalities = await nationalityOptions(await getLocale());
 
   const basePath = `/${tenant}/bookings`;
   const filterParams = {
@@ -115,6 +117,7 @@ export default async function BookingsPage({
         <NewBookingDialog
           tenantSlug={tenant}
           accommodationTypes={ctx.settings.accommodationTypes ?? []}
+          nationalities={nationalities}
         />
       </div>
 
@@ -176,6 +179,7 @@ export default async function BookingsPage({
         tenantSlug={tenant}
         timezone={ctx.timezone}
         accommodationTypes={ctx.settings.accommodationTypes ?? []}
+        nationalities={nationalities}
       />
       <TablePagination basePath={basePath} params={filterParams} slice={slice} />
     </div>

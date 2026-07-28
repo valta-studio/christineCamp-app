@@ -225,3 +225,38 @@ export function monthsBetween(startISO: string, endISO: string): number {
   }
   return months;
 }
+
+/**
+ * Parses free-form time-of-day input into canonical `HH:MM` (24h), or null.
+ * Accepts `9`, `9:30`, `09.30`, `9h30`, `930`, `2130`, and an optional
+ * am/pm suffix (`9:30pm`, `12 AM`). Timezone-free by design — a time-of-day
+ * is a wall-clock hint, not an instant.
+ */
+export function parseTimeOfDay(input: string): string | null {
+  const match = /^\s*(\d{1,4})(?:[:.h ](\d{1,2}))?\s*(?:([ap])\.?m?\.?)?\s*$/i.exec(input);
+  if (!match) return null;
+  const first = match[1] as string;
+
+  let hours: number;
+  let minutes: number;
+  if (match[2] !== undefined) {
+    hours = Number(first);
+    minutes = Number(match[2]);
+  } else if (first.length <= 2) {
+    hours = Number(first);
+    minutes = 0;
+  } else {
+    // bare "930" / "2130" — the trailing two digits are minutes
+    hours = Number(first.slice(0, -2));
+    minutes = Number(first.slice(-2));
+  }
+
+  const meridiem = match[3]?.toLowerCase();
+  if (meridiem !== undefined) {
+    if (hours < 1 || hours > 12) return null;
+    if (meridiem === 'p' && hours !== 12) hours += 12;
+    if (meridiem === 'a' && hours === 12) hours = 0;
+  }
+  if (hours > 23 || minutes > 59) return null;
+  return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+}

@@ -7,10 +7,10 @@ import {
   type ColumnDef,
   type Row,
 } from '@tanstack/react-table';
-import { useLocale, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 import { documentTypeLabel } from '@/lib/schemas/checkin';
-import { formatDateISO } from '@/lib/time';
+import { formatDateISO, toDateISO } from '@/lib/time';
 import { ArrivedButton } from './arrived-button';
 import { ReservationDetailsDialog } from './reservation-details-dialog';
 
@@ -20,6 +20,8 @@ export type ArrivalRow = {
   arrivalDate: string;
   departureDate: string | null;
   arrived: boolean;
+  /** ISO instant the party was confirmed arrived; null while still expected. */
+  arrivedAt: string | null;
   guests: Array<{
     id: string;
     lastName: string;
@@ -38,12 +40,21 @@ function cellFor(row: Row<ArrivalRow>, id: string) {
   return cell ? flexRender(cell.column.columnDef.cell, cell.getContext()) : null;
 }
 
-export function ArrivalsTable({ rows, tenantSlug }: { rows: ArrivalRow[]; tenantSlug: string }) {
+export function ArrivalsTable({
+  rows,
+  tenantSlug,
+  timezone,
+}: {
+  rows: ArrivalRow[];
+  tenantSlug: string;
+  timezone: string;
+}) {
   const t = useTranslations('arrivals');
   const tBookings = useTranslations('bookings');
   const tDocuments = useTranslations('documentTypes');
   const tCommon = useTranslations('common');
   const locale = useLocale();
+  const format = useFormatter();
 
   const columns = useMemo<Array<ColumnDef<ArrivalRow>>>(
     () => [
@@ -145,6 +156,28 @@ export function ArrivalsTable({ rows, tenantSlug }: { rows: ArrivalRow[]; tenant
           ),
       },
       {
+        id: 'arrivedAt',
+        header: tBookings('arrivedAt'),
+        cell: ({ row }) => {
+          const arrivedAt = row.original.arrivedAt;
+          if (!arrivedAt) return <span className="text-neutral-400">—</span>;
+          const instant = new Date(arrivedAt);
+          // The board can list several arrival days, and a party may be
+          // confirmed on a different day than booked — show the date too then.
+          const onBookedDay = toDateISO(instant, timezone) === row.original.arrivalDate;
+          return (
+            <span className="whitespace-nowrap text-neutral-600">
+              {format.dateTime(instant, { timeStyle: 'short', timeZone: timezone })}
+              {!onBookedDay && (
+                <span className="ml-1 text-xs text-neutral-400">
+                  {format.dateTime(instant, { dateStyle: 'short', timeZone: timezone })}
+                </span>
+              )}
+            </span>
+          );
+        },
+      },
+      {
         id: 'action',
         header: '',
         cell: ({ row }) =>
@@ -160,7 +193,7 @@ export function ArrivalsTable({ rows, tenantSlug }: { rows: ArrivalRow[]; tenant
           ),
       },
     ],
-    [t, tBookings, tDocuments, tCommon, locale, tenantSlug],
+    [t, tBookings, tDocuments, tCommon, locale, format, timezone, tenantSlug],
   );
 
   const table = useReactTable({
@@ -186,7 +219,7 @@ export function ArrivalsTable({ rows, tenantSlug }: { rows: ArrivalRow[]; tenant
     >
       <div
         role="row"
-        className="data-table-header-row hidden grid-cols-[minmax(9rem,0.85fr)_minmax(20rem,2fr)_minmax(9rem,0.85fr)_minmax(8rem,0.7fr)_minmax(10rem,1fr)] lg:grid"
+        className="data-table-header-row hidden grid-cols-[minmax(9rem,0.85fr)_minmax(18rem,2fr)_minmax(9rem,0.85fr)_minmax(8rem,0.7fr)_minmax(6rem,0.5fr)_minmax(10rem,1fr)] lg:grid"
       >
         {table
           .getHeaderGroups()
@@ -206,7 +239,7 @@ export function ArrivalsTable({ rows, tenantSlug }: { rows: ArrivalRow[]; tenant
             key={row.id}
             role="row"
             data-testid="arrival-booking"
-            className="surface-card overflow-hidden p-4 transition hover:border-camp-200 lg:grid lg:grid-cols-[minmax(9rem,0.85fr)_minmax(20rem,2fr)_minmax(9rem,0.85fr)_minmax(8rem,0.7fr)_minmax(10rem,1fr)] lg:items-center lg:rounded-none lg:border-0 lg:border-b lg:border-neutral-100 lg:bg-transparent lg:p-0 lg:text-[0.8125rem] lg:shadow-none lg:last:border-0 lg:hover:bg-camp-50/45"
+            className="surface-card overflow-hidden p-4 transition hover:border-camp-200 lg:grid lg:grid-cols-[minmax(9rem,0.85fr)_minmax(18rem,2fr)_minmax(9rem,0.85fr)_minmax(8rem,0.7fr)_minmax(6rem,0.5fr)_minmax(10rem,1fr)] lg:items-center lg:rounded-none lg:border-0 lg:border-b lg:border-neutral-100 lg:bg-transparent lg:p-0 lg:text-[0.8125rem] lg:shadow-none lg:last:border-0 lg:hover:bg-camp-50/45"
           >
             <div role="cell" className="lg:px-3 lg:py-2.5">
               {cellFor(row, 'booking')}
@@ -231,6 +264,12 @@ export function ArrivalsTable({ rows, tenantSlug }: { rows: ArrivalRow[]; tenant
                   {tBookings('status')}
                 </span>
                 {cellFor(row, 'status')}
+              </div>
+              <div role="cell" className="lg:px-3 lg:py-2.5">
+                <span className="mb-1.5 block text-[0.68rem] font-bold uppercase tracking-wide text-neutral-400 lg:hidden">
+                  {tBookings('arrivedAt')}
+                </span>
+                {cellFor(row, 'arrivedAt')}
               </div>
             </div>
 

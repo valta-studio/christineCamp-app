@@ -15,7 +15,7 @@ import { sendMail } from '@/lib/mail';
 import type { AtMissingRegisterJob, CzEscalationJob } from '../queues';
 import { deadlineAlertsQueue } from '../queues';
 import { atMissingRegisterEmail, czEscalationEmail, localeForCountry } from '../emails';
-import { ownerManagerEmails } from '../recipients';
+import { alertRecipients } from '../recipients';
 
 /** What the planner needs to know about an arrived booking (DB-free). */
 export type AtBookingState = {
@@ -117,7 +117,7 @@ async function tenantInfo(tenantId: string) {
 
 export async function processAtMissingRegister(data: AtMissingRegisterJob): Promise<void> {
   const tenant = await tenantInfo(data.tenantId);
-  const mail = await withTenant(data.tenantId, async (tx) => {
+  const outcome = await withTenant(data.tenantId, async (tx) => {
     // one alert per arrived booking, durable across BullMQ job eviction
     if (await alertAlreadySent(tx, 'at-missing-register', data.bookingId)) return null;
 
@@ -135,25 +135,31 @@ export async function processAtMissingRegister(data: AtMissingRegisterJob): Prom
       .limit(1);
     if (registered) return null;
 
-    const to = await ownerManagerEmails(tx, data.tenantId);
-    return atMissingRegisterEmail({
-      to,
-      locale: localeForCountry(tenant.country),
-      bookingLabel: booking.label,
-      arrivedAtISO: booking.arrivedAt.toISOString(),
-      tenantName: tenant.name,
-      checkinUrl: `${appBaseUrl()}/${tenant.slug}/checkin`,
-    });
+    // suppressed by tenant notification settings: still ledgered below, so
+    // re-enabling the alert later never emails stale incidents
+    const to = await alertRecipients(tx, data.tenantId, 'at-missing-register');
+    if (to === null) return { mail: null };
+
+    return {
+      mail: await atMissingRegisterEmail({
+        to,
+        locale: localeForCountry(tenant.country),
+        bookingLabel: booking.label,
+        arrivedAtISO: booking.arrivedAt.toISOString(),
+        tenantName: tenant.name,
+        checkinUrl: `${appBaseUrl()}/${tenant.slug}/checkin`,
+      }),
+    };
   });
-  if (mail) {
-    await sendMail(mail);
+  if (outcome) {
+    if (outcome.mail) await sendMail(outcome.mail);
     await recordAlertSent(data.tenantId, 'at-missing-register', data.bookingId);
   }
 }
 
 export async function processCzEscalation(data: CzEscalationJob): Promise<void> {
   const tenant = await tenantInfo(data.tenantId);
-  const mail = await withTenant(data.tenantId, async (tx) => {
+  const outcome = await withTenant(data.tenantId, async (tx) => {
     // one escalation email per stay, durable across BullMQ job eviction
     if (await alertAlreadySent(tx, 'cz-escalation', data.guestId)) return null;
 
@@ -170,18 +176,24 @@ export async function processCzEscalation(data: CzEscalationJob): Promise<void> 
       .where(eq(policeReports.guestId, data.guestId));
     if (reports.some((r) => ['exported', 'submitted', 'accepted'].includes(r.status))) return null;
 
-    const to = await ownerManagerEmails(tx, data.tenantId);
-    return czEscalationEmail({
-      to,
-      locale: localeForCountry(tenant.country),
-      guestName: `${guest.lastName}, ${guest.firstName}`,
-      dueDateISO: data.dueDateISO,
-      tenantName: tenant.name,
-      registerUrl: `${appBaseUrl()}/${tenant.slug}/register`,
-    });
+    // suppressed by tenant notification settings: still ledgered below, so
+    // re-enabling the alert later never emails stale incidents
+    const to = await alertRecipients(tx, data.tenantId, 'cz-escalation');
+    if (to === null) return { mail: null };
+
+    return {
+      mail: await czEscalationEmail({
+        to,
+        locale: localeForCountry(tenant.country),
+        guestName: `${guest.lastName}, ${guest.firstName}`,
+        dueDateISO: data.dueDateISO,
+        tenantName: tenant.name,
+        registerUrl: `${appBaseUrl()}/${tenant.slug}/register`,
+      }),
+    };
   });
-  if (mail) {
-    await sendMail(mail);
+  if (outcome) {
+    if (outcome.mail) await sendMail(outcome.mail);
     await recordAlertSent(data.tenantId, 'cz-escalation', data.guestId);
   }
 }

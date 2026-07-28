@@ -5,7 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { bookings, coTravelers, guests } from '@/db/schema';
 import { withTenant } from '@/db/with-tenant';
-import { localeForCountry } from '@/i18n/config';
+import { localeForNationality } from '@/i18n/config';
 import { getTenantContext } from '@/lib/auth/context';
 import { CreateBookingSchema, createBookingWork } from '@/lib/booking-create';
 import { checkinLinkExpiresAt, createCheckinToken } from '@/lib/checkin-token';
@@ -49,11 +49,19 @@ const UpdateBookingSchema = z
     label: z.string().trim().min(1).max(200).nullable(),
     arrivalDate: z.string().regex(ISO_DATE),
     departureDate: z.string().regex(ISO_DATE).nullable(),
-    partySize: z.number().int().min(1).max(999).nullable(),
+    adults: z.number().int().min(1).max(999).nullable(),
+    children: z.number().int().min(0).max(999).nullable(),
+    pets: z.number().int().min(0).max(99).nullable(),
     arrivalTime: z.string().regex(TIME_OF_DAY).nullable(),
     guestName: z.string().trim().min(1).max(200).nullable(),
     guestPhone: z.string().trim().min(1).max(50).nullable(),
     guestEmail: z.string().trim().email().nullable(),
+    guestNationality: z
+      .string()
+      .trim()
+      .regex(/^[A-Za-z]{3}$/)
+      .transform((v) => v.toUpperCase())
+      .nullable(),
     note: z.string().trim().min(1).max(2000).nullable(),
     accommodationTypes: z.array(z.string().trim().min(1).max(100)).max(50).default([]),
   })
@@ -77,11 +85,14 @@ export async function updateBooking(tenantSlug: string, rawInput: unknown) {
             reservationNumber: bookings.reservationNumber,
             arrivalDate: bookings.arrivalDate,
             departureDate: bookings.departureDate,
-            partySize: bookings.partySize,
+            adults: bookings.adults,
+            children: bookings.children,
+            pets: bookings.pets,
             arrivalTime: bookings.arrivalTime,
             guestName: bookings.guestName,
             guestPhone: bookings.guestPhone,
             guestEmail: bookings.guestEmail,
+            guestNationality: bookings.guestNationality,
             note: bookings.note,
             accommodationTypes: bookings.accommodationTypes,
             status: bookings.status,
@@ -103,11 +114,14 @@ export async function updateBooking(tenantSlug: string, rawInput: unknown) {
             label,
             arrivalDate: input.arrivalDate,
             departureDate: input.departureDate,
-            partySize: input.partySize,
+            adults: input.adults,
+            children: input.children,
+            pets: input.pets,
             arrivalTime: input.arrivalTime,
             guestName: input.guestName,
             guestPhone: input.guestPhone,
             guestEmail: input.guestEmail,
+            guestNationality: input.guestNationality,
             note: input.note,
             accommodationTypes: input.accommodationTypes,
             // an active self-check-in link's expiry follows the stay dates
@@ -130,11 +144,14 @@ export async function updateBooking(tenantSlug: string, rawInput: unknown) {
             label: before.label,
             arrivalDate: before.arrivalDate,
             departureDate: before.departureDate,
-            partySize: before.partySize,
+            adults: before.adults,
+            children: before.children,
+            pets: before.pets,
             arrivalTime: before.arrivalTime,
             guestName: before.guestName,
             guestPhone: before.guestPhone,
             guestEmail: before.guestEmail,
+            guestNationality: before.guestNationality,
             note: before.note,
             accommodationTypes: before.accommodationTypes,
           },
@@ -142,11 +159,14 @@ export async function updateBooking(tenantSlug: string, rawInput: unknown) {
             label,
             arrivalDate: input.arrivalDate,
             departureDate: input.departureDate,
-            partySize: input.partySize,
+            adults: input.adults,
+            children: input.children,
+            pets: input.pets,
             arrivalTime: input.arrivalTime,
             guestName: input.guestName,
             guestPhone: input.guestPhone,
             guestEmail: input.guestEmail,
+            guestNationality: input.guestNationality,
             note: input.note,
             accommodationTypes: input.accommodationTypes,
           },
@@ -307,6 +327,7 @@ export async function sendCheckinLink(tenantSlug: string, rawInput: unknown) {
             arrivalDate: bookings.arrivalDate,
             departureDate: bookings.departureDate,
             guestEmail: bookings.guestEmail,
+            guestNationality: bookings.guestNationality,
           })
           .from(bookings)
           .where(eq(bookings.id, input.bookingId));
@@ -333,6 +354,7 @@ export async function sendCheckinLink(tenantSlug: string, rawInput: unknown) {
             to: booking.guestEmail,
             label: booking.label,
             arrivalDate: booking.arrivalDate,
+            guestNationality: booking.guestNationality,
           },
           entityId: input.bookingId,
           // never the token or hash — only that a link went out, and where to
@@ -353,7 +375,8 @@ export async function sendCheckinLink(tenantSlug: string, rawInput: unknown) {
     await sendMail(
       await precheckinLinkEmail({
         to: [rotated.value.to],
-        locale: localeForCountry(tenantCtx.country),
+        // the guest's language, not the tenant's — default en when unknown
+        locale: localeForNationality(rotated.value.guestNationality),
         tenantName: tenantCtx.tenantName,
         bookingLabel: rotated.value.label,
         arrivalDate: rotated.value.arrivalDate,
@@ -400,13 +423,16 @@ export async function getBookingDetails(tenantSlug: string, rawInput: unknown) {
             label: bookings.label,
             arrivalDate: bookings.arrivalDate,
             departureDate: bookings.departureDate,
-            partySize: bookings.partySize,
+            adults: bookings.adults,
+            children: bookings.children,
+            pets: bookings.pets,
             arrivalTime: bookings.arrivalTime,
             status: bookings.status,
             source: bookings.source,
             guestName: bookings.guestName,
             guestPhone: bookings.guestPhone,
             guestEmail: bookings.guestEmail,
+            guestNationality: bookings.guestNationality,
             note: bookings.note,
             accommodationTypes: bookings.accommodationTypes,
             arrivedAt: bookings.arrivedAt,
@@ -463,13 +489,16 @@ export async function getBookingDetails(tenantSlug: string, rawInput: unknown) {
           label: booking.label,
           arrivalDate: booking.arrivalDate,
           departureDate: booking.departureDate,
-          partySize: booking.partySize,
+          adults: booking.adults,
+          children: booking.children,
+          pets: booking.pets,
           arrivalTime: booking.arrivalTime,
           status: booking.status,
           source: booking.source,
           guestName: booking.guestName,
           guestPhone: booking.guestPhone,
           guestEmail: booking.guestEmail,
+          guestNationality: booking.guestNationality,
           note: booking.note,
           accommodationTypes: booking.accommodationTypes,
           arrivedAt: booking.arrivedAt?.toISOString() ?? null,

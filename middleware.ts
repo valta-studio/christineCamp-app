@@ -15,9 +15,9 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // everything except: login, signup, invite links, auth API, the public
-    // API-key-authenticated API (/api/v1/*), guest self-check-in (/c/*),
-    // Next internals/static assets, and the root landing page
-    '/((?!login|signup|invite/|api/auth|api/v1/|c/|_next/|favicon\\.ico|$).*)',
+    // everything except: login, signup, password reset, invite links, auth API,
+    // the public API-key-authenticated API (/api/v1/*), guest self-check-in
+    // (/c/*), Next internals/static assets, and the root landing page
+    '/((?!login|signup|forgot-password|reset-password|invite/|api/auth|api/v1/|c/|_next/|favicon\\.ico|$).*)',
   ],
 };

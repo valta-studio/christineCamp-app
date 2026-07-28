@@ -1,6 +1,7 @@
 'use client';
 
 import { Form } from '@base-ui/react/form';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -41,6 +42,11 @@ export function LoginForm() {
         <FieldLabel>{t('password')}</FieldLabel>
         <Input type="password" required autoComplete="current-password" />
       </Field>
+      <div className="-mt-2 flex justify-end">
+        <Link href="/forgot-password" className="text-sm font-medium text-camp-700 hover:underline">
+          {t('forgotPassword')}
+        </Link>
+      </div>
       {error && (
         <p role="alert" className="text-sm text-red-600">
           {error}

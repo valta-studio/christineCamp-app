@@ -53,6 +53,8 @@ storage are part of the stack we run.
   middleware resolves `[tenant]` segment → membership check → session context.
   AC: e2e test: user with membership in T1 gets 404/403 on T2 routes.
 
+- [x] **0.4a Password reset & change**  ✅ 2026-07-28 — forgot-password email flow (Better Auth `sendResetPassword`, localized link email) + per-user password change section on settings, visible to all roles
+
 - [x] **0.5 Audit log plumbing**  ✅ 2026-07-16 272446f — mutate() wrapper, atomic audit rows incl. rollback test
   `audit(actor, action, entity, id, diff)` called from a `mutate()` wrapper used by
   all Server Actions.
@@ -174,6 +176,8 @@ download UNL + CSV — on the Hetzner deployment.
   Alert owner/manager when a booking arrived but no register entry exists at T+20h.
   AC: fake-clock test; email snapshot (mailpit in dev).
 
+- [x] **2.4a Notification settings**  ✅ 2026-07-28 — manager-only settings section: per-country compliance-alert toggle (default ON) + extra recipient emails in tenants.settings jsonb; suppressed alerts still ledger sent_alerts so re-enable never floods; audited action + unit tests
+
 - [x] **2.5 Guest self-check-in** (`/(guest)/c/[token]`)  ✅ 2026-07-17 — hashed capability tokens (tenant-scoped, shown once), mobile wizard behind DocumentScanner interface (mock MRZ impl; no image path by design), bookings+links dashboard page, reception arrivals board with Arrived→registered_at; full-journey e2e green; + bookings.guest_email with send-link-by-mail (tenant-language, mailpit e2e), token expiry (end of last stay day, tenant tz), cancel-booking action revoking the link, cross-tenant token-replay RLS test
   Tokenized pre-arrival link per booking; mobile-first wizard: scan document
   (commercial SDK behind `DocumentScanner` interface), confirm fields, family
@@ -200,6 +204,7 @@ download UNL + CSV — on the Hetzner deployment.
 - [x] **2.9 Statistics page** (unplanned addition)  ✅ 2026-07-21 — month-scoped `/[tenant]/statistics` (all roles): KPI tiles (arrivals, nights, person-nights, averages, tax total), server-rendered SVG occupancy-per-night chart, nationality top-8 breakdown (registered guests only — co-travelers carry no nationality), booking status mix; pure `lib/stats/monthly.ts` reuses the tax clamping so stats reconcile with the statement by construction; unit + e2e smoke tests
 
 - [x] **2.10 Accommodation types** (unplanned addition)  ✅ 2026-07-21 — per-tenant configurable list (tent, caravan, …) as chips editor in settings (`tenants.settings.accommodationTypes` jsonb, no migration), multi-select checkboxes on new/edit booking (`bookings.accommodation_types text[]`, migration 0012), shown in booking details, monthly breakdown table on statistics via pure `lib/stats/accommodation.ts`; seeded defaults for demo tenants; unit + e2e coverage
+  - ✅ 2026-07-28 — built-in types now display in the reader's language: pure `lib/accommodation-types.ts` maps a stored label (de/cs/en suggestion + seed values) back to its key, so settings chips, booking checkboxes/details and the statistics breakdown localize; stored values, test ids and tenant-authored types are untouched, and cross-language duplicates fold into one row/option
 
 - [x] **2.11 Reservation calendar** (unplanned addition)  ✅ 2026-07-21 — `/[tenant]/calendar` month grid (Monday-first, adjacent-month padding): bookings as lane-assigned bars spanning arrival→departure (open-ended clamped to grid, "+N more" overflow popover), per-day party-count occupancy pills, status filter pills, day click → prefilled NewBookingDialog, chip click → BookingDetailsDialog (both made controllable, no schema change); mobile agenda list < lg; pure `lib/calendar/month-grid.ts` (+ `addDaysToDateISO`/`mondayIndexOfDateISO` in lib/time) with 20 unit tests; e2e chips/prefill/month-nav
 

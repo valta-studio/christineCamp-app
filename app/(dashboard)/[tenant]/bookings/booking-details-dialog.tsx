@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState, useTransition } from 'react';
 import { DetailsDialog } from '@/components/ui/dialog';
+import type { SelectOption } from '@/components/ui/select';
+import { accommodationTypeLabel } from '@/lib/accommodation-types';
 import type { DomainError, Result } from '@/lib/result';
 import { documentTypeLabel } from '@/lib/schemas/checkin';
 import { formatDateISO } from '@/lib/time';
@@ -34,6 +36,7 @@ export function BookingDetailsDialog({
   label,
   timezone,
   accommodationTypes,
+  nationalities,
   open: openProp,
   onOpenChange,
   showTrigger = true,
@@ -43,6 +46,7 @@ export function BookingDetailsDialog({
   label: string;
   timezone: string;
   accommodationTypes: string[];
+  nationalities: SelectOption[];
   /** Controlled open state — the caller then owns remount persistence
       (openBookingModals is bypassed). */
   open?: boolean;
@@ -53,6 +57,7 @@ export function BookingDetailsDialog({
   const tArrivals = useTranslations('arrivals');
   const tCheckin = useTranslations('checkin');
   const tDoc = useTranslations('documentTypes');
+  const tTypes = useTranslations('settings.accommodationSuggestions');
   const tCommon = useTranslations('common');
   const locale = useLocale();
   const format = useFormatter();
@@ -107,6 +112,7 @@ export function BookingDetailsDialog({
             tenantSlug={tenantSlug}
             bookingId={bookingId}
             accommodationTypes={accommodationTypes}
+            nationalities={nationalities}
             hasLink={booking.hasLink}
             hasEmail={booking.guestEmail !== null}
             cancelled={false}
@@ -174,7 +180,18 @@ export function BookingDetailsDialog({
               <DetailItem label={t('guestName')} value={booking.guestName ?? '—'} />
               <DetailItem label={t('guestPhone')} value={booking.guestPhone ?? '—'} />
               <DetailItem label={t('guestEmail')} value={booking.guestEmail ?? '—'} />
-              <DetailItem label={t('partySize')} value={booking.partySize ?? '—'} />
+              <DetailItem
+                label={t('guestNationality')}
+                value={
+                  booking.guestNationality
+                    ? (nationalities.find((n) => n.value === booking.guestNationality)?.label ??
+                      booking.guestNationality)
+                    : '—'
+                }
+              />
+              <DetailItem label={t('adults')} value={booking.adults ?? '—'} />
+              <DetailItem label={t('children')} value={booking.children ?? '—'} />
+              <DetailItem label={t('pets')} value={booking.pets ?? '—'} />
               <DetailItem
                 label={t('arrivalTime')}
                 value={booking.arrivalTime ? booking.arrivalTime.slice(0, 5) : '—'}
@@ -189,7 +206,9 @@ export function BookingDetailsDialog({
                 <div className="sm:col-span-3">
                   <DetailItem
                     label={t('accommodationTypes')}
-                    value={booking.accommodationTypes.join(', ')}
+                    value={booking.accommodationTypes
+                      .map((type) => accommodationTypeLabel(type, tTypes))
+                      .join(', ')}
                   />
                 </div>
               )}

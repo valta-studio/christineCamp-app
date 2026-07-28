@@ -24,3 +24,17 @@ export const CzSettingsSchema = SharedSettingsSchema.extend({
   zkratka: z.string().trim().max(50).default(''),
   okres: z.string().trim().max(100).default(''),
 });
+
+// Compliance alert email preferences. Deliberately NOT part of the country
+// schemas above: those strip it, so identity saves can never clobber it.
+// Booleans stay optional without defaults — undefined means enabled, and the
+// readers (jobs/recipients.ts) apply `?? true`.
+export const NotificationSettingsSchema = z.object({
+  atMissingRegister: z.boolean().optional(),
+  czEscalation: z.boolean().optional(),
+  extraRecipients: z
+    .array(z.string().trim().toLowerCase().email().max(254))
+    .max(20)
+    .transform((arr) => [...new Set(arr)])
+    .optional(),
+});

@@ -8,6 +8,7 @@ import { bookings } from '@/db/schema';
 import { withTenant } from '@/db/with-tenant';
 import { getTenantContext } from '@/lib/auth/context';
 import { buildMonthGrid } from '@/lib/calendar/month-grid';
+import { nationalityOptions } from '@/lib/nationality-options';
 import { addMonthsToDateISO, formatDateISO, toDateISO } from '@/lib/time';
 import { NewBookingDialog } from '../bookings/booking-controls';
 import { type CalendarBooking, CalendarView } from './calendar-view';
@@ -36,6 +37,7 @@ export default async function CalendarPage({
   const t = await getTranslations('calendar');
   const tBookings = await getTranslations('bookings');
   const locale = await getLocale();
+  const nationalities = await nationalityOptions(locale);
 
   const { month: rawMonth, status } = await searchParams;
   const currentMonth = toDateISO(new Date(), ctx.timezone).slice(0, 7);
@@ -96,6 +98,7 @@ export default async function CalendarPage({
         <NewBookingDialog
           tenantSlug={tenant}
           accommodationTypes={ctx.settings.accommodationTypes ?? []}
+          nationalities={nationalities}
         />
       </div>
 
@@ -156,6 +159,7 @@ export default async function CalendarPage({
         bookings={calendarBookings}
         timezone={ctx.timezone}
         accommodationTypes={ctx.settings.accommodationTypes ?? []}
+        nationalities={nationalities}
       />
     </div>
   );

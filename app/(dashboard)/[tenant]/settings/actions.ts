@@ -9,7 +9,7 @@ import { getTenantContext } from '@/lib/auth/context';
 import { mutate, mutateWithContext } from '@/lib/mutate';
 import type { DomainError, Result } from '@/lib/result';
 import { err } from '@/lib/result';
-import { AtSettingsSchema, CzSettingsSchema } from '@/lib/schemas/settings';
+import { AtSettingsSchema, CzSettingsSchema, NotificationSettingsSchema } from '@/lib/schemas/settings';
 
 export async function updateTenantSettings(
   tenantSlug: string,
@@ -33,6 +33,42 @@ export async function updateTenantSettings(
           .where(eq(tenants.id, ctx.tenantId));
         const before = row?.settings ?? {};
         const after = { ...before, ...input };
+        await tx.update(tenants).set({ settings: after }).where(eq(tenants.id, ctx.tenantId));
+        return {
+          result: true as const,
+          entityId: ctx.tenantId,
+          before: before as Record<string, unknown>,
+          after: after as Record<string, unknown>,
+        };
+      },
+    },
+    rawInput,
+  );
+
+  if (result.ok) revalidatePath(`/${tenantSlug}/settings`);
+  return result;
+}
+
+export async function updateNotificationSettings(
+  tenantSlug: string,
+  rawInput: unknown,
+): Promise<Result<true, DomainError>> {
+  const result = await mutate(
+    tenantSlug,
+    {
+      minRole: 'manager',
+      schema: NotificationSettingsSchema,
+      action: 'tenant.notification-settings-update',
+      entity: 'tenant',
+      work: async (tx, input, ctx) => {
+        const [row] = await tx
+          .select({ settings: tenants.settings })
+          .from(tenants)
+          .where(eq(tenants.id, ctx.tenantId));
+        const before = row?.settings ?? {};
+        // the form always submits the full notification state, so the whole
+        // sub-object is replaced; sibling settings keys stay untouched
+        const after = { ...before, notifications: input };
         await tx.update(tenants).set({ settings: after }).where(eq(tenants.id, ctx.tenantId));
         return {
           result: true as const,

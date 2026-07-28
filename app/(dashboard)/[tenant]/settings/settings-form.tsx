@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import type { TenantSettings } from '@/db/schema';
+import { accommodationTypeKey, accommodationTypeLabel } from '@/lib/accommodation-types';
 import { updateTenantSettings } from './actions';
 
 const FIELDS: Record<'AT' | 'CZ', Array<'gemeinde' | 'meldebehoerde' | 'idub' | 'zkratka' | 'okres'>> = {
@@ -29,6 +30,7 @@ export function SettingsForm({
   settings: TenantSettings;
 }) {
   const t = useTranslations('settings');
+  const tTypes = useTranslations('settings.accommodationSuggestions');
   const tc = useTranslations('common');
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -42,7 +44,13 @@ export function SettingsForm({
   function addType() {
     const value = draft.trim();
     setDraft('');
-    if (!value || types.includes(value)) return;
+    // Compare by built-in key too: adding "Tent" while "Zelt" is stored would
+    // otherwise produce two chips rendering the same label.
+    const key = accommodationTypeKey(value);
+    const exists = types.some(
+      (existing) => existing === value || (key !== null && accommodationTypeKey(existing) === key),
+    );
+    if (!value || exists) return;
     setTypes([...types, value]);
   }
 
@@ -80,10 +88,13 @@ export function SettingsForm({
                 data-testid="accommodation-type-chip"
                 className="inline-flex items-center gap-1.5 rounded-full bg-camp-50 px-3 py-1.5 text-xs font-medium text-camp-900"
               >
-                {type}
+                {/* stored value stays as saved; only the label follows the UI language */}
+                {accommodationTypeLabel(type, tTypes)}
                 <button
                   type="button"
-                  aria-label={t('accommodationTypeRemove', { type })}
+                  aria-label={t('accommodationTypeRemove', {
+                    type: accommodationTypeLabel(type, tTypes),
+                  })}
                   onClick={() => setTypes(types.filter((v) => v !== type))}
                   className="rounded-full text-camp-700 transition hover:text-camp-950"
                 >

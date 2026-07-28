@@ -11,7 +11,10 @@ import { DatePicker } from '@/components/ui/date-picker';
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader } from '@/components/ui/dialog';
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { Select, type SelectOption } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { TimePicker } from '@/components/ui/time-picker';
+import { accommodationTypeLabel, mergeAccommodationOptions } from '@/lib/accommodation-types';
 import {
   cancelBooking,
   createBooking,
@@ -39,6 +42,7 @@ function AccommodationTypeCheckboxes({
   testIdPrefix: string;
 }) {
   const t = useTranslations('bookings');
+  const tTypes = useTranslations('settings.accommodationSuggestions');
   if (options.length === 0) return null;
   return (
     <fieldset className="sm:col-span-2">
@@ -47,13 +51,14 @@ function AccommodationTypeCheckboxes({
         {options.map((type) => (
           <label key={type} className="flex items-center gap-2 text-sm text-neutral-700">
             <Checkbox
+              // test id keeps the stored value; only the label is localized
               data-testid={`${testIdPrefix}-${type}`}
               checked={selected.includes(type)}
               onCheckedChange={(checked) =>
                 onChange(checked ? [...selected, type] : selected.filter((v) => v !== type))
               }
             />
-            {type}
+            {accommodationTypeLabel(type, tTypes)}
           </label>
         ))}
       </div>
@@ -64,6 +69,7 @@ function AccommodationTypeCheckboxes({
 export function NewBookingDialog({
   tenantSlug,
   accommodationTypes,
+  nationalities,
   open: openProp,
   onOpenChange,
   defaultArrivalDate,
@@ -71,6 +77,7 @@ export function NewBookingDialog({
 }: {
   tenantSlug: string;
   accommodationTypes: string[];
+  nationalities: SelectOption[];
   /** Controlled open state — pass with onOpenChange (e.g. calendar day click).
       Callers re-key the component per defaultArrivalDate, so the date state
       never needs syncing. */
@@ -127,13 +134,18 @@ export function NewBookingDialog({
                     label: String(data.get('label') ?? '').trim() || null,
                     arrivalDate: String(data.get('arrivalDate') ?? ''),
                     departureDate: String(data.get('departureDate') ?? '').trim() || null,
-                    partySize: String(data.get('partySize') ?? '').trim()
-                      ? Number(data.get('partySize'))
+                    adults: String(data.get('adults') ?? '').trim()
+                      ? Number(data.get('adults'))
                       : null,
+                    children: String(data.get('children') ?? '').trim()
+                      ? Number(data.get('children'))
+                      : null,
+                    pets: String(data.get('pets') ?? '').trim() ? Number(data.get('pets')) : null,
                     arrivalTime: String(data.get('arrivalTime') ?? '').trim() || null,
                     guestName: String(data.get('guestName') ?? '').trim() || null,
                     guestPhone: String(data.get('guestPhone') ?? '').trim() || null,
                     guestEmail: String(data.get('guestEmail') ?? '').trim() || null,
+                    guestNationality: String(data.get('guestNationality') ?? '').trim() || null,
                     note: String(data.get('note') ?? '').trim() || null,
                     accommodationTypes: selectedTypes,
                   });
@@ -160,9 +172,19 @@ export function NewBookingDialog({
                   <FieldLabel>{t('guestPhone')}</FieldLabel>
                   <Input type="tel" autoComplete="off" data-testid="booking-guest-phone" />
                 </Field>
-                <Field name="guestEmail" className="sm:col-span-2">
+                <Field name="guestEmail">
                   <FieldLabel>{t('guestEmail')}</FieldLabel>
                   <Input type="email" autoComplete="off" />
+                </Field>
+                <Field name="guestNationality">
+                  <FieldLabel>{t('guestNationality')}</FieldLabel>
+                  <Select
+                    name="guestNationality"
+                    items={nationalities}
+                    placeholder={tCommon('select')}
+                    data-testid="booking-nationality"
+                  />
+                  <FieldDescription>{t('guestNationalityHint')}</FieldDescription>
                 </Field>
                 <Field name="arrivalDate">
                   <FieldLabel>{t('arrival')}</FieldLabel>
@@ -184,21 +206,45 @@ export function NewBookingDialog({
                     min={arrivalDate || undefined}
                   />
                 </Field>
-                <Field name="partySize">
-                  <FieldLabel>{t('partySize')}</FieldLabel>
-                  <Input
-                    type="number"
-                    inputMode="numeric"
-                    min={1}
-                    max={999}
-                    autoComplete="off"
-                    data-testid="booking-party-size"
-                  />
-                  <FieldDescription>{t('partySizeHint')}</FieldDescription>
-                </Field>
+                <div className="grid grid-cols-3 gap-4 sm:col-span-2">
+                  <Field name="adults">
+                    <FieldLabel>{t('adults')}</FieldLabel>
+                    <Input
+                      type="number"
+                      inputMode="numeric"
+                      min={1}
+                      max={999}
+                      autoComplete="off"
+                      data-testid="booking-adults"
+                    />
+                  </Field>
+                  <Field name="children">
+                    <FieldLabel>{t('children')}</FieldLabel>
+                    <Input
+                      type="number"
+                      inputMode="numeric"
+                      min={0}
+                      max={999}
+                      autoComplete="off"
+                      data-testid="booking-children"
+                    />
+                  </Field>
+                  <Field name="pets">
+                    <FieldLabel>{t('pets')}</FieldLabel>
+                    <Input
+                      type="number"
+                      inputMode="numeric"
+                      min={0}
+                      max={99}
+                      autoComplete="off"
+                      data-testid="booking-pets"
+                    />
+                  </Field>
+                  <p className="col-span-3 text-xs text-neutral-500">{t('partyHint')}</p>
+                </div>
                 <Field name="arrivalTime">
                   <FieldLabel>{t('arrivalTime')}</FieldLabel>
-                  <Input type="time" autoComplete="off" data-testid="booking-arrival-time" />
+                  <TimePicker name="arrivalTime" data-testid="booking-arrival-time" />
                   <FieldDescription>{t('arrivalTimeHint')}</FieldDescription>
                 </Field>
                 <AccommodationTypeCheckboxes
@@ -239,11 +285,14 @@ type BookingEditFields = {
   label: string;
   arrivalDate: string;
   departureDate: string;
-  partySize: string;
+  adults: string;
+  children: string;
+  pets: string;
   arrivalTime: string;
   guestName: string;
   guestPhone: string;
   guestEmail: string;
+  guestNationality: string;
   note: string;
   accommodationTypes: string[];
 };
@@ -256,12 +305,14 @@ function EditBookingDialog({
   tenantSlug,
   bookingId,
   accommodationTypes,
+  nationalities,
   open,
   onOpenChange,
 }: {
   tenantSlug: string;
   bookingId: string;
   accommodationTypes: string[];
+  nationalities: SelectOption[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -286,12 +337,15 @@ function EditBookingDialog({
         label: result.value.label,
         arrivalDate: result.value.arrivalDate,
         departureDate: result.value.departureDate ?? '',
-        partySize: result.value.partySize?.toString() ?? '',
-        // <input type="time"> wants HH:MM; the DB returns HH:MM:SS
+        adults: result.value.adults?.toString() ?? '',
+        children: result.value.children?.toString() ?? '',
+        pets: result.value.pets?.toString() ?? '',
+        // the TimePicker value is HH:MM; the DB returns HH:MM:SS
         arrivalTime: result.value.arrivalTime?.slice(0, 5) ?? '',
         guestName: result.value.guestName ?? '',
         guestPhone: result.value.guestPhone ?? '',
         guestEmail: result.value.guestEmail ?? '',
+        guestNationality: result.value.guestNationality ?? '',
         note: result.value.note ?? '',
         accommodationTypes: result.value.accommodationTypes,
       });
@@ -344,11 +398,14 @@ function EditBookingDialog({
                     label: fields.label.trim() || null,
                     arrivalDate: fields.arrivalDate,
                     departureDate: fields.departureDate || null,
-                    partySize: fields.partySize.trim() ? Number(fields.partySize) : null,
+                    adults: fields.adults.trim() ? Number(fields.adults) : null,
+                    children: fields.children.trim() ? Number(fields.children) : null,
+                    pets: fields.pets.trim() ? Number(fields.pets) : null,
                     arrivalTime: fields.arrivalTime.trim() || null,
                     guestName: fields.guestName.trim() || null,
                     guestPhone: fields.guestPhone.trim() || null,
                     guestEmail: fields.guestEmail.trim() || null,
+                    guestNationality: fields.guestNationality || null,
                     note: fields.note.trim() || null,
                     accommodationTypes: fields.accommodationTypes,
                   });
@@ -385,7 +442,7 @@ function EditBookingDialog({
                     onChange={(e) => set('guestPhone', e.target.value)}
                   />
                 </Field>
-                <Field name="guestEmail" className="sm:col-span-2">
+                <Field name="guestEmail">
                   <FieldLabel>{t('guestEmail')}</FieldLabel>
                   <Input
                     type="email"
@@ -393,6 +450,17 @@ function EditBookingDialog({
                     value={fields.guestEmail}
                     onChange={(e) => set('guestEmail', e.target.value)}
                   />
+                </Field>
+                <Field name="guestNationality">
+                  <FieldLabel>{t('guestNationality')}</FieldLabel>
+                  <Select
+                    items={nationalities}
+                    placeholder={tCommon('select')}
+                    data-testid="edit-booking-nationality"
+                    value={fields.guestNationality || null}
+                    onValueChange={(v) => set('guestNationality', v ?? '')}
+                  />
+                  <FieldDescription>{t('guestNationalityHint')}</FieldDescription>
                 </Field>
                 <Field name="arrivalDate">
                   <FieldLabel>{t('arrival')}</FieldLabel>
@@ -412,32 +480,61 @@ function EditBookingDialog({
                     min={fields.arrivalDate || undefined}
                   />
                 </Field>
-                <Field name="partySize">
-                  <FieldLabel>{t('partySize')}</FieldLabel>
-                  <Input
-                    type="number"
-                    inputMode="numeric"
-                    min={1}
-                    max={999}
-                    autoComplete="off"
-                    data-testid="edit-booking-party-size"
-                    value={fields.partySize}
-                    onChange={(e) => set('partySize', e.target.value)}
-                  />
-                </Field>
+                <div className="grid grid-cols-3 gap-4 sm:col-span-2">
+                  <Field name="adults">
+                    <FieldLabel>{t('adults')}</FieldLabel>
+                    <Input
+                      type="number"
+                      inputMode="numeric"
+                      min={1}
+                      max={999}
+                      autoComplete="off"
+                      data-testid="edit-booking-adults"
+                      value={fields.adults}
+                      onChange={(e) => set('adults', e.target.value)}
+                    />
+                  </Field>
+                  <Field name="children">
+                    <FieldLabel>{t('children')}</FieldLabel>
+                    <Input
+                      type="number"
+                      inputMode="numeric"
+                      min={0}
+                      max={999}
+                      autoComplete="off"
+                      data-testid="edit-booking-children"
+                      value={fields.children}
+                      onChange={(e) => set('children', e.target.value)}
+                    />
+                  </Field>
+                  <Field name="pets">
+                    <FieldLabel>{t('pets')}</FieldLabel>
+                    <Input
+                      type="number"
+                      inputMode="numeric"
+                      min={0}
+                      max={99}
+                      autoComplete="off"
+                      data-testid="edit-booking-pets"
+                      value={fields.pets}
+                      onChange={(e) => set('pets', e.target.value)}
+                    />
+                  </Field>
+                </div>
                 <Field name="arrivalTime">
                   <FieldLabel>{t('arrivalTime')}</FieldLabel>
-                  <Input
-                    type="time"
-                    autoComplete="off"
+                  <TimePicker
                     data-testid="edit-booking-arrival-time"
                     value={fields.arrivalTime}
-                    onChange={(e) => set('arrivalTime', e.target.value)}
+                    onValueChange={(value) => set('arrivalTime', value)}
                   />
                 </Field>
                 <AccommodationTypeCheckboxes
                   // union keeps a since-removed type visible and uncheckable
-                  options={[...new Set([...accommodationTypes, ...fields.accommodationTypes])]}
+                  options={mergeAccommodationOptions(
+                    accommodationTypes,
+                    fields.accommodationTypes,
+                  )}
                   selected={fields.accommodationTypes}
                   onChange={(next) => setFields((f) => (f ? { ...f, accommodationTypes: next } : f))}
                   testIdPrefix="edit-booking-accommodation"
@@ -588,6 +685,7 @@ export function BookingActionsMenu({
   tenantSlug,
   bookingId,
   accommodationTypes,
+  nationalities,
   hasLink,
   hasEmail,
   cancelled,
@@ -595,6 +693,7 @@ export function BookingActionsMenu({
   tenantSlug: string;
   bookingId: string;
   accommodationTypes: string[];
+  nationalities: SelectOption[];
   hasLink: boolean;
   hasEmail: boolean;
   cancelled: boolean;
@@ -689,6 +788,7 @@ export function BookingActionsMenu({
         tenantSlug={tenantSlug}
         bookingId={bookingId}
         accommodationTypes={accommodationTypes}
+        nationalities={nationalities}
         open={editOpen}
         onOpenChange={setEditOpen}
       />
@@ -707,6 +807,7 @@ export function BookingActionBar({
   tenantSlug,
   bookingId,
   accommodationTypes,
+  nationalities,
   hasLink,
   hasEmail,
   cancelled,
@@ -715,6 +816,7 @@ export function BookingActionBar({
   tenantSlug: string;
   bookingId: string;
   accommodationTypes: string[];
+  nationalities: SelectOption[];
   hasLink: boolean;
   hasEmail: boolean;
   cancelled: boolean;
@@ -813,6 +915,7 @@ export function BookingActionBar({
         tenantSlug={tenantSlug}
         bookingId={bookingId}
         accommodationTypes={accommodationTypes}
+        nationalities={nationalities}
         open={editOpen}
         onOpenChange={(open) => {
           setEditOpen(open);

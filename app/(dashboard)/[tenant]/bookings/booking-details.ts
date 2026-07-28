@@ -19,7 +19,9 @@ export type BookingDetails = {
   label: string;
   arrivalDate: string;
   departureDate: string | null;
-  partySize: number | null;
+  adults: number | null;
+  children: number | null;
+  pets: number | null;
   /** Expected local time of arrival as HH:MM(:SS), or null. */
   arrivalTime: string | null;
   status: 'expected' | 'arrived' | 'cancelled';
@@ -27,6 +29,8 @@ export type BookingDetails = {
   guestName: string | null;
   guestPhone: string | null;
   guestEmail: string | null;
+  /** ISO 3166-1 alpha-3; drives the language of guest-facing mail. */
+  guestNationality: string | null;
   note: string | null;
   accommodationTypes: string[];
   arrivedAt: string | null;

@@ -4,7 +4,7 @@ import { CampMark } from '@/components/ui/camp-mark';
 import { LocaleSwitcher } from '@/i18n/locale-switcher';
 import { getTenantContext } from '@/lib/auth/context';
 import { roleAtLeast } from '@/lib/auth/roles';
-import { DashboardNav } from './dashboard-nav';
+import { DashboardNav, type DashboardNavItem } from './dashboard-nav';
 import { SignOutButton } from './sign-out-button';
 
 export default async function DashboardLayout({
@@ -20,22 +20,21 @@ export default async function DashboardLayout({
   if (!ctx) notFound();
 
   const t = await getTranslations('nav');
-  const navItems = [
-    { href: `/${tenant}/register`, label: t('register') },
-    { href: `/${tenant}/checkin`, label: t('checkin') },
-    { href: `/${tenant}/bookings`, label: t('bookings') },
-    { href: `/${tenant}/calendar`, label: t('calendar') },
-    { href: `/${tenant}/arrivals`, label: t('arrivals') },
-    { href: `/${tenant}/tasks`, label: t('tasks') },
-    { href: `/${tenant}/tax`, label: t('tax') },
-    { href: `/${tenant}/statistics`, label: t('statistics') },
-    { href: `/${tenant}/export`, label: t('export') },
+  const navItems: DashboardNavItem[] = [
+    { href: `/${tenant}/register`, label: t('register'), icon: 'register' },
+    { href: `/${tenant}/checkin`, label: t('checkin'), icon: 'checkin' },
+    { href: `/${tenant}/bookings`, label: t('bookings'), icon: 'bookings' },
+    { href: `/${tenant}/calendar`, label: t('calendar'), icon: 'calendar' },
+    { href: `/${tenant}/arrivals`, label: t('arrivals'), icon: 'arrivals' },
+    { href: `/${tenant}/tasks`, label: t('tasks'), icon: 'tasks' },
+    { href: `/${tenant}/tax`, label: t('tax'), icon: 'tax' },
+    { href: `/${tenant}/statistics`, label: t('statistics'), icon: 'statistics' },
+    { href: `/${tenant}/export`, label: t('export'), icon: 'export' },
     ...(roleAtLeast(ctx.role, 'manager')
-      ? [
-          { href: `/${tenant}/team`, label: t('team') },
-          { href: `/${tenant}/settings`, label: t('settings') },
-        ]
+      ? [{ href: `/${tenant}/team`, label: t('team'), icon: 'team' as const }]
       : []),
+    // settings holds the per-user password change, so every member gets the link
+    { href: `/${tenant}/settings`, label: t('settings'), icon: 'settings' },
   ];
 
   return (

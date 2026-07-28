@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { DashboardNav } from '@/app/(dashboard)/[tenant]/dashboard-nav';
+import { DashboardNav, type DashboardNavItem } from '@/app/(dashboard)/[tenant]/dashboard-nav';
 import { SignOutButton } from '@/app/(dashboard)/[tenant]/sign-out-button';
 import { CampMark } from '@/components/ui/camp-mark';
 import { LocaleSwitcher } from '@/i18n/locale-switcher';
@@ -21,20 +21,19 @@ export default async function ReceptionLayout({
   if (!ctx) notFound();
 
   const t = await getTranslations('nav');
-  const navItems = [
-    { href: `/${tenant}/register`, label: t('register') },
-    { href: `/${tenant}/checkin`, label: t('checkin') },
-    { href: `/${tenant}/bookings`, label: t('bookings') },
-    { href: `/${tenant}/arrivals`, label: t('arrivals') },
-    { href: `/${tenant}/tasks`, label: t('tasks') },
-    { href: `/${tenant}/tax`, label: t('tax') },
-    { href: `/${tenant}/export`, label: t('export') },
+  const navItems: DashboardNavItem[] = [
+    { href: `/${tenant}/register`, label: t('register'), icon: 'register' },
+    { href: `/${tenant}/checkin`, label: t('checkin'), icon: 'checkin' },
+    { href: `/${tenant}/bookings`, label: t('bookings'), icon: 'bookings' },
+    { href: `/${tenant}/arrivals`, label: t('arrivals'), icon: 'arrivals' },
+    { href: `/${tenant}/tasks`, label: t('tasks'), icon: 'tasks' },
+    { href: `/${tenant}/tax`, label: t('tax'), icon: 'tax' },
+    { href: `/${tenant}/export`, label: t('export'), icon: 'export' },
     ...(roleAtLeast(ctx.role, 'manager')
-      ? [
-          { href: `/${tenant}/team`, label: t('team') },
-          { href: `/${tenant}/settings`, label: t('settings') },
-        ]
+      ? [{ href: `/${tenant}/team`, label: t('team'), icon: 'team' as const }]
       : []),
+    // settings holds the per-user password change, so every member gets the link
+    { href: `/${tenant}/settings`, label: t('settings'), icon: 'settings' },
   ];
 
   return (

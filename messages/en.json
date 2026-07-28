@@ -30,6 +30,12 @@
       "clear": "Clear",
       "placeholder": "1/1/1991"
     },
+    "timePicker": {
+      "open": "Open time list",
+      "list": "Choose a time",
+      "clear": "Clear",
+      "placeholder": "2:30 PM"
+    },
     "viewDetails": "View details",
     "edit": "Edit"
   },
@@ -42,7 +48,26 @@
     "invalidCredentials": "Invalid email or password",
     "noMemberships": "Your account has no campsite memberships yet.",
     "noAccount": "No account yet?",
-    "createAccount": "Register your campsite"
+    "createAccount": "Register your campsite",
+    "forgotPassword": "Forgot password?",
+    "forgotTitle": "Reset your password",
+    "forgotHint": "Enter your account email and we'll send you a link to set a new password.",
+    "sendResetLink": "Send reset link",
+    "resetLinkSent": "If an account exists for this email, a reset link is on its way. Check your inbox.",
+    "backToLogin": "Back to sign in",
+    "resetTitle": "Choose a new password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "passwordMismatch": "The passwords do not match",
+    "setNewPassword": "Set new password",
+    "resetSuccess": "Your password has been changed. You can sign in now.",
+    "resetInvalid": "This reset link is invalid or has expired.",
+    "requestNewLink": "Request a new link",
+    "currentPassword": "Current password",
+    "changePassword": "Change password",
+    "passwordChanged": "Password changed",
+    "currentPasswordWrong": "The current password is incorrect",
+    "passwordChangeFailed": "The password could not be changed"
   },
   "nav": {
     "register": "Guest register",
@@ -205,7 +230,20 @@
     "apiKeyCreatedAt": "created {date}",
     "apiKeyLastUsed": "last used {date}",
     "apiKeyNeverUsed": "never used",
-    "apiDocsLink": "API documentation ↗"
+    "apiDocsLink": "API documentation ↗",
+    "security": "Security",
+    "securityHint": "Change the password you use to sign in to CampReg. Other devices will be signed out.",
+    "notifications": "Notifications",
+    "notificationsHint": "Compliance alert emails are sent to all owners and managers. Disable individual alerts or add extra recipients such as a front-desk mailbox.",
+    "notificationAtMissingRegister": "Missing register entry (20 hours after arrival)",
+    "notificationCzEscalation": "Ubyport report escalation (1 working day before the deadline)",
+    "notificationKindHint": "Alerts are on by default — they help you meet statutory deadlines.",
+    "notificationExtraRecipients": "Additional recipients",
+    "notificationExtraRecipientsHint": "These addresses receive the alerts above in addition to owners and managers.",
+    "notificationRecipientPlaceholder": "name@example.com",
+    "notificationRecipientAdd": "Add",
+    "notificationRecipientRemove": "Remove {email}",
+    "notificationRecipientInvalid": "Enter a valid email address."
   },
   "export": {
     "title": "Exports",
@@ -263,6 +301,11 @@
       "subject": "You have been invited to {tenantName} on CampReg",
       "cta": "Accept invitation",
       "body": "Hello,\n\n{inviterEmail} invited you to join the team of {tenantName} on CampReg with the role {role}.\n\nAccept the invitation here:\n{link}\n\nThe link is valid for 7 days. If it expires, ask for a new invitation.\n\n— CampReg"
+    },
+    "resetPassword": {
+      "subject": "Reset your CampReg password",
+      "cta": "Set a new password",
+      "body": "Hello,\n\nWe received a request to reset the password for your CampReg account. Choose a new password here:\n{link}\n\nThe link is valid for one hour. If you did not request this, you can ignore this email — your password stays unchanged.\n\n— CampReg"
     }
   },
   "documentTypes": {
@@ -341,8 +384,12 @@
     "autoNumberHint": "Leave blank to use the auto-generated reservation number.",
     "arrival": "Arrival",
     "departure": "Departure",
-    "partySize": "Number of guests",
-    "partySizeHint": "How many people are expected in the party.",
+    "adults": "Adults",
+    "children": "Children",
+    "pets": "Pets",
+    "guestNationality": "Nationality",
+    "guestNationalityHint": "The self-check-in email is sent in this nationality's language (English otherwise).",
+    "partyHint": "How many adults, children and pets are expected in the party.",
     "arrivalTime": "Arrival time",
     "arrivalTimeHint": "Expected local time of arrival.",
     "create": "Create booking",

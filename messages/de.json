@@ -30,6 +30,12 @@
       "clear": "Löschen",
       "placeholder": "1.1.1991"
     },
+    "timePicker": {
+      "open": "Zeitliste öffnen",
+      "list": "Uhrzeit auswählen",
+      "clear": "Löschen",
+      "placeholder": "14:30"
+    },
     "viewDetails": "Details anzeigen",
     "edit": "Bearbeiten"
   },
@@ -42,7 +48,26 @@
     "invalidCredentials": "Ungültige E-Mail oder Passwort",
     "noMemberships": "Ihr Konto hat noch keine Campingplatz-Mitgliedschaften.",
     "noAccount": "Noch kein Konto?",
-    "createAccount": "Campingplatz registrieren"
+    "createAccount": "Campingplatz registrieren",
+    "forgotPassword": "Passwort vergessen?",
+    "forgotTitle": "Passwort zurücksetzen",
+    "forgotHint": "Geben Sie die E-Mail-Adresse Ihres Kontos ein und wir senden Ihnen einen Link zum Festlegen eines neuen Passworts.",
+    "sendResetLink": "Link zum Zurücksetzen senden",
+    "resetLinkSent": "Falls ein Konto mit dieser E-Mail-Adresse existiert, ist ein Link zum Zurücksetzen unterwegs. Prüfen Sie Ihren Posteingang.",
+    "backToLogin": "Zurück zur Anmeldung",
+    "resetTitle": "Neues Passwort wählen",
+    "newPassword": "Neues Passwort",
+    "confirmPassword": "Neues Passwort bestätigen",
+    "passwordMismatch": "Die Passwörter stimmen nicht überein",
+    "setNewPassword": "Neues Passwort speichern",
+    "resetSuccess": "Ihr Passwort wurde geändert. Sie können sich jetzt anmelden.",
+    "resetInvalid": "Dieser Link ist ungültig oder abgelaufen.",
+    "requestNewLink": "Neuen Link anfordern",
+    "currentPassword": "Aktuelles Passwort",
+    "changePassword": "Passwort ändern",
+    "passwordChanged": "Passwort geändert",
+    "currentPasswordWrong": "Das aktuelle Passwort ist falsch",
+    "passwordChangeFailed": "Das Passwort konnte nicht geändert werden"
   },
   "nav": {
     "register": "Gästeverzeichnis",
@@ -205,7 +230,20 @@
     "apiKeyCreatedAt": "erstellt {date}",
     "apiKeyLastUsed": "zuletzt verwendet {date}",
     "apiKeyNeverUsed": "nie verwendet",
-    "apiDocsLink": "API-Dokumentation ↗"
+    "apiDocsLink": "API-Dokumentation ↗",
+    "security": "Sicherheit",
+    "securityHint": "Ändern Sie das Passwort, mit dem Sie sich bei CampReg anmelden. Andere Geräte werden abgemeldet.",
+    "notifications": "Benachrichtigungen",
+    "notificationsHint": "Frist-Warnmails gehen an alle Inhaber und Manager. Deaktivieren Sie einzelne Warnungen oder ergänzen Sie zusätzliche Empfänger, z. B. ein Rezeptions-Postfach.",
+    "notificationAtMissingRegister": "Fehlender Gästeverzeichnis-Eintrag (20 Stunden nach Anreise)",
+    "notificationCzEscalation": "Ubyport-Meldung überfällig (1 Werktag vor Fristablauf)",
+    "notificationKindHint": "Warnungen sind standardmäßig aktiv — sie helfen, gesetzliche Fristen einzuhalten.",
+    "notificationExtraRecipients": "Zusätzliche Empfänger",
+    "notificationExtraRecipientsHint": "Diese Adressen erhalten die obigen Warnungen zusätzlich zu Inhabern und Managern.",
+    "notificationRecipientPlaceholder": "name@beispiel.at",
+    "notificationRecipientAdd": "Hinzufügen",
+    "notificationRecipientRemove": "{email} entfernen",
+    "notificationRecipientInvalid": "Geben Sie eine gültige E-Mail-Adresse ein."
   },
   "export": {
     "title": "Exporte",
@@ -263,6 +301,11 @@
       "subject": "Einladung zu {tenantName} bei CampReg",
       "cta": "Einladung annehmen",
       "body": "Guten Tag,\n\n{inviterEmail} hat Sie eingeladen, dem Team von {tenantName} bei CampReg mit der Rolle {role} beizutreten.\n\nNehmen Sie die Einladung hier an:\n{link}\n\nDer Link ist 7 Tage gültig. Falls er abgelaufen ist, bitten Sie um eine neue Einladung.\n\n— CampReg"
+    },
+    "resetPassword": {
+      "subject": "Passwort für CampReg zurücksetzen",
+      "cta": "Neues Passwort festlegen",
+      "body": "Hallo,\n\nwir haben eine Anfrage erhalten, das Passwort Ihres CampReg-Kontos zurückzusetzen. Legen Sie hier ein neues Passwort fest:\n{link}\n\nDer Link ist eine Stunde gültig. Falls Sie das nicht angefordert haben, können Sie diese E-Mail ignorieren — Ihr Passwort bleibt unverändert.\n\n— CampReg"
     }
   },
   "documentTypes": {
@@ -341,8 +384,12 @@
     "autoNumberHint": "Leer lassen, um die automatisch erzeugte Reservierungsnummer zu verwenden.",
     "arrival": "Anreise",
     "departure": "Abreise",
-    "partySize": "Anzahl der Gäste",
-    "partySizeHint": "Wie viele Personen in der Gruppe erwartet werden.",
+    "adults": "Erwachsene",
+    "children": "Kinder",
+    "pets": "Haustiere",
+    "guestNationality": "Staatsangehörigkeit",
+    "guestNationalityHint": "Die Self-Check-in-E-Mail wird in der Sprache dieser Staatsangehörigkeit gesendet (sonst Englisch).",
+    "partyHint": "Wie viele Erwachsene, Kinder und Haustiere in der Gruppe erwartet werden.",
     "arrivalTime": "Ankunftszeit",
     "arrivalTimeHint": "Voraussichtliche Ankunftszeit (Ortszeit).",
     "create": "Buchung anlegen",

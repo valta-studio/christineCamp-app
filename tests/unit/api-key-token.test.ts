@@ -42,7 +42,10 @@ describe('api key tokens', () => {
   it('a tampered secret hashes to a different value', () => {
     const { token, hash } = createApiKeyToken(TENANT);
     const [head, secret] = token.split('.') as [string, string];
-    const tampered = parseApiKeyToken(`${head}.${secret.slice(0, -1)}X`);
+    // flip to a char that differs from the original — 'X' alone is a no-op
+    // whenever the random secret already ends in 'X'
+    const flip = secret.endsWith('X') ? 'Y' : 'X';
+    const tampered = parseApiKeyToken(`${head}.${secret.slice(0, -1)}${flip}`);
     expect(tampered!.secretHash).not.toBe(hash);
   });
 

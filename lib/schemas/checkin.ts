@@ -59,6 +59,9 @@ export const CoTravelerSchema = z.object({
 export const CheckInSchema = z.object({
   // set when the check-in was started from a booking row; links the guest
   bookingId: z.string().uuid().nullish(),
+  // set when confirming a pending self-check-in: the existing guests row to
+  // complete (registered_at) instead of inserting a duplicate register entry
+  guestId: z.string().uuid().nullish(),
   mrzRaw: z.string().trim().min(1).nullish(),
   documentType: z.enum(DOCUMENT_TYPES),
   documentNumber: z.string().trim().min(1),
@@ -95,6 +98,7 @@ export type CheckInData = z.output<typeof CheckInSchema>;
  */
 export const GuestUpdateSchema = CheckInSchema.omit({
   bookingId: true,
+  guestId: true,
   mrzRaw: true,
   signatureDataUrl: true,
   confirmedDespiteChecksum: true,

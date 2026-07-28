@@ -35,6 +35,13 @@ export type TenantSettings = {
   // shared: accommodation types offered as checkboxes on bookings
   // (labels-as-values; historic bookings keep their stored strings)
   accommodationTypes?: string[];
+  // shared: compliance alert email preferences (jobs/processors/deadline-alerts.ts);
+  // undefined booleans mean enabled — alerts are statutory-compliance aids, default ON
+  notifications?: {
+    atMissingRegister?: boolean;
+    czEscalation?: boolean;
+    extraRecipients?: string[];
+  };
 };
 
 export const tenants = pgTable(

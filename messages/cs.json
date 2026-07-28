@@ -30,6 +30,12 @@
       "clear": "Vymazat",
       "placeholder": "1.1.1991"
     },
+    "timePicker": {
+      "open": "Otevřít seznam časů",
+      "list": "Vybrat čas",
+      "clear": "Vymazat",
+      "placeholder": "14:30"
+    },
     "viewDetails": "Zobrazit detail",
     "edit": "Upravit"
   },
@@ -42,7 +48,26 @@
     "invalidCredentials": "Neplatný e-mail nebo heslo",
     "noMemberships": "Váš účet zatím nemá žádná členství v kempech.",
     "noAccount": "Ještě nemáte účet?",
-    "createAccount": "Zaregistrovat kemp"
+    "createAccount": "Zaregistrovat kemp",
+    "forgotPassword": "Zapomněli jste heslo?",
+    "forgotTitle": "Obnovení hesla",
+    "forgotHint": "Zadejte e-mail svého účtu a pošleme vám odkaz pro nastavení nového hesla.",
+    "sendResetLink": "Odeslat odkaz pro obnovení",
+    "resetLinkSent": "Pokud účet s tímto e-mailem existuje, odkaz pro obnovení je na cestě. Zkontrolujte svou schránku.",
+    "backToLogin": "Zpět na přihlášení",
+    "resetTitle": "Zvolte nové heslo",
+    "newPassword": "Nové heslo",
+    "confirmPassword": "Potvrzení nového hesla",
+    "passwordMismatch": "Hesla se neshodují",
+    "setNewPassword": "Uložit nové heslo",
+    "resetSuccess": "Vaše heslo bylo změněno. Nyní se můžete přihlásit.",
+    "resetInvalid": "Tento odkaz je neplatný nebo vypršel.",
+    "requestNewLink": "Vyžádat nový odkaz",
+    "currentPassword": "Současné heslo",
+    "changePassword": "Změnit heslo",
+    "passwordChanged": "Heslo změněno",
+    "currentPasswordWrong": "Současné heslo není správné",
+    "passwordChangeFailed": "Heslo se nepodařilo změnit"
   },
   "nav": {
     "register": "Domovní kniha",
@@ -205,7 +230,20 @@
     "apiKeyCreatedAt": "vytvořen {date}",
     "apiKeyLastUsed": "naposledy použit {date}",
     "apiKeyNeverUsed": "nepoužit",
-    "apiDocsLink": "Dokumentace API ↗"
+    "apiDocsLink": "Dokumentace API ↗",
+    "security": "Zabezpečení",
+    "securityHint": "Změňte si heslo, kterým se přihlašujete do CampReg. Ostatní zařízení budou odhlášena.",
+    "notifications": "Notifikace",
+    "notificationsHint": "Upozornění na termíny se zasílají e-mailem všem vlastníkům a manažerům. Jednotlivá upozornění můžete vypnout nebo přidat další příjemce, např. schránku recepce.",
+    "notificationAtMissingRegister": "Chybějící zápis v knize hostů (20 hodin po příjezdu)",
+    "notificationCzEscalation": "Eskalace hlášení Ubyport (1 pracovní den před termínem)",
+    "notificationKindHint": "Upozornění jsou ve výchozím stavu zapnutá — pomáhají dodržet zákonné lhůty.",
+    "notificationExtraRecipients": "Další příjemci",
+    "notificationExtraRecipientsHint": "Tyto adresy dostávají výše uvedená upozornění navíc k vlastníkům a manažerům.",
+    "notificationRecipientPlaceholder": "jmeno@priklad.cz",
+    "notificationRecipientAdd": "Přidat",
+    "notificationRecipientRemove": "Odebrat {email}",
+    "notificationRecipientInvalid": "Zadejte platnou e-mailovou adresu."
   },
   "export": {
     "title": "Exporty",
@@ -263,6 +301,11 @@
       "subject": "Pozvánka do {tenantName} v CampReg",
       "cta": "Přijmout pozvánku",
       "body": "Dobrý den,\n\n{inviterEmail} vás pozval(a) do týmu {tenantName} v CampReg s rolí {role}.\n\nPozvánku přijmete zde:\n{link}\n\nOdkaz platí 7 dní. Pokud vypršel, požádejte o novou pozvánku.\n\n— CampReg"
+    },
+    "resetPassword": {
+      "subject": "Obnovení hesla CampReg",
+      "cta": "Nastavit nové heslo",
+      "body": "Dobrý den,\n\nobdrželi jsme žádost o obnovení hesla k vašemu účtu CampReg. Nové heslo si nastavíte zde:\n{link}\n\nOdkaz platí jednu hodinu. Pokud jste o obnovení nežádali, můžete tento e-mail ignorovat — vaše heslo zůstane beze změny.\n\n— CampReg"
     }
   },
   "documentTypes": {
@@ -341,8 +384,12 @@
     "autoNumberHint": "Ponechte prázdné pro použití automaticky vygenerovaného čísla rezervace.",
     "arrival": "Příjezd",
     "departure": "Odjezd",
-    "partySize": "Počet hostů",
-    "partySizeHint": "Kolik osob se ve skupině očekává.",
+    "adults": "Dospělí",
+    "children": "Děti",
+    "pets": "Domácí zvířata",
+    "guestNationality": "Státní příslušnost",
+    "guestNationalityHint": "E-mail pro self-check-in se odešle v jazyce této státní příslušnosti (jinak anglicky).",
+    "partyHint": "Kolik dospělých, dětí a domácích zvířat se ve skupině očekává.",
     "arrivalTime": "Čas příjezdu",
     "arrivalTimeHint": "Předpokládaný čas příjezdu (místní čas).",
     "create": "Vytvořit rezervaci",

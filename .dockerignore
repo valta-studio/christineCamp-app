@@ -1,0 +1,24 @@
+# Deps come from the image's pnpm install layer + the named volume, never the host.
+node_modules
+package-lock.json
+
+# Build output / caches — regenerated inside the container.
+.next
+out
+dist
+.netlify
+coverage
+playwright-report
+test-results
+*.tsbuildinfo
+next-env.d.ts
+
+# Secrets and local state
+.env
+.env.*
+!.env.example
+
+# VCS / editor / conductor
+.git
+.DS_Store
+.context

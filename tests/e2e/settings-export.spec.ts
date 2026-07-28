@@ -49,9 +49,10 @@ test.describe('tenant settings (1.9)', () => {
     await signIn(page, 'owner@wachau.demo', /camping-wachau\/register/);
     await page.goto('/camping-wachau/settings');
 
-    // seeded list renders as chips
+    // seeded list renders as chips; built-in types display in the UI language
+    // ('Zelt' is stored, 'Tent' is shown in the default en locale)
     await expect(
-      page.getByTestId('accommodation-type-chip').filter({ hasText: 'Zelt' }),
+      page.getByTestId('accommodation-type-chip').filter({ hasText: /Tent|Zelt/ }),
     ).toBeVisible();
 
     await page.getByTestId('accommodation-type-input').fill('Baumhaus');

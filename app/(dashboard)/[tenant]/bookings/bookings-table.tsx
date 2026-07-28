@@ -4,6 +4,7 @@ import type { ColumnDef } from '@tanstack/react-table';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 import { DataTable } from '@/components/ui/data-table';
+import type { SelectOption } from '@/components/ui/select';
 import { formatDateISO } from '@/lib/time';
 import { BookingActionsMenu } from './booking-controls';
 import { BookingDetailsDialog } from './booking-details-dialog';
@@ -40,11 +41,13 @@ export function BookingsTable({
   tenantSlug,
   timezone,
   accommodationTypes,
+  nationalities,
 }: {
   rows: BookingRow[];
   tenantSlug: string;
   timezone: string;
   accommodationTypes: string[];
+  nationalities: SelectOption[];
 }) {
   const t = useTranslations('bookings');
   const tCommon = useTranslations('common');
@@ -77,6 +80,7 @@ export function BookingsTable({
               label={row.original.label}
               timezone={timezone}
               accommodationTypes={accommodationTypes}
+              nationalities={nationalities}
             />
           </span>
         ),
@@ -157,6 +161,7 @@ export function BookingsTable({
             tenantSlug={tenantSlug}
             bookingId={row.original.id}
             accommodationTypes={accommodationTypes}
+            nationalities={nationalities}
             hasLink={row.original.hasLink}
             hasEmail={row.original.guestEmail !== null}
             cancelled={row.original.status === 'cancelled'}
@@ -164,7 +169,7 @@ export function BookingsTable({
         ),
       },
     ],
-    [t, tCommon, locale, tenantSlug, timezone, accommodationTypes],
+    [t, tCommon, locale, tenantSlug, timezone, accommodationTypes, nationalities],
   );
 
   return (

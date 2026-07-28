@@ -29,15 +29,18 @@ describe('public API OpenAPI document', () => {
     expect(schema.required).toEqual(['arrivalDate']);
     expect(Object.keys(schema.properties ?? {}).sort()).toEqual([
       'accommodationTypes',
+      'adults',
       'arrivalDate',
       'arrivalTime',
+      'children',
       'departureDate',
       'guestEmail',
       'guestName',
+      'guestNationality',
       'guestPhone',
       'label',
       'note',
-      'partySize',
+      'pets',
     ]);
   });
 

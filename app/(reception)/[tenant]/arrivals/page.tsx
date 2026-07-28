@@ -163,6 +163,7 @@ export default async function ArrivalsPage({
     arrivalDate: booking.arrivalDate,
     departureDate: booking.departureDate,
     arrived: booking.status === 'arrived',
+    arrivedAt: booking.arrivedAt?.toISOString() ?? null,
     guests: (guestsByBooking.get(booking.id) ?? []).map((guest) => ({
       id: guest.id,
       lastName: guest.lastName,
@@ -236,7 +237,7 @@ export default async function ArrivalsPage({
         />
       </form>
 
-      <ArrivalsTable rows={rows} tenantSlug={tenant} />
+      <ArrivalsTable rows={rows} tenantSlug={tenant} timezone={ctx.timezone} />
       <TablePagination basePath={basePath} params={filterParams} slice={data.slice} />
     </div>
   );
