@@ -181,9 +181,11 @@ download UNL + CSV — on the Hetzner deployment.
 - [x] **2.5 Guest self-check-in** (`/(guest)/c/[token]`)  ✅ 2026-07-17 — hashed capability tokens (tenant-scoped, shown once), mobile wizard behind DocumentScanner interface (mock MRZ impl; no image path by design), bookings+links dashboard page, reception arrivals board with Arrived→registered_at; full-journey e2e green; + bookings.guest_email with send-link-by-mail (tenant-language, mailpit e2e), token expiry (end of last stay day, tenant tz), cancel-booking action revoking the link, cross-tenant token-replay RLS test
   Tokenized pre-arrival link per booking; mobile-first wizard: scan document
   (commercial SDK behind `DocumentScanner` interface), confirm fields, family
-  members, signature (AT), submit → reception "Arrived" confirmation sets
-  `registered_at`.
+  members, signature (AT), submit → completed at the desk via the prefilled
+  reception check-in (sets `registered_at`); "Arrived" flips only the booking.
   - [ ] 2.5a ⛔ pick + license scan SDK (Regula / BlinkID / Dynamsoft) — human decision, cost involved
+  - [x] 2.5b Arrived/registered decoupled  ✅ 2026-07-28 — "Confirm arrival" flips only booking status; each pending self-check-in entry is completed via reception check-in (form prefilled from the guest record incl. MRZ/co-travelers/stored AT signature, `checkInGuest` updates in place instead of inserting a duplicate)
+  - [x] 2.5c No-show removal  ✅ 2026-07-28 — "Won't arrive" on pending entries in the booking details dialog (two-click confirm): audited delete of the unregistered guest row + co-travelers + stored signature object; registered rows refuse removal (statutory record, retention-only); e2e
   AC: e2e with SDK mocked; fields land pre-filled on reception screen; images never uploaded.
 
 - [x] **2.6 Tourist tax engine**  ✅ 2026-07-17 — tax_rates table (effective-dated, per-night age exemptions) + pure lib/tax engine, /[tenant]/tax page with audited rate CRUD + monthly statement + CSV; reconciliation + rate/exemption fixture tests; PDF half deferred (print route later), unrated nights flagged not guessed

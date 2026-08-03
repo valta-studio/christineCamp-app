@@ -28,11 +28,11 @@ export type BookingRow = {
 function statusStyle(status: BookingRow['status']): string {
   switch (status) {
     case 'arrived':
-      return 'bg-emerald-100 text-emerald-800';
+      return 'status-pill-success';
     case 'cancelled':
-      return 'bg-neutral-100 text-neutral-500';
+      return 'status-pill-neutral';
     case 'expected':
-      return 'bg-amber-100 text-amber-900';
+      return 'status-pill-warning';
   }
 }
 

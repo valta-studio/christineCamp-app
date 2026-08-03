@@ -575,6 +575,11 @@ function EditBookingDialog({
 
 type ActionStatus = { tone: 'ok' | 'error'; message: string } | null;
 
+// The plaintext link is shown exactly once after generate/rotate, but the
+// action's revalidatePath remounts the table row (and this hook with it) —
+// module-level storage keeps the chip visible until it is revoked or replaced.
+const generatedLinks = new Map<string, string>();
+
 /**
  * Link + lifecycle actions shared by the row menu and the details-modal
  * action bar. The plaintext link is returned once on generate/rotate and
@@ -584,8 +589,16 @@ type ActionStatus = { tone: 'ok' | 'error'; message: string } | null;
 function useBookingActions(tenantSlug: string, bookingId: string, onChanged?: () => void) {
   const t = useTranslations('bookings');
   const [pending, startTransition] = useTransition();
-  const [link, setLink] = useState<string | null>(null);
+  const [link, setLinkState] = useState<string | null>(
+    () => generatedLinks.get(bookingId) ?? null,
+  );
   const [status, setStatus] = useState<ActionStatus>(null);
+
+  function setLink(url: string | null) {
+    if (url === null) generatedLinks.delete(bookingId);
+    else generatedLinks.set(bookingId, url);
+    setLinkState(url);
+  }
 
   async function copyLink(url: string) {
     // Best effort — the link is also shown as a selectable chip as a fallback.

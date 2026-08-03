@@ -1,6 +1,6 @@
 'use client';
 
-import { UserCheck } from 'lucide-react';
+import { UserCheck, UserX } from 'lucide-react';
 import Link from 'next/link';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState, useTransition } from 'react';
@@ -10,7 +10,7 @@ import { accommodationTypeLabel } from '@/lib/accommodation-types';
 import type { DomainError, Result } from '@/lib/result';
 import { documentTypeLabel } from '@/lib/schemas/checkin';
 import { formatDateISO } from '@/lib/time';
-import { getBookingDetails } from './actions';
+import { getBookingDetails, removePendingGuest } from './actions';
 import { BookingActionBar } from './booking-controls';
 import type { BookingDetails } from './booking-details';
 
@@ -65,6 +65,9 @@ export function BookingDetailsDialog({
   const [internalOpen, setInternalOpen] = useState(() => openBookingModals.has(bookingId));
   const open = openProp ?? internalOpen;
   const [result, setResult] = useState<Result<BookingDetails, DomainError> | null>(null);
+  // "won't arrive" arms on the first click and only removes on the second
+  const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
+  const [removeError, setRemoveError] = useState<string | null>(null);
 
   const dateTime = (iso: string) =>
     format.dateTime(new Date(iso), { dateStyle: 'medium', timeStyle: 'short', timeZone: timezone });
@@ -72,6 +75,20 @@ export function BookingDetailsDialog({
   function refresh() {
     startTransition(async () => {
       setResult(await getBookingDetails(tenantSlug, { bookingId }));
+    });
+  }
+
+  function removeGuest(guestId: string) {
+    if (confirmRemoveId !== guestId) {
+      setConfirmRemoveId(guestId);
+      return;
+    }
+    setConfirmRemoveId(null);
+    setRemoveError(null);
+    startTransition(async () => {
+      const result = await removePendingGuest(tenantSlug, { guestId });
+      if (result.ok) refresh();
+      else setRemoveError(result.error.message);
     });
   }
 
@@ -162,10 +179,10 @@ export function BookingDetailsDialog({
                   <span
                     className={`status-pill ${
                       booking.status === 'arrived'
-                        ? 'bg-emerald-100 text-emerald-800'
+                        ? 'status-pill-success'
                         : booking.status === 'cancelled'
-                          ? 'bg-neutral-100 text-neutral-500'
-                          : 'bg-amber-100 text-amber-900'
+                          ? 'status-pill-neutral'
+                          : 'status-pill-warning'
                     }`}
                   >
                     {t(`statuses.${booking.status}`)}
@@ -254,6 +271,11 @@ export function BookingDetailsDialog({
             <h3 className="font-display text-xl font-semibold text-neutral-950">
               {t('preCheckedIn')}
             </h3>
+            {removeError && (
+              <p role="alert" className="mt-2 text-sm text-red-700">
+                {tCommon('error')}: {removeError}
+              </p>
+            )}
             {booking.guests.length === 0 ? (
               <p className="mt-3 rounded-2xl border border-dashed border-neutral-200 bg-white/60 px-5 py-8 text-center text-sm text-neutral-500">
                 {t('noGuestsYet')}
@@ -272,8 +294,8 @@ export function BookingDetailsDialog({
                       <span
                         className={`status-pill ${
                           guest.registered
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : 'bg-amber-100 text-amber-900'
+                            ? 'status-pill-success'
+                            : 'status-pill-warning'
                         }`}
                       >
                         {guest.registered
@@ -317,16 +339,30 @@ export function BookingDetailsDialog({
                       </div>
                     )}
 
-                    <div className="mt-4 flex justify-end">
-                      <Link
-                        href={`/${tenantSlug}/checkin?booking=${bookingId}`}
-                        data-testid="booking-guest-checkin"
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-camp-700 shadow-sm transition hover:border-camp-200 hover:bg-camp-50 hover:text-camp-800"
-                      >
-                        <UserCheck aria-hidden className="size-3.5" />
-                        {t('checkIn')}
-                      </Link>
-                    </div>
+                    {!guest.registered && (
+                      <div className="mt-4 flex justify-end gap-2">
+                        <button
+                          type="button"
+                          data-testid="booking-guest-remove"
+                          disabled={pending}
+                          onClick={() => removeGuest(guest.id)}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-red-700 shadow-sm transition hover:border-red-200 hover:bg-red-50 disabled:opacity-50"
+                        >
+                          <UserX aria-hidden className="size-3.5" />
+                          {confirmRemoveId === guest.id
+                            ? t('removeGuestConfirm')
+                            : t('removeGuest')}
+                        </button>
+                        <Link
+                          href={`/${tenantSlug}/checkin?booking=${bookingId}&guest=${guest.id}`}
+                          data-testid="booking-guest-checkin"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-camp-700 shadow-sm transition hover:border-camp-200 hover:bg-camp-50 hover:text-camp-800"
+                        >
+                          <UserCheck aria-hidden className="size-3.5" />
+                          {t('checkIn')}
+                        </Link>
+                      </div>
+                    )}
                   </article>
                 ))}
               </div>

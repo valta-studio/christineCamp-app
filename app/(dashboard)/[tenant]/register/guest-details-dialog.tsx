@@ -104,7 +104,7 @@ export function GuestDetailsDialog({
               <DetailItem
                 label={t('meldezettel')}
                 value={
-                  <span className="inline-flex rounded-full bg-sky-100 px-2 py-0.5 text-[0.68rem] font-semibold text-sky-800">
+                  <span className="status-pill status-pill-info">
                     {t('meldezettel')}
                   </span>
                 }
@@ -120,7 +120,7 @@ export function GuestDetailsDialog({
             <DetailItem label={tCheckin('documentNumber')} value={guest.documentNumber} />
             {guest.confirmedDespiteChecksum && (
               <div className="sm:col-span-3">
-                <span className="status-pill bg-amber-100 text-amber-900">
+                <span className="status-pill status-pill-warning">
                   {t('checksumOverride')}
                 </span>
               </div>

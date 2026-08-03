@@ -24,18 +24,18 @@ export function TaskDetailsDialog({ task }: { task: OpsTaskRow }) {
         <div>
           <dt className="text-xs font-semibold text-neutral-400">{t('kind')}</dt>
           <dd className="mt-1">
-            <span className="status-pill bg-violet-100 text-violet-800">{task.kind}</span>
+            <span className="status-pill status-pill-kind">{task.kind}</span>
           </dd>
         </div>
         <div>
           <dt className="text-xs font-semibold text-neutral-400">{t('status')}</dt>
           <dd className="mt-1">
             {task.status === 'resolved' ? (
-              <span className="status-pill bg-emerald-100 text-emerald-800">
+              <span className="status-pill status-pill-success">
                 {t('statuses.resolved')}
               </span>
             ) : (
-              <span className="status-pill bg-amber-100 text-amber-900">{t('statuses.open')}</span>
+              <span className="status-pill status-pill-warning">{t('statuses.open')}</span>
             )}
           </dd>
         </div>

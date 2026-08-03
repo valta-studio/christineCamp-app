@@ -2,14 +2,15 @@ import { createTranslator } from 'next-intl';
 import { notificationMail } from '@/lib/emails/notification';
 import type { Locale } from '@/i18n/config';
 import type { Mail } from '@/lib/mail';
+import { formatDateISO } from '@/lib/time';
 import cs from '@/messages/cs.json';
 import de from '@/messages/de.json';
 import en from '@/messages/en.json';
 
 /**
- * Pre-arrival self-check-in link email (task 2.5). Sent to the guest in the
- * tenant country's language; rendered outside a request context via
- * createTranslator (same pattern as jobs/emails.ts).
+ * Pre-arrival self-check-in link email (task 2.5). Sent to the guest in their
+ * own language (resolved from nationality by the caller); rendered outside a
+ * request context via createTranslator (same pattern as jobs/emails.ts).
  */
 const MESSAGES = { de, cs, en } as const;
 
@@ -22,6 +23,7 @@ export function precheckinLinkEmail(args: {
   locale: Locale;
   tenantName: string;
   bookingLabel: string;
+  /** ISO `YYYY-MM-DD`; rendered in the mail locale's date format */
   arrivalDate: string;
   link: string;
 }): Promise<Mail> {
@@ -37,7 +39,7 @@ export function precheckinLinkEmail(args: {
     text: t('precheckinLink.body', {
       tenantName: args.tenantName,
       bookingLabel: args.bookingLabel,
-      arrivalDate: args.arrivalDate,
+      arrivalDate: formatDateISO(args.arrivalDate, args.locale),
       link: args.link,
     }),
     cta: { label: t('precheckinLink.cta'), href: args.link },

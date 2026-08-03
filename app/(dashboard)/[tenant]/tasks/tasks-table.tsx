@@ -52,7 +52,7 @@ export function TasksTable({
         id: 'kind',
         header: t('kind'),
         cell: ({ row }) => (
-          <span className="status-pill bg-violet-100 text-violet-800">{row.original.kind}</span>
+          <span className="status-pill status-pill-kind">{row.original.kind}</span>
         ),
       },
       {
@@ -70,7 +70,7 @@ export function TasksTable({
         meta: { card: 'action' },
         cell: ({ row }) =>
           resolved ? (
-            <span className="status-pill bg-emerald-100 text-emerald-800">
+            <span className="status-pill status-pill-success">
               {t('resolvedBadge')}
             </span>
           ) : canResolve ? (

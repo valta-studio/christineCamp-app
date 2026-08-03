@@ -22,8 +22,14 @@ describe('precheckinLinkEmail', () => {
     expect(mail.to).toEqual(['guest@example.com']);
     expect(mail.text).toContain(LINK);
     expect(mail.text).toContain('Parcel 12');
-    expect(mail.text).toContain('2026-07-20');
+    expect(mail.text).toContain('Jul 20, 2026');
     expect(mail.subject).toContain('Camping Wachau');
+  });
+
+  it('formats the arrival date in the mail locale, not raw ISO', async () => {
+    expect((await build('de')).text).toContain('20.07.2026');
+    expect((await build('cs')).text).toContain('20. 7. 2026');
+    expect((await build('en')).text).not.toContain('2026-07-20');
   });
 
   it('renders an HTML part with the link as a button', async () => {

@@ -32,13 +32,13 @@ export type RegisterRow = {
 function badgeStyle(status: Deadline['status']): string {
   switch (status) {
     case 'done':
-      return 'bg-emerald-100 text-emerald-800 ring-1 ring-inset ring-emerald-200';
+      return 'status-pill-success';
     case 'ok':
-      return 'bg-neutral-100 text-neutral-700 ring-1 ring-inset ring-neutral-200';
+      return 'status-pill-neutral';
     case 'due-soon':
-      return 'bg-amber-100 text-amber-900 ring-1 ring-inset ring-amber-200';
+      return 'status-pill-warning';
     case 'overdue':
-      return 'bg-red-100 text-red-800 ring-1 ring-inset ring-red-200';
+      return 'status-pill-danger';
   }
 }
 
@@ -74,7 +74,7 @@ export function RegisterTable({
               {row.original.lastName}, {row.original.firstName}
             </span>
             {row.original.meldezettelRequired && (
-              <span className="mt-1 inline-flex rounded-full bg-sky-100 px-2 py-0.5 text-[0.68rem] font-semibold text-sky-800">
+              <span className="status-pill status-pill-info mt-1">
                 {t('meldezettel')}
               </span>
             )}
@@ -126,7 +126,7 @@ export function RegisterTable({
             {row.original.pendingArrival && (
               <span
                 data-testid="badge-pending-arrival"
-                className="status-pill bg-sky-100 text-sky-800 ring-1 ring-inset ring-sky-200"
+                className="status-pill status-pill-info"
               >
                 {t('badges.pendingArrival')}
               </span>
@@ -142,7 +142,7 @@ export function RegisterTable({
               </span>
             ))}
             {row.original.checkedOut && (
-              <span className="status-pill bg-neutral-200 text-neutral-700">{t('checkedOut')}</span>
+              <span className="status-pill status-pill-neutral">{t('checkedOut')}</span>
             )}
           </span>
         ),

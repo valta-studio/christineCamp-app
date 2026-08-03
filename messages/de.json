@@ -437,6 +437,8 @@
     "noGuestsYet": "Noch keine vorab eingecheckten Gäste.",
     "edit": "Buchung bearbeiten",
     "checkIn": "Einchecken",
+    "removeGuest": "Reist nicht an",
+    "removeGuestConfirm": "Wirklich entfernen?",
     "note": "Notiz",
     "noteHint": "Interne Notiz für die Rezeption — wird dem Gast nie angezeigt.",
     "accommodationTypes": "Unterkunft"
@@ -465,12 +467,7 @@
     "registered": "Eingetragen",
     "pendingConfirmation": "Bestätigung ausstehend",
     "noPreCheckin": "Noch kein Self-Check-in eingegangen.",
-    "confirmHint": "Dokumente mit den vorausgefüllten Daten abgleichen und bestätigen — damit werden die Verzeichniseinträge abgeschlossen.",
-    "viewDetails": "Details anzeigen",
-    "reservationDetails": "Buchungsdetails",
-    "closeDetails": "Schließen",
-    "guests": "Gäste",
-    "pendingCount": "{count} ausstehend",
+    "confirmHint": "Anreise bestätigen — jeder vorab eingecheckte Gast wird danach über den Check-in abgeschlossen, wobei die vorausgefüllten Daten mit den Dokumenten abgeglichen werden.",
     "empty": "Keine anstehenden Buchungen."
   },
   "guestCheckin": {

@@ -102,8 +102,42 @@ select,
   @apply px-3 py-10 text-center text-sm text-neutral-500;
 }
 
+/* Table/detail badge. Always pair with one tone modifier — the base carries the
+   ring, which falls back to currentColor without one. Never wraps: a two-line
+   pill reads as a blob, so a long label widens its column instead. */
 .status-pill {
-  @apply inline-flex items-center rounded-full px-2 py-0.5 text-[0.68rem] font-semibold;
+  @apply inline-flex max-w-full items-center gap-1 whitespace-nowrap rounded-md px-2 py-0.5 text-[0.68rem] font-semibold leading-5 ring-1 ring-inset;
+}
+
+/* Tones are semantic, picked by meaning and not by hue: success = done/arrived,
+   warning = pending/due, danger = overdue, neutral = inactive/absent,
+   info = informational flag, accent = brand/count, kind = categorical label. */
+.status-pill-success {
+  @apply bg-emerald-50 text-emerald-700 ring-emerald-600/20;
+}
+
+.status-pill-warning {
+  @apply bg-amber-50 text-amber-800 ring-amber-600/25;
+}
+
+.status-pill-danger {
+  @apply bg-red-50 text-red-700 ring-red-600/20;
+}
+
+.status-pill-neutral {
+  @apply bg-neutral-50 text-neutral-600 ring-neutral-500/20;
+}
+
+.status-pill-info {
+  @apply bg-sky-50 text-sky-700 ring-sky-600/20;
+}
+
+.status-pill-accent {
+  @apply bg-camp-50 text-camp-800 ring-camp-600/20;
+}
+
+.status-pill-kind {
+  @apply bg-violet-50 text-violet-700 ring-violet-600/20;
 }
 
 .icon-button {

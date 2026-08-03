@@ -209,7 +209,7 @@ export function CalendarView({
                     {nights > 0 && (
                       <span
                         data-testid="calendar-occupancy"
-                        className="status-pill bg-camp-100 tabular-nums text-camp-800"
+                        className="status-pill status-pill-accent tabular-nums"
                         title={t('occupancy', { count: nights })}
                       >
                         {nights}
@@ -295,7 +295,7 @@ export function CalendarView({
               <span className="flex items-center gap-1.5">
                 {(occupancy.get(day) ?? 0) > 0 && (
                   <span
-                    className="status-pill bg-camp-100 tabular-nums text-camp-800"
+                    className="status-pill status-pill-accent tabular-nums"
                     title={t('occupancy', { count: occupancy.get(day) ?? 0 })}
                   >
                     {occupancy.get(day)}

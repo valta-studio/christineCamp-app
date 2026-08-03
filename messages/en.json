@@ -437,6 +437,8 @@
     "noGuestsYet": "No pre-checked-in guests yet.",
     "edit": "Edit booking",
     "checkIn": "Check in",
+    "removeGuest": "Won't arrive",
+    "removeGuestConfirm": "Really remove?",
     "note": "Note",
     "noteHint": "Internal note for reception — never shown to the guest.",
     "accommodationTypes": "Accommodation"
@@ -465,12 +467,7 @@
     "registered": "Registered",
     "pendingConfirmation": "Pending confirmation",
     "noPreCheckin": "No self-check-in received yet.",
-    "confirmHint": "Verify the documents against the pre-filled data, then confirm — this completes the register entries.",
-    "viewDetails": "View details",
-    "reservationDetails": "Reservation details",
-    "closeDetails": "Close",
-    "guests": "Guests",
-    "pendingCount": "{count} pending",
+    "confirmHint": "Confirm the arrival — then complete each pre-checked-in guest via check-in, verifying the pre-filled data against the documents.",
     "empty": "No upcoming bookings."
   },
   "guestCheckin": {

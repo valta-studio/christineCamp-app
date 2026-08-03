@@ -437,6 +437,8 @@
     "noGuestsYet": "Zatím žádní předem odbavení hosté.",
     "edit": "Upravit rezervaci",
     "checkIn": "Odbavit",
+    "removeGuest": "Nepřijede",
+    "removeGuestConfirm": "Opravdu odebrat?",
     "note": "Poznámka",
     "noteHint": "Interní poznámka pro recepci — hostovi se nikdy nezobrazí.",
     "accommodationTypes": "Ubytování"
@@ -465,12 +467,7 @@
     "registered": "Zapsáno",
     "pendingConfirmation": "Čeká na potvrzení",
     "noPreCheckin": "Zatím žádný self-check-in.",
-    "confirmHint": "Zkontrolujte doklady proti předvyplněným údajům a potvrďte — tím se dokončí zápisy v knize hostů.",
-    "viewDetails": "Zobrazit detail",
-    "reservationDetails": "Detail rezervace",
-    "closeDetails": "Zavřít",
-    "guests": "Hosté",
-    "pendingCount": "Čeká: {count}",
+    "confirmHint": "Potvrďte příjezd — každého předem odbaveného hosta pak dokončíte přes odbavení, kde zkontrolujete předvyplněné údaje proti dokladům.",
     "empty": "Žádné nadcházející rezervace."
   },
   "guestCheckin": {

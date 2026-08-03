@@ -49,6 +49,29 @@ export async function checkInGuest(
     }
   }
 
+  // Confirming a pending self-check-in: the existing register entry is
+  // completed in place. Read it up front — its stored signature must count
+  // for the compliance validation when the guest doesn't sign again.
+  let existing: { signatureObjectKey: string | null } | null = null;
+  if (input.guestId) {
+    const [row] = await withTenant(ctx.tenantId, (tx) =>
+      tx
+        .select({
+          id: guests.id,
+          registeredAt: guests.registeredAt,
+          signatureObjectKey: guests.signatureObjectKey,
+        })
+        .from(guests)
+        .where(eq(guests.id, input.guestId as string))
+        .limit(1),
+    );
+    if (!row) return { ok: false, code: 'not-found', message: 'guest not found in tenant' };
+    if (row.registeredAt) {
+      return { ok: false, code: 'already-registered', message: 'guest is already registered' };
+    }
+    existing = { signatureObjectKey: row.signatureObjectKey };
+  }
+
   const engine = engineFor(ctx.country);
   const draft: GuestDraft = {
     nationality: input.nationality,
@@ -68,8 +91,11 @@ export async function checkInGuest(
     departureDate: input.departureDate ?? null,
     visaNumber: input.visaNumber ?? null,
     purposeCode: input.purposeCode ?? null,
-    // presence is what validate() checks; the object is uploaded below
-    signatureObjectKey: input.signatureDataUrl ? 'pending-upload' : null,
+    // presence is what validate() checks; the object is uploaded below —
+    // a signature captured during self-check-in satisfies the requirement
+    signatureObjectKey: input.signatureDataUrl
+      ? 'pending-upload'
+      : (existing?.signatureObjectKey ?? null),
     coTravelers: input.coTravelers,
   };
   const validated = engine.validate(draft, { timezone: ctx.timezone });
@@ -82,11 +108,12 @@ export async function checkInGuest(
     };
   }
 
-  const guestId = randomUUID();
+  const guestId = input.guestId ?? randomUUID();
 
   // Object-storage I/O stays OUTSIDE withTenant — never hold a pooled
-  // transaction open across network I/O to S3.
-  let signatureKey: string | null = null;
+  // transaction open across network I/O to S3. A fresh signature on an
+  // existing guest overwrites the same object key in place.
+  let signatureKey: string | null = existing?.signatureObjectKey ?? null;
   if (input.signatureDataUrl) {
     signatureKey = signatureObjectKey(ctx.tenantId, guestId);
     const base64 = input.signatureDataUrl.slice('data:image/png;base64,'.length);
@@ -116,9 +143,7 @@ export async function checkInGuest(
           if (booking.status === 'cancelled') throw new Error('booking is cancelled');
         }
         const now = new Date();
-        await tx.insert(guests).values({
-          id: guestId,
-          tenantId: ctx.tenantId,
+        const values = {
           bookingId: data.bookingId ?? null,
           mrzRaw: data.mrzRaw ?? null,
           documentType: data.documentType,
@@ -139,10 +164,42 @@ export async function checkInGuest(
           purposeCode: data.purposeCode ?? null,
           signatureObjectKey: signatureKey,
           meldezettelRequired,
+          // the statutory clocks (AT 24h, CZ 3 working days) start from the
+          // real arrival at the desk, not from the self-check-in submission
           arrivalAt: now,
           registeredAt: now,
           confirmedDespiteChecksum: data.confirmedDespiteChecksum,
-        });
+        };
+
+        let before: Record<string, unknown> | undefined;
+        if (data.guestId) {
+          // Race guard: re-check inside the transaction that the pending
+          // entry still exists and wasn't registered by someone else.
+          const [current] = await tx
+            .select({
+              registeredAt: guests.registeredAt,
+              lastName: guests.lastName,
+              firstName: guests.firstName,
+              nationality: guests.nationality,
+              documentNumber: guests.documentNumber,
+              arrivalDate: guests.arrivalDate,
+              departureDate: guests.departureDate,
+            })
+            .from(guests)
+            .where(eq(guests.id, data.guestId))
+            .limit(1);
+          if (!current) throw new Error('guest not found in tenant');
+          if (current.registeredAt) throw new Error('guest is already registered');
+          before = { ...current, registeredAt: null };
+          await tx
+            .update(guests)
+            .set({ ...values, updatedAt: now })
+            .where(eq(guests.id, data.guestId));
+          // the form's co-traveler list replaces the self-check-in one
+          await tx.delete(coTravelersTable).where(eq(coTravelersTable.guestId, data.guestId));
+        } else {
+          await tx.insert(guests).values({ id: guestId, tenantId: ctx.tenantId, ...values });
+        }
         if (data.coTravelers.length > 0) {
           await tx.insert(coTravelersTable).values(
             data.coTravelers.map((c) => ({
@@ -156,6 +213,7 @@ export async function checkInGuest(
         return {
           result: guestId,
           entityId: guestId,
+          before,
           after: {
             bookingId: data.bookingId ?? null,
             documentNumber: data.documentNumber,
@@ -164,6 +222,7 @@ export async function checkInGuest(
             firstName: data.firstName,
             arrivalDate: data.arrivalDate,
             departureDate: data.departureDate ?? null,
+            registeredAt: now.toISOString(),
             coTravelers: data.coTravelers.length,
             signature: signatureKey != null,
             confirmedDespiteChecksum: data.confirmedDespiteChecksum,

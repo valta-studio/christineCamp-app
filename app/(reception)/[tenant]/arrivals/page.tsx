@@ -14,7 +14,7 @@ import {
   or,
 } from 'drizzle-orm';
 import { notFound } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
 import { DatePicker } from '@/components/ui/date-picker';
 import { Field } from '@/components/ui/field';
@@ -25,6 +25,7 @@ import { Select } from '@/components/ui/select';
 import { bookings, coTravelers, guests } from '@/db/schema';
 import { withTenant } from '@/db/with-tenant';
 import { getTenantContext } from '@/lib/auth/context';
+import { nationalityOptions } from '@/lib/nationality-options';
 import { paginate } from '@/lib/pagination';
 import { ArrivalsTable, type ArrivalRow } from './arrivals-table';
 
@@ -42,8 +43,9 @@ type StatusFilter = (typeof STATUS_FILTERS)[number];
 
 /**
  * Reception arrivals board (task 2.5): expected bookings with their
- * pre-checked-in guests. Fields arrive pre-filled from the guest wizard;
- * confirming "Arrived" completes the register entries (sets registered_at).
+ * pre-checked-in guests. Confirming "Arrived" flips only the booking status;
+ * each pre-checked-in entry is completed via the reception check-in, which
+ * opens prefilled from the guest wizard data and sets registered_at on save.
  */
 export default async function ArrivalsPage({
   params,
@@ -62,6 +64,7 @@ export default async function ArrivalsPage({
     : 'all';
   const t = await getTranslations('arrivals');
   const tBookings = await getTranslations('bookings');
+  const nationalities = await nationalityOptions(await getLocale());
 
   const basePath = `/${tenant}/arrivals`;
   const filterParams = {
@@ -237,7 +240,13 @@ export default async function ArrivalsPage({
         />
       </form>
 
-      <ArrivalsTable rows={rows} tenantSlug={tenant} timezone={ctx.timezone} />
+      <ArrivalsTable
+        rows={rows}
+        tenantSlug={tenant}
+        timezone={ctx.timezone}
+        accommodationTypes={ctx.settings.accommodationTypes ?? []}
+        nationalities={nationalities}
+      />
       <TablePagination basePath={basePath} params={filterParams} slice={data.slice} />
     </div>
   );

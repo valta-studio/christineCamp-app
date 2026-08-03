@@ -9,10 +9,11 @@ import {
 } from '@tanstack/react-table';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useMemo } from 'react';
+import { BookingDetailsDialog } from '@/app/(dashboard)/[tenant]/bookings/booking-details-dialog';
+import type { SelectOption } from '@/components/ui/select';
 import { documentTypeLabel } from '@/lib/schemas/checkin';
 import { formatDateISO, toDateISO } from '@/lib/time';
 import { ArrivedButton } from './arrived-button';
-import { ReservationDetailsDialog } from './reservation-details-dialog';
 
 export type ArrivalRow = {
   id: string;
@@ -44,10 +45,14 @@ export function ArrivalsTable({
   rows,
   tenantSlug,
   timezone,
+  accommodationTypes,
+  nationalities,
 }: {
   rows: ArrivalRow[];
   tenantSlug: string;
   timezone: string;
+  accommodationTypes: string[];
+  nationalities: SelectOption[];
 }) {
   const t = useTranslations('arrivals');
   const tBookings = useTranslations('bookings');
@@ -72,7 +77,14 @@ export function ArrivalsTable({
                 ? formatDateISO(row.original.departureDate, locale)
                 : tCommon('noDeparture')}
             </span>
-            <ReservationDetailsDialog reservation={row.original} tenantSlug={tenantSlug} />
+            <BookingDetailsDialog
+              tenantSlug={tenantSlug}
+              bookingId={row.original.id}
+              label={row.original.label}
+              timezone={timezone}
+              accommodationTypes={accommodationTypes}
+              nationalities={nationalities}
+            />
           </div>
         ),
       },
@@ -107,8 +119,8 @@ export function ArrivalsTable({
                       data-testid={guest.registered ? 'guest-registered' : 'guest-pending'}
                       className={`status-pill ${
                         guest.registered
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : 'bg-amber-100 text-amber-900'
+                          ? 'status-pill-success'
+                          : 'status-pill-warning'
                       }`}
                     >
                       {guest.registered ? t('registered') : t('pendingConfirmation')}
@@ -144,13 +156,13 @@ export function ArrivalsTable({
         header: tBookings('status'),
         cell: ({ row }) =>
           row.original.arrived ? (
-            <span className="status-pill bg-emerald-100 text-emerald-800">{t('arrived')}</span>
+            <span className="status-pill status-pill-success">{t('arrived')}</span>
           ) : row.original.guests.some((guest) => !guest.registered) ? (
-            <span className="status-pill bg-amber-100 text-amber-900">
+            <span className="status-pill status-pill-warning">
               {t('pendingConfirmation')}
             </span>
           ) : (
-            <span className="status-pill bg-neutral-100 text-neutral-600">
+            <span className="status-pill status-pill-neutral">
               {tBookings('statuses.expected')}
             </span>
           ),
@@ -193,7 +205,7 @@ export function ArrivalsTable({
           ),
       },
     ],
-    [t, tBookings, tDocuments, tCommon, locale, format, timezone, tenantSlug],
+    [t, tBookings, tDocuments, tCommon, locale, format, timezone, tenantSlug, accommodationTypes, nationalities],
   );
 
   const table = useReactTable({

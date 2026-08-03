@@ -137,7 +137,7 @@ export function MemberControls({
   if (locked) {
     return (
       <div className="flex items-center justify-between gap-3">
-        <span className="status-pill bg-neutral-200 text-neutral-700">{t(`roles.${role}`)}</span>
+        <span className="status-pill status-pill-neutral">{t(`roles.${role}`)}</span>
         {isSelf && <span className="text-xs text-neutral-400">{t('you')}</span>}
       </div>
     );

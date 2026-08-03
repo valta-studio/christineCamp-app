@@ -117,7 +117,7 @@ export function ApiKeysSection({ tenantSlug, keys }: { tenantSlug: string; keys:
                 </p>
               </div>
               {key.revokedAt ? (
-                <span className="status-pill bg-neutral-200 text-neutral-600">
+                <span className="status-pill status-pill-neutral">
                   {t('apiKeyRevoked')}
                 </span>
               ) : (

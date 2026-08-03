@@ -13,7 +13,8 @@ import { sendMail } from '@/lib/mail';
 import { mutate } from '@/lib/mutate';
 import { appBaseUrl, precheckinLinkEmail } from '@/lib/precheckin-email';
 import { query } from '@/lib/query';
-import { err } from '@/lib/result';
+import { err, ok } from '@/lib/result';
+import { deleteSignature } from '@/lib/storage/s3';
 import type { BookingDetails } from './booking-details';
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -302,6 +303,78 @@ export async function cancelBooking(tenantSlug: string, rawInput: unknown) {
 
   if (result.ok) revalidateBookingViews(tenantSlug);
   return result;
+}
+
+const RemovePendingGuestSchema = z.object({ guestId: z.string().uuid() });
+
+/**
+ * A self-checked-in party member who ends up not travelling: removes the
+ * pending entry so the booking stops waiting for a confirmation that will
+ * never happen. Only unregistered rows (registered_at IS NULL) can be removed
+ * — once registered_at is set the row is a statutory register entry and only
+ * ever leaves via retention deletion (task 2.7).
+ */
+export async function removePendingGuest(tenantSlug: string, rawInput: unknown) {
+  const result = await mutate(
+    tenantSlug,
+    {
+      minRole: 'reception',
+      schema: RemovePendingGuestSchema,
+      action: 'guest.self_checkin_remove',
+      entity: 'guest',
+      work: async (tx, input) => {
+        const [guest] = await tx
+          .select({
+            registeredAt: guests.registeredAt,
+            bookingId: guests.bookingId,
+            documentNumber: guests.documentNumber,
+            nationality: guests.nationality,
+            lastName: guests.lastName,
+            firstName: guests.firstName,
+            signatureObjectKey: guests.signatureObjectKey,
+          })
+          .from(guests)
+          .where(eq(guests.id, input.guestId));
+        if (!guest) throw new Error('guest not found in tenant');
+        if (guest.registeredAt) throw new Error('guest is already registered');
+
+        const travelers = await tx
+          .select({ guestId: coTravelers.guestId })
+          .from(coTravelers)
+          .where(eq(coTravelers.guestId, input.guestId));
+        await tx.delete(coTravelers).where(eq(coTravelers.guestId, input.guestId));
+        await tx.delete(guests).where(eq(guests.id, input.guestId));
+
+        return {
+          // the key is only handed to the S3 cleanup below — never the client
+          result: guest.signatureObjectKey,
+          entityId: input.guestId,
+          before: {
+            bookingId: guest.bookingId,
+            documentNumber: guest.documentNumber,
+            nationality: guest.nationality,
+            lastName: guest.lastName,
+            firstName: guest.firstName,
+            coTravelers: travelers.length,
+            signature: guest.signatureObjectKey !== null,
+          },
+        };
+      },
+    },
+    rawInput,
+  );
+  if (!result.ok) return result;
+
+  // The stored signature dies with the pending entry — outside the transaction
+  // (no pooled tx across S3 I/O) and best-effort: the row is already gone, so
+  // a failed object delete must not surface as a failed removal.
+  if (result.value) {
+    await deleteSignature(result.value).catch(() => undefined);
+  }
+
+  revalidateBookingViews(tenantSlug);
+  revalidatePath(`/${tenantSlug}/arrivals`);
+  return ok(true as const);
 }
 
 /**

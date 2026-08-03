@@ -18,6 +18,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { useToast } from '@/components/ui/toast';
 import type { GuestDraft } from '@/lib/compliance';
 import { engineFor } from '@/lib/compliance';
 import type { DocumentReadResult } from '@/lib/mrz';
@@ -34,6 +35,23 @@ export type CheckinPrefill = {
   lastName: string;
   arrivalDate: string;
   departureDate: string;
+  // set when confirming a pending self-check-in entry: the whole form is
+  // prefilled from the guest record and the save completes it in place
+  guestId?: string;
+  mrzRaw?: string;
+  documentType?: string;
+  documentNumber?: string;
+  issuingState?: string;
+  nationality?: string;
+  birthDate?: string;
+  gender?: string;
+  addressStreet?: string;
+  addressCity?: string;
+  addressPostalCode?: string;
+  addressCountry?: string;
+  visaNumber?: string;
+  purposeCode?: string;
+  coTravelers?: Array<{ name: string; birthDate: string }>;
 };
 
 type Props = {
@@ -113,18 +131,45 @@ export function CheckinForm({
     : EMPTY;
   const [fields, setFields] = useState<FieldsState>(() =>
     prefill
-      ? { ...baseFields, firstName: prefill.firstName, lastName: prefill.lastName }
+      ? {
+          ...baseFields,
+          firstName: prefill.firstName,
+          lastName: prefill.lastName,
+          documentType: prefill.documentType ?? '',
+          documentNumber: prefill.documentNumber ?? '',
+          issuingState: prefill.issuingState ?? '',
+          nationality: prefill.nationality ?? '',
+          birthDate: prefill.birthDate ?? '',
+          gender: prefill.gender ?? '',
+          addressStreet: prefill.addressStreet ?? '',
+          addressCity: prefill.addressCity ?? '',
+          addressPostalCode: prefill.addressPostalCode ?? '',
+          addressCountry: prefill.addressCountry ?? '',
+          visaNumber: prefill.visaNumber ?? '',
+          purposeCode: prefill.purposeCode ?? '',
+        }
       : baseFields,
   );
-  const [mrzRaw, setMrzRaw] = useState('');
+  // The pending self-check-in entry being completed; cleared after the save
+  // so checking in the rest of the party inserts new guests instead of
+  // hitting the already-registered entry again.
+  const [guestId, setGuestId] = useState(prefill?.guestId ?? null);
+  // Bumped after a successful save: remounting the form subtree resets the
+  // fields' touched state, so the emptied required inputs don't light up
+  // with native "fill out this field" errors.
+  const [formKey, setFormKey] = useState(0);
+  const [mrzRaw, setMrzRaw] = useState(prefill?.mrzRaw ?? '');
   const [mrzResult, setMrzResult] = useState<DocumentReadResult | null>(null);
   const [mrzError, setMrzError] = useState<string | null>(null);
   const [signature, setSignature] = useState<string | null>(null);
-  const [coTravelers, setCoTravelers] = useState<Array<{ name: string; birthDate: string }>>([]);
+  const [coTravelers, setCoTravelers] = useState<Array<{ name: string; birthDate: string }>>(
+    prefill?.coTravelers ?? [],
+  );
   const [confirmChecksum, setConfirmChecksum] = useState(false);
   const [needsConfirm, setNeedsConfirm] = useState(false);
   const [result, setResult] = useState<CheckInActionResult | null>(null);
   const [pending, setPending] = useState(false);
+  const toast = useToast();
 
   function set<K extends keyof FieldsState>(key: K, value: string) {
     setFields((f) => ({ ...f, [key]: value }));
@@ -170,6 +215,7 @@ export function CheckinForm({
     setResult(null);
     const response = await checkInGuest(tenantSlug, {
       bookingId: prefill?.bookingId ?? null,
+      guestId,
       mrzRaw: mrzRaw.trim() || null,
       documentType: fields.documentType,
       documentNumber: fields.documentNumber,
@@ -198,6 +244,18 @@ export function CheckinForm({
       return;
     }
     if (response.ok) {
+      // fixed id: a follow-up check-in refreshes the toast instead of stacking
+      // a second copy; the guest id rides along for the e2e assertions
+      toast.add({
+        id: 'checkin-saved',
+        type: 'success',
+        description: t('saved'),
+        data: {
+          attributes: { 'data-testid': 'checkin-success', 'data-guest-id': response.guestId },
+        },
+      });
+      setGuestId(null);
+      setFormKey((k) => k + 1);
       setFields(baseFields);
       setMrzRaw('');
       setMrzResult(null);
@@ -251,7 +309,12 @@ export function CheckinForm({
   }));
 
   return (
-    <Form onFormSubmit={submit} errors={serverErrors} className="flex max-w-4xl flex-col gap-5">
+    <Form
+      key={formKey}
+      onFormSubmit={submit}
+      errors={serverErrors}
+      className="flex max-w-4xl flex-col gap-5"
+    >
       {prefill && (
         <p
           data-testid="checkin-booking-banner"
@@ -547,16 +610,6 @@ export function CheckinForm({
           {t('checksumBlocked')}
         </p>
       )}
-      {result?.ok && (
-        <p
-          data-testid="checkin-success"
-          data-guest-id={result.guestId}
-          className="rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800"
-        >
-          {t('saved')}
-        </p>
-      )}
-
       <Button type="submit" disabled={pending} className="self-start px-6 text-base">
         {t('save')}
       </Button>

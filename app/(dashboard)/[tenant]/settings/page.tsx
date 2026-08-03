@@ -74,7 +74,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ tenan
               >
                 <code className="text-xs font-semibold text-neutral-700">{s.name}</code>
                 <span
-                  className={`status-pill ${s.present ? 'bg-emerald-100 text-emerald-800' : 'bg-neutral-200 text-neutral-600'}`}
+                  className={`status-pill ${s.present ? 'status-pill-success' : 'status-pill-neutral'}`}
                 >
                   {s.present ? t('secretPresent') : t('secretMissing')}
                 </span>

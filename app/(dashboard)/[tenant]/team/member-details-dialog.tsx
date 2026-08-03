@@ -46,7 +46,7 @@ export function MemberDetailsDialog({
         <div>
           <dt className="text-xs font-semibold text-neutral-400">{t('role')}</dt>
           <dd className="mt-1">
-            <span className="status-pill bg-camp-100 text-camp-900">
+            <span className="status-pill status-pill-accent">
               {t(`roles.${member.role}`)}
             </span>
           </dd>
